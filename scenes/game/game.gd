@@ -110,6 +110,10 @@ func setup_turn_order():
 	start_turn()
 
 
+var main_action_cnt := 2
+var sub_action_cnt := 3
+
+
 func start_turn():
 	if current_turn_index == 0:
 		show_message("现在是第 %d 回合" % turn)
@@ -119,21 +123,55 @@ func start_turn():
 	$Title.text = player_characters[current_player].get_plane_name()
 
 	show_message("现在是 %s 的回合" % steam_name)
-
-	update_turn_button()
+	
+	main_action_cnt = 2
+	sub_action_cnt = 3
+	show_action_menu()
 
 
 func is_my_turn():
 	return turn_order[current_turn_index] == Steamworks.STEAM_ID
 
 
-func update_turn_button():
-	if is_my_turn():
-		$ActionMenu.visible = true
-		# $ActionMenu/EndTurnButton.disabled = false
-	else:
-		$ActionMenu.visible = false
-		# $ActionMenu/EndTurnButton.disabled = true
+func show_action_menu():
+	$ActionMenu.visible = is_my_turn()
+	$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+	$ActionMenu/ShoppingButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+	$ActionMenu/RestButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+	$ActionMenu/RechargeButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+	$CostMenu.visible = false
+
+
+var selected_action = ""
+
+
+func _on_teleport_button_pressed() -> void:
+	selected_action = "传送"
+	show_cost_menu()
+
+
+func _on_shopping_button_pressed() -> void:
+	selected_action = "购买"
+	show_cost_menu()
+
+
+func _on_rest_button_pressed() -> void:
+	selected_action = "休息"
+	show_cost_menu()
+
+
+func _on_recharge_button_pressed() -> void:
+	selected_action = "充能"
+	show_cost_menu()
+
+
+func show_cost_menu():
+	$ActionMenu.visible = false
+	$CostMenu.visible = true
+	$CostMenu/MainActionButton.visible = main_action_cnt > 0
+	$CostMenu/MainActionButton.text = "主要动作 %d/2" % main_action_cnt
+	$CostMenu/SubActionButton.visible = sub_action_cnt > 0
+	$CostMenu/SubActionButton.text = "次要动作 %d/3" % sub_action_cnt
 
 
 func _on_end_turn_button_pressed() -> void:
@@ -141,9 +179,34 @@ func _on_end_turn_button_pressed() -> void:
 		return
 	
 	$ActionMenu.visible = false
-	# $ActionMenu/EndTurnButton.disabled = true
 
 	Steamworks._node_rpc_sync(self, "next_turn")
+
+
+func _on_main_action_button_pressed() -> void:
+	if not is_my_turn():
+		return
+	main_action_cnt -= 1
+	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "主要动作"])
+
+
+func _on_sub_action_button_pressed() -> void:
+	if not is_my_turn():
+		return
+	sub_action_cnt -= 1
+	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "次要动作"])
+
+
+func player_action(steam_id:int, action:String, cost:String):
+
+	var steam_name = Steam.getFriendPersonaName(steam_id)
+
+	show_message("%s 使用 %s 进行了一次 %s" % [steam_name, cost, action])
+
+	# 在这里写真正的游戏逻辑
+	# 比如攻击、技能等
+
+	show_action_menu()
 
 
 func next_turn():
