@@ -1,6 +1,7 @@
 extends Control
 
-@onready var log_container = $Log/VBoxContainer
+@onready var scroll_container = $Log/ScrollContainer
+@onready var log_container = $Log/ScrollContainer/VBoxContainer
 
 
 func _ready():
@@ -11,7 +12,6 @@ func _ready():
 
 
 func start_roll():
-
 	var players = Steamworks.lobby_members
 	var available_rolls = []
 
@@ -27,21 +27,106 @@ func start_roll():
 		Steamworks._node_rpc_sync(self, "receive_roll", [steam_id, roll])
 
 
-var roll_results := {}
+var roll_results := {}   # steam_id -> roll
+var turn_order := []     # 排序后的steam_id列表
+var turn := 1
+var current_turn_index := 0
 
 func receive_roll(steam_id:int, roll:int):
-
 	roll_results[steam_id] = roll
 
 	var steam_name = Steam.getFriendPersonaName(steam_id)
 
 	show_roll(steam_name, roll)
+	
+	if roll_results.size() == Steamworks.lobby_members.size():
+		setup_turn_order()
 
 
-func show_roll(steam_name:String, roll:int):
+var scroll_pending := false
 
+
+func _process(_delta):
+
+	if scroll_pending:
+		scroll_pending = false
+		scroll_container.scroll_vertical = scroll_container.get_v_scroll_bar().max_value
+
+
+func add_log(text:String):
 	var label = Label.new()
-	label.text = "%s roll了 d20 : %d" % [steam_name, roll]
+	label.text = text
 	label.add_theme_font_size_override("font_size", 22)
 
 	log_container.add_child(label)
+
+	scroll_pending = true
+
+
+func show_roll(steam_name:String, roll:int):
+	add_log("%s roll了 d20 : %d" % [steam_name, roll])
+
+
+func show_message(text:String):
+	add_log(text)
+
+
+func setup_turn_order():
+	var arr = []
+
+	for steam_id in roll_results:
+		arr.append({
+			"id": steam_id,
+			"roll": roll_results[steam_id]
+		})
+
+	arr.sort_custom(func(a,b): return a["roll"] > b["roll"])
+
+	turn_order.clear()
+
+	for item in arr:
+		turn_order.append(item["id"])
+
+	start_turn()
+
+
+func start_turn():
+	if current_turn_index == 0:
+		show_message("现在是第 %d 回合" % turn)
+	var current_player = turn_order[current_turn_index]
+
+	var steam_name = Steam.getFriendPersonaName(current_player)
+
+	show_message("现在是 %s 的回合" % steam_name)
+
+	update_turn_button()
+
+
+func is_my_turn():
+	return turn_order[current_turn_index] == Steamworks.STEAM_ID
+
+
+func update_turn_button():
+	if is_my_turn():
+		$EndTurnButton.disabled = false
+	else:
+		$EndTurnButton.disabled = true
+
+
+func _on_end_turn_button_pressed() -> void:
+	if not is_my_turn():
+		return
+
+	$EndTurnButton.disabled = true
+
+	Steamworks._node_rpc_sync(self, "next_turn")
+
+
+func next_turn():
+	current_turn_index += 1
+
+	if current_turn_index >= turn_order.size():
+		current_turn_index = 0   # 新一轮
+		turn += 1
+
+	start_turn()
