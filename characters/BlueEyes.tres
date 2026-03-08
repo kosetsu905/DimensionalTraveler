@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3 uid="uid://bqvsc1qqsf8pw"]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="1_g58br"]
+
+[resource]
+script = ExtResource("1_g58br")
+name = "蓝眼员工"
+description = "他有一双忧郁的蓝色眼睛， 里面充满了知识的波澜。"
+Str = 8
+Int = 12
+Wil = 4

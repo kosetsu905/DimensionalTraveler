@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3 uid="uid://bc3klwt1ewguv"]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="1_2iwvf"]
+
+[resource]
+script = ExtResource("1_2iwvf")
+name = "黄毛员工"
+description = "虽然是一名体育生， 他却总是谈论自己曾经玩弄过多少人的心。"
+Str = 12
+Int = 3
+Wil = 9

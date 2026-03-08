@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3 uid="uid://ck1ifwetvyqsq"]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="1_amery"]
+
+[resource]
+script = ExtResource("1_amery")
+name = "红衣员工"
+description = "他总是穿着深红色的大衣， 把自己的心思藏在大衣后面。"
+Str = 5
+Int = 7
+Wil = 12
