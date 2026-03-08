@@ -1,7 +1,7 @@
 extends Control
 
 var player_character := {} 
-# steam_id : character_stats
+# steam_id : character_stats_dict
 
 var character_taken := {
 	0: 0, # character 0 -> steam id
@@ -25,32 +25,32 @@ func _ready() -> void:
 	character_detail._init_from_character()
 	character_detail_2._init_from_character()
 	character_detail_3._init_from_character()
-	$ChooseButton0.pressed.connect(_on_choose_button_pressed.bind(BLUE_EYES))
-	$ChooseButton1.pressed.connect(_on_choose_button_pressed.bind(RED_CLOTH))
-	$ChooseButton2.pressed.connect(_on_choose_button_pressed.bind(YELLOW_HAIR))
+	$ChooseButton0.pressed.connect(_on_choose_button_pressed.bind(BLUE_EYES.to_dict()))
+	$ChooseButton1.pressed.connect(_on_choose_button_pressed.bind(RED_CLOTH.to_dict()))
+	$ChooseButton2.pressed.connect(_on_choose_button_pressed.bind(YELLOW_HAIR.to_dict()))
 	check_start_condition()
 	
 
-func _on_choose_button_pressed(character_stats):
-	Steamworks._node_rpc_sync(self, "select_character", [Steamworks.STEAM_ID, character_stats])
+func _on_choose_button_pressed(character_stats_dict):
+	Steamworks._node_rpc_sync(self, "select_character", [Steamworks.STEAM_ID, character_stats_dict])
 
 
-func select_character(steam_id:int, character_stats:CharacterStats):
+func select_character(steam_id:int, character_stats_dict:Dictionary):
 
 	# 已经被占用
-	if character_taken[character_stats.id] != 0:
+	if character_taken[character_stats_dict["id"]] != 0:
 		print("角色已被选择")
 		return
 
 	# 如果玩家之前选过角色
 	if player_character.has(steam_id):
 
-		var old_char = player_character[steam_id].id
+		var old_char = player_character[steam_id]["id"]
 		character_taken[old_char] = 0
 
 	# 更新
-	player_character[steam_id] = character_stats
-	character_taken[character_stats.id] = steam_id
+	player_character[steam_id] = character_stats_dict
+	character_taken[character_stats_dict["id"]] = steam_id
 
 	update_character_ui()
 

@@ -3,14 +3,14 @@ extends Control
 @onready var scroll_container = $Log/ScrollContainer
 @onready var log_container = $Log/ScrollContainer/VBoxContainer
 
-var player_characters := {}  # steam_id -> character_id
+var player_characters := {}  # steam_id -> character_stats_dict
 
 
 func _ready():
 	# 读取选角信息
 	player_characters = Steamworks.selected_characters
 	for steam_id in player_characters.keys():
-		add_log("%s 选择了角色 %s" % [Steam.getFriendPersonaName(steam_id), player_characters[steam_id].name])
+		add_log("%s 选择了角色 %s (%d/%d/%d)" % [Steam.getFriendPersonaName(steam_id), player_characters[steam_id]["name"], player_characters[steam_id]["Str"], player_characters[steam_id]["Int"], player_characters[steam_id]["Wil"]])
 	randomize()
 
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
@@ -70,7 +70,7 @@ func add_log(text:String):
 
 
 func show_roll(steam_name:String, roll:int):
-	add_log("%s roll了 d20 : %d" % [steam_name, roll])
+	add_log("%s roll了 d20 = %d" % [steam_name, roll])
 
 
 func show_message(text:String):
