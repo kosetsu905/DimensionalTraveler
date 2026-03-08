@@ -3,6 +3,8 @@ extends Control
 @onready var scroll_container = $Log/ScrollContainer
 @onready var log_container = $Log/ScrollContainer/VBoxContainer
 
+const CHARACTER_STATS_ITEM = preload("res://Item/CharacterStatsItem.tscn")
+
 var player_characters := {}  # steam_id -> character_stats_dict
 
 
@@ -10,7 +12,19 @@ func _ready():
 	# 读取选角信息
 	player_characters = Steamworks.selected_characters
 	for steam_id in player_characters.keys():
-		add_log("%s 选择了角色 %s (%d/%d/%d)" % [Steam.getFriendPersonaName(steam_id), player_characters[steam_id]["name"], player_characters[steam_id]["Str"], player_characters[steam_id]["Int"], player_characters[steam_id]["Wil"]])
+		player_characters[steam_id] = CharacterStats.from_dict(player_characters[steam_id])
+		player_characters[steam_id].Str_current = player_characters[steam_id].Str
+		player_characters[steam_id].Int_current = player_characters[steam_id].Int
+		player_characters[steam_id].Wil_current = player_characters[steam_id].Wil
+		add_log("%s 选择了角色 %s (%d/%d/%d)" % [Steam.getFriendPersonaName(steam_id), player_characters[steam_id].name, player_characters[steam_id].Str, player_characters[steam_id].Int, player_characters[steam_id].Wil])
+	for item in $RoomMember/VBoxContainer.get_children():
+		item.queue_free()
+	for this_member in Steamworks.lobby_members:
+		var ins = CHARACTER_STATS_ITEM.instantiate()
+		$RoomMember/VBoxContainer.add_child(ins)
+		ins.setData(this_member)
+		ins.character = player_characters[this_member["id"]]
+		ins._init_from_character()
 	randomize()
 
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:

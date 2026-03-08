@@ -1,0 +1,56 @@
+[gd_scene load_steps=5 format=3 uid="uid://bw64ximihyck3"]
+
+[ext_resource type="Script" path="res://Item/character_stats_item.gd" id="1_hltk4"]
+[ext_resource type="Texture2D" uid="uid://do4vqiprrumq0" path="res://icon.svg" id="2_vhgk1"]
+[ext_resource type="FontFile" uid="uid://ct7y6c7mprnce" path="res://art/LanaPixel_NoKorean.ttf" id="3_6wsmg"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_rqv5j"]
+font = ExtResource("3_6wsmg")
+
+[node name="CharacterStatsItem" type="Control"]
+custom_minimum_size = Vector2(0, 60)
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_hltk4")
+
+[node name="Avatar" type="TextureRect" parent="."]
+layout_mode = 0
+offset_right = 50.0
+offset_bottom = 50.0
+texture = ExtResource("2_vhgk1")
+expand_mode = 1
+
+[node name="Name" type="Label" parent="."]
+layout_mode = 0
+offset_left = 52.0
+offset_top = 2.0
+offset_right = 140.0
+offset_bottom = 19.0
+text = "好友名称"
+label_settings = SubResource("LabelSettings_rqv5j")
+metadata/_edit_lock_ = true
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 51.0
+offset_top = 15.0
+offset_right = 302.0
+offset_bottom = 55.0
+
+[node name="Str" type="Label" parent="HBoxContainer"]
+layout_mode = 2
+text = "体能： 18/18"
+label_settings = SubResource("LabelSettings_rqv5j")
+metadata/_edit_lock_ = true
+
+[node name="Int" type="Label" parent="HBoxContainer"]
+layout_mode = 2
+text = "脑力： 12/12"
+label_settings = SubResource("LabelSettings_rqv5j")
+metadata/_edit_lock_ = true
+
+[node name="Wil" type="Label" parent="HBoxContainer"]
+layout_mode = 2
+text = "意志： 99/99"
+label_settings = SubResource("LabelSettings_rqv5j")
+metadata/_edit_lock_ = true

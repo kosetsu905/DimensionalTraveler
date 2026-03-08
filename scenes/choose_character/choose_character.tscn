@@ -12,6 +12,7 @@ anchors_preset = 0
 script = ExtResource("1_uo6gl")
 
 [node name="Title" type="Label" parent="."]
+layout_mode = 0
 offset_left = 512.0
 offset_top = 24.0
 offset_right = 672.0
