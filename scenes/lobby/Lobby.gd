@@ -3,7 +3,6 @@ extends Control
 const _pre = preload("res://Item/FriendItem.tscn")
 
 var lobby_members_max := 4
-var lobby_id := 0
 
 var LOBBY_DATA = {
 	"lobby_name": "tonny的游戏"
@@ -33,30 +32,30 @@ func loadFriends():
 
 # 邀请按钮点击
 func _on_invite_button_clicked(_id):
-	if lobby_id != 0:
-		Steam.inviteUserToLobby(lobby_id, _id)
+	if Steamworks.lobby_id != 0:
+		Steam.inviteUserToLobby(Steamworks.lobby_id, _id)
 
 # 创建房间
 func _on_create_room_button_pressed() -> void:
-	if lobby_id == 0:
+	if Steamworks.lobby_id == 0:
 		Steam.createLobby(Steam.LOBBY_TYPE_PUBLIC, lobby_members_max)
 
 
 func _on_lobby_created(connect_: int, this_lobby_id: int) -> void:
 	if connect_ == 1:
-		lobby_id = this_lobby_id
-		Steam.setLobbyJoinable(lobby_id, true)
-		Steam.setLobbyData(lobby_id, "data", JSON.stringify(LOBBY_DATA, "\\t"))
+		Steamworks.lobby_id = this_lobby_id
+		Steam.setLobbyJoinable(Steamworks.lobby_id, true)
+		Steam.setLobbyData(Steamworks.lobby_id, "data", JSON.stringify(LOBBY_DATA, "\\t"))
 		var set_relay: bool = Steam.allowP2PPacketRelay(true)
 		print("Allowing Steam to be relay backup: %s" % set_relay)
 
 # 加入房间信号
 func _on_lobby_joined(this_lobby_id: int, _permissions: int, _locked: bool, response: int) -> void:
 	if response == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
-		lobby_id = this_lobby_id
+		Steamworks.lobby_id = this_lobby_id
 		get_lobby_members()
 		Steamworks.make_p2p_handshake()
-		$StartGameButton.visible = Steam.getLobbyOwner(lobby_id) == Steamworks.STEAM_ID
+		$StartGameButton.visible = Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID
 	else:
 		print("房间加入失败")
 
@@ -65,10 +64,10 @@ func get_lobby_members() -> void:
 	Steamworks.lobby_members.clear()
 	for item in $RoomMember/VBoxContainer.get_children():
 		item.queue_free()
-	var num_of_members: int = Steam.getNumLobbyMembers(lobby_id)
+	var num_of_members: int = Steam.getNumLobbyMembers(Steamworks.lobby_id)
 	for this_member in range(0, num_of_members):
 		# 读取房间内玩家的 Steam ID
-		var member_steam_id: int = Steam.getLobbyMemberByIndex(lobby_id, this_member)
+		var member_steam_id: int = Steam.getLobbyMemberByIndex(Steamworks.lobby_id, this_member)
 		# 房间内玩家的昵称
 		var member_steam_name: String = Steam.getFriendPersonaName(member_steam_id)
 		var obj := {"id": member_steam_id, "name": member_steam_name, "status": 1}
@@ -92,9 +91,9 @@ func _join_lobby(_lobby_id):
 
 # 开始游戏
 func _on_start_game_button_pressed() -> void:
-	if Steam.getLobbyOwner(lobby_id) == Steamworks.STEAM_ID:
+	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
 		Steamworks._node_rpc_sync(self, "start")
 
 
 func start():
-	get_tree().change_scene_to_file("res://scenes/main/Main.tscn")
+	get_tree().change_scene_to_file("res://scenes/choose_character/choose_character.tscn")
