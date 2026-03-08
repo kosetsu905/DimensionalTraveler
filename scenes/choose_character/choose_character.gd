@@ -1,4 +1,4 @@
-extends Node2D
+extends Control
 
 var player_character := {} 
 # steam_id : character_id
@@ -102,4 +102,4 @@ func _on_start_game_button_pressed():
 
 
 func start_game():
-	get_tree().change_scene_to_file("res://scenes/game/Game.tscn")
+	get_tree().change_scene_to_file("res://scenes/game/game.tscn")

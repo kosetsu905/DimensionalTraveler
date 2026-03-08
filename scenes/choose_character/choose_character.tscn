@@ -6,20 +6,21 @@
 [sub_resource type="LabelSettings" id="LabelSettings_26w2e"]
 font_size = 44
 
-[node name="ChooseCharacter" type="Node2D"]
+[node name="ChooseCharacter" type="Control"]
+layout_mode = 3
+anchors_preset = 0
 script = ExtResource("1_uo6gl")
 
-[node name="CanvasLayer" type="CanvasLayer" parent="."]
-
-[node name="Label" type="Label" parent="CanvasLayer"]
+[node name="Title" type="Label" parent="."]
 offset_left = 512.0
 offset_top = 24.0
-offset_right = 668.0
+offset_right = 672.0
 offset_bottom = 69.0
 text = "选择角色"
 label_settings = SubResource("LabelSettings_26w2e")
 
 [node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
 offset_left = 256.0
 offset_top = 140.0
 offset_right = 916.0
@@ -39,6 +40,7 @@ layout_mode = 2
 metadata/_edit_lock_ = true
 
 [node name="ChooseButton0" type="Button" parent="."]
+layout_mode = 0
 offset_left = 315.0
 offset_top = 485.0
 offset_right = 406.0
@@ -47,6 +49,7 @@ theme_override_font_sizes/font_size = 22
 text = "选择"
 
 [node name="ChooseButton1" type="Button" parent="."]
+layout_mode = 0
 offset_left = 545.0
 offset_top = 485.0
 offset_right = 636.0
@@ -55,6 +58,7 @@ theme_override_font_sizes/font_size = 22
 text = "选择"
 
 [node name="ChooseButton2" type="Button" parent="."]
+layout_mode = 0
 offset_left = 775.0
 offset_top = 485.0
 offset_right = 866.0
@@ -63,6 +67,7 @@ theme_override_font_sizes/font_size = 22
 text = "选择"
 
 [node name="StartGameButton" type="Button" parent="."]
+layout_mode = 0
 offset_left = 527.0
 offset_top = 561.0
 offset_right = 659.0
