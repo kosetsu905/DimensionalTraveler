@@ -1,6 +1,7 @@
 extends Resource
 class_name CharacterStats
 
+@export var id: int
 @export var name: String
 @export var description: String
 @export var Str: int

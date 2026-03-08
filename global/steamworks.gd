@@ -3,6 +3,7 @@ extends Node
 var STEAM_ID: int = 0
 var lobby_id := 0
 var lobby_members := []
+var selected_characters := {}
 
 
 func _ready() -> void:

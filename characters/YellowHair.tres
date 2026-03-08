@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_2iwvf")
+id = 2
 name = "黄毛员工"
 description = "虽然是一名体育生， 他却总是谈论自己曾经玩弄过多少人的心。"
 Str = 12

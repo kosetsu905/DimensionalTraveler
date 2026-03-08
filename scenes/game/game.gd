@@ -3,8 +3,14 @@ extends Control
 @onready var scroll_container = $Log/ScrollContainer
 @onready var log_container = $Log/ScrollContainer/VBoxContainer
 
+var player_characters := {}  # steam_id -> character_id
+
 
 func _ready():
+	# 读取选角信息
+	player_characters = Steamworks.selected_characters
+	for steam_id in player_characters.keys():
+		add_log("%s 选择了角色 %s" % [Steam.getFriendPersonaName(steam_id), player_characters[steam_id].name])
 	randomize()
 
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:

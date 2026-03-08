@@ -1,7 +1,7 @@
 extends Control
 
 var player_character := {} 
-# steam_id : character_id
+# steam_id : character_stats
 
 var character_taken := {
 	0: 0, # character 0 -> steam id
@@ -25,32 +25,32 @@ func _ready() -> void:
 	character_detail._init_from_character()
 	character_detail_2._init_from_character()
 	character_detail_3._init_from_character()
-	$ChooseButton0.pressed.connect(_on_choose_button_pressed.bind(0))
-	$ChooseButton1.pressed.connect(_on_choose_button_pressed.bind(1))
-	$ChooseButton2.pressed.connect(_on_choose_button_pressed.bind(2))
+	$ChooseButton0.pressed.connect(_on_choose_button_pressed.bind(BLUE_EYES))
+	$ChooseButton1.pressed.connect(_on_choose_button_pressed.bind(RED_CLOTH))
+	$ChooseButton2.pressed.connect(_on_choose_button_pressed.bind(YELLOW_HAIR))
 	check_start_condition()
 	
 
-func _on_choose_button_pressed(character_id):
-	Steamworks._node_rpc_sync(self, "select_character", [Steamworks.STEAM_ID, character_id])
+func _on_choose_button_pressed(character_stats):
+	Steamworks._node_rpc_sync(self, "select_character", [Steamworks.STEAM_ID, character_stats])
 
 
-func select_character(steam_id:int, character_id:int):
+func select_character(steam_id:int, character_stats:CharacterStats):
 
 	# 已经被占用
-	if character_taken[character_id] != 0:
+	if character_taken[character_stats.id] != 0:
 		print("角色已被选择")
 		return
 
 	# 如果玩家之前选过角色
 	if player_character.has(steam_id):
 
-		var old_char = player_character[steam_id]
+		var old_char = player_character[steam_id].id
 		character_taken[old_char] = 0
 
 	# 更新
-	player_character[steam_id] = character_id
-	character_taken[character_id] = steam_id
+	player_character[steam_id] = character_stats
+	character_taken[character_stats.id] = steam_id
 
 	update_character_ui()
 
@@ -98,8 +98,9 @@ func _on_start_game_button_pressed():
 		print("还有玩家未选择角色")
 		return
 
-	Steamworks._node_rpc_sync(self, "start_game")
+	Steamworks._node_rpc_sync(self, "start_game", [player_character])
 
 
-func start_game():
+func start_game(char_map: Dictionary):
+	Steamworks.selected_characters = char_map
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")

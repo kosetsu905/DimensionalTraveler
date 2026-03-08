@@ -22,14 +22,14 @@ label_settings = SubResource("LabelSettings_e323q")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="Log"]
 anchors_preset = -1
-anchor_left = 0.372
+anchor_left = 0.404
 anchor_top = 0.162
-anchor_right = 0.372
+anchor_right = 0.404
 anchor_bottom = 0.162
-offset_left = 0.455994
+offset_left = -0.40802
 offset_top = 0.0240021
-offset_right = 316.456
-offset_bottom = 490.024
+offset_right = 315.592
+offset_bottom = 342.024
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Log/ScrollContainer"]
 layout_mode = 2

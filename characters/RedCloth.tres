@@ -4,6 +4,7 @@
 
 [resource]
 script = ExtResource("1_amery")
+id = 1
 name = "红衣员工"
 description = "他总是穿着深红色的大衣， 把自己的心思藏在大衣后面。"
 Str = 5
