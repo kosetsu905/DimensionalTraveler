@@ -5,7 +5,7 @@ extends Control
 
 const CHARACTER_STATS_ITEM = preload("res://Item/CharacterStatsItem.tscn")
 
-var player_characters := {}  # steam_id -> character_stats_dict
+var player_characters := {}  # steam_id -> character_stats
 
 
 func _ready():

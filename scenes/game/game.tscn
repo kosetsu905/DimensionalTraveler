@@ -1,6 +1,7 @@
-[gd_scene load_steps=4 format=3 uid="uid://doxsug46hr3qo"]
+[gd_scene load_steps=5 format=3 uid="uid://doxsug46hr3qo"]
 
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="1_eqhl5"]
+[ext_resource type="PackedScene" uid="uid://bw64ximihyck3" path="res://Item/CharacterStatsItem.tscn" id="2_72p2q"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_e323q"]
 font_size = 44
@@ -14,6 +15,7 @@ anchors_preset = 0
 script = ExtResource("1_eqhl5")
 
 [node name="Title" type="Label" parent="."]
+layout_mode = 0
 offset_left = 512.0
 offset_top = 24.0
 offset_right = 672.0
@@ -39,6 +41,7 @@ layout_mode = 2
 metadata/_edit_lock_ = true
 
 [node name="EndTurnButton" type="Button" parent="."]
+layout_mode = 0
 offset_left = 924.0
 offset_top = 114.0
 offset_right = 1015.0
@@ -47,13 +50,26 @@ theme_override_font_sizes/font_size = 22
 text = "回合结束"
 
 [node name="RoomMember" type="ScrollContainer" parent="."]
+layout_mode = 0
 offset_left = 4.0
 offset_top = 114.0
-offset_right = 330.0
-offset_bottom = 418.0
+offset_right = 340.0
+offset_bottom = 574.0
 theme_override_styles/panel = SubResource("StyleBoxFlat_5x7e8")
 
 [node name="VBoxContainer" type="VBoxContainer" parent="RoomMember"]
+layout_mode = 2
+
+[node name="CharacterStatsItem" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
+layout_mode = 2
+
+[node name="CharacterStatsItem2" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
+layout_mode = 2
+
+[node name="CharacterStatsItem3" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
+layout_mode = 2
+
+[node name="CharacterStatsItem4" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
 layout_mode = 2
 
 [connection signal="pressed" from="EndTurnButton" to="." method="_on_end_turn_button_pressed"]

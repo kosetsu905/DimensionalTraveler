@@ -4,14 +4,30 @@ class_name CharacterStats
 @export var id: int
 @export var name: String
 @export var description: String
-@export var Str: int
-@export var Int: int
-@export var Wil: int
+@export var Str: int # 体能
+@export var Int: int # 脑力
+@export var Wil: int # 意志
 
 var Str_current: int
 var Int_current: int
 var Wil_current: int
 
+var currency: int = 10 # 通货
+var raw_stone: int = 0 # 原⽯
+var wild_crystal: int = 0 # 荒野结晶
+var data_chip: int = 0 # 芯⽚
+var energy_core: int = 0 # 能源核⼼
+var arcane_dust: int = 0 # 魔尘
+var arcane_crystal: int = 0 # 奥术⽔晶
+
+enum PlaneType {SANCTUARY, WILDLANDS, TECHNO, MYSTIC}
+var plane_names = {
+	PlaneType.SANCTUARY: "休息位面",
+	PlaneType.WILDLANDS: "自然位面",
+	PlaneType.TECHNO: "科技位面",
+	PlaneType.MYSTIC: "神秘位面"
+}
+var plane: PlaneType = PlaneType.SANCTUARY
 
 func to_dict() -> Dictionary:
 	return {
@@ -21,9 +37,17 @@ func to_dict() -> Dictionary:
 		"Str": Str,
 		"Int": Int,
 		"Wil": Wil,
-		"Str_current":Str_current,
-		"Int_current":Int_current,
-		"Wil_current":Wil_current
+		"Str_current": Str_current,
+		"Int_current": Int_current,
+		"Wil_current": Wil_current,
+		"currency": currency,
+		"raw_stone": raw_stone,
+		"wild_crystal": wild_crystal,
+		"data_chip": data_chip,
+		"energy_core": energy_core,
+		"arcane_dust": arcane_dust,
+		"arcane_crystal": arcane_crystal,
+		"plane": plane
 	}
 
 
@@ -38,4 +62,16 @@ static func from_dict(dict: Dictionary) -> CharacterStats:
 	res.Str_current = dict["Str_current"]
 	res.Int_current = dict["Int_current"]
 	res.Wil_current = dict["Wil_current"]
+	res.currency = dict["currency"]
+	res.raw_stone = dict["raw_stone"]
+	res.wild_crystal = dict["wild_crystal"]
+	res.data_chip = dict["data_chip"]
+	res.energy_core = dict["energy_core"]
+	res.arcane_dust = dict["arcane_dust"]
+	res.arcane_crystal = dict["arcane_crystal"]
+	res.plane = dict["plane"]
 	return res
+
+
+func get_plane_name(p: PlaneType) -> String:
+	return plane_names[p]
