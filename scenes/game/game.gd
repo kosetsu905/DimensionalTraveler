@@ -116,6 +116,7 @@ func start_turn():
 	var current_player = turn_order[current_turn_index]
 
 	var steam_name = Steam.getFriendPersonaName(current_player)
+	$Title.text = player_characters[current_player].get_plane_name()
 
 	show_message("现在是 %s 的回合" % steam_name)
 
@@ -128,16 +129,19 @@ func is_my_turn():
 
 func update_turn_button():
 	if is_my_turn():
-		$EndTurnButton.disabled = false
+		$ActionMenu.visible = true
+		# $ActionMenu/EndTurnButton.disabled = false
 	else:
-		$EndTurnButton.disabled = true
+		$ActionMenu.visible = false
+		# $ActionMenu/EndTurnButton.disabled = true
 
 
 func _on_end_turn_button_pressed() -> void:
 	if not is_my_turn():
 		return
-
-	$EndTurnButton.disabled = true
+	
+	$ActionMenu.visible = false
+	# $ActionMenu/EndTurnButton.disabled = true
 
 	Steamworks._node_rpc_sync(self, "next_turn")
 

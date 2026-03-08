@@ -40,15 +40,6 @@ offset_bottom = 342.024
 layout_mode = 2
 metadata/_edit_lock_ = true
 
-[node name="EndTurnButton" type="Button" parent="."]
-layout_mode = 0
-offset_left = 924.0
-offset_top = 114.0
-offset_right = 1015.0
-offset_bottom = 151.0
-theme_override_font_sizes/font_size = 22
-text = "回合结束"
-
 [node name="RoomMember" type="ScrollContainer" parent="."]
 layout_mode = 0
 offset_left = 4.0
@@ -72,4 +63,41 @@ layout_mode = 2
 [node name="CharacterStatsItem4" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
 layout_mode = 2
 
-[connection signal="pressed" from="EndTurnButton" to="." method="_on_end_turn_button_pressed"]
+[node name="ActionMenu" type="VBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 897.0
+offset_top = 161.0
+offset_right = 995.0
+offset_bottom = 302.0
+
+[node name="TeleportButton" type="Button" parent="ActionMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "传送"
+metadata/_edit_lock_ = true
+
+[node name="ShoppingButton" type="Button" parent="ActionMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "购买"
+metadata/_edit_lock_ = true
+
+[node name="RestButton" type="Button" parent="ActionMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "休息"
+metadata/_edit_lock_ = true
+
+[node name="RechargeButton" type="Button" parent="ActionMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "充能"
+metadata/_edit_lock_ = true
+
+[node name="EndTurnButton" type="Button" parent="ActionMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "回合结束"
+metadata/_edit_lock_ = true
+
+[connection signal="pressed" from="ActionMenu/EndTurnButton" to="." method="_on_end_turn_button_pressed"]

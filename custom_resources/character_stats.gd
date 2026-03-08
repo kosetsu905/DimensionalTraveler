@@ -73,5 +73,5 @@ static func from_dict(dict: Dictionary) -> CharacterStats:
 	return res
 
 
-func get_plane_name(p: PlaneType) -> String:
-	return plane_names[p]
+func get_plane_name() -> String:
+	return plane_names[plane]

@@ -55,7 +55,7 @@ func _on_avatar_loaded(_id, _size, buffer):
 
 func _init_from_character():
 	character_name_label.text = character.name
-	plane_label.text = character.get_plane_name(character.plane)
+	plane_label.text = character.get_plane_name()
 	currency_label.text = "通货： %d" % character.currency
 	str_label.text = "体能： %d/%d" % [character.Str_current, character.Str]
 	int_label.text = "脑力： %d/%d" % [character.Int_current, character.Int]
