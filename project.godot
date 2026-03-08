@@ -1,0 +1,38 @@
+; Engine configuration file.
+; It's best edited using the editor UI and not directly,
+; since the parameters that go here are not all obvious.
+;
+; Format:
+;   [section] ; section goes between []
+;   param=value ; assign values to parameters
+
+config_version=5
+
+[application]
+
+config/name="DimensionalTraveler"
+run/main_scene="res://scenes/lobby/Lobby.tscn"
+config/features=PackedStringArray("4.3", "Mobile")
+config/icon="res://icon.svg"
+
+[autoload]
+
+Steamworks="*res://global/steamworks.gd"
+
+[debug]
+
+file_logging/enable_file_logging=true
+
+[gui]
+
+theme/custom="res://main_theme.tres"
+theme/custom_font="res://art/LanaPixel_NoKorean.ttf"
+
+[rendering]
+
+renderer/rendering_method="mobile"
+
+[steam]
+
+initialization/app_id=480
+initialization/initialize_on_startup=true

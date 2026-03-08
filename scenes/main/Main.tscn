@@ -1,0 +1,16 @@
+[gd_scene load_steps=2 format=3 uid="uid://d0n22wac4kjjl"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_26w2e"]
+font_size = 44
+
+[node name="Main" type="Node2D"]
+
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+
+[node name="Label" type="Label" parent="CanvasLayer"]
+offset_left = 512.0
+offset_top = 24.0
+offset_right = 668.0
+offset_bottom = 69.0
+text = "游戏界面"
+label_settings = SubResource("LabelSettings_26w2e")
