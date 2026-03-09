@@ -118,6 +118,7 @@ var sub_action_cnt := 3
 
 
 func start_turn():
+	$Shop.visible = false
 	if current_turn_index == 0:
 		show_message("现在是第 %d 回合" % turn)
 	current_player = turn_order[current_turn_index]
@@ -343,3 +344,10 @@ func next_turn():
 		turn += 1
 
 	start_turn()
+
+
+func _on_check_shop_button_pressed() -> void:
+	$Shop.visible = true
+	$Shop.buy_button_0.visible = false
+	$Shop.buy_button_1.visible = false
+	$Shop.buy_button_2.visible = false

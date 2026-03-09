@@ -67,12 +67,22 @@ layout_mode = 2
 [node name="CharacterStatsItem4" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
 layout_mode = 2
 
+[node name="CheckShopButton" type="Button" parent="."]
+layout_mode = 2
+offset_left = 101.0
+offset_top = 47.0
+offset_right = 199.0
+offset_bottom = 72.0
+theme_override_font_sizes/font_size = 22
+text = "确认商店"
+
 [node name="ActionMenu" type="VBoxContainer" parent="."]
 layout_mode = 0
 offset_left = 897.0
 offset_top = 161.0
 offset_right = 995.0
 offset_bottom = 302.0
+metadata/_edit_lock_ = true
 
 [node name="TeleportButton" type="Button" parent="ActionMenu"]
 layout_mode = 2
@@ -117,6 +127,7 @@ offset_left = 897.0
 offset_top = 161.0
 offset_right = 995.0
 offset_bottom = 302.0
+metadata/_edit_lock_ = true
 
 [node name="TeleportWildButton" type="Button" parent="TeleportMenu"]
 layout_mode = 2
@@ -143,6 +154,7 @@ offset_left = 897.0
 offset_top = 161.0
 offset_right = 995.0
 offset_bottom = 302.0
+metadata/_edit_lock_ = true
 
 [node name="RestStrButton" type="Button" parent="RestMenu"]
 layout_mode = 2
@@ -169,6 +181,7 @@ offset_left = 876.0
 offset_top = 161.0
 offset_right = 1019.0
 offset_bottom = 302.0
+metadata/_edit_lock_ = true
 
 [node name="MainActionButton" type="Button" parent="CostMenu"]
 layout_mode = 2
@@ -183,8 +196,8 @@ text = "次要动作 3/3"
 metadata/_edit_lock_ = true
 
 [node name="Shop" parent="." instance=ExtResource("3_r8dn7")]
-visible = false
 
+[connection signal="pressed" from="CheckShopButton" to="." method="_on_check_shop_button_pressed"]
 [connection signal="pressed" from="ActionMenu/TeleportButton" to="." method="_on_teleport_button_pressed"]
 [connection signal="pressed" from="ActionMenu/ShoppingButton" to="." method="_on_shopping_button_pressed"]
 [connection signal="pressed" from="ActionMenu/RestButton" to="." method="_on_rest_button_pressed"]

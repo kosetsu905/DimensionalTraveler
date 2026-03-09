@@ -4,6 +4,10 @@ extends Control
 @onready var shop_card_2: ShopCard = $HBoxContainer/ShopCard2
 @onready var shop_card_3: ShopCard = $HBoxContainer/ShopCard3
 
+@onready var buy_button_0: Button = $BuyButton0
+@onready var buy_button_1: Button = $BuyButton1
+@onready var buy_button_2: Button = $BuyButton2
+
 const EXTRA_COMMUNICATOR_ALPHA = preload("res://shop_cards/extra_communicator_alpha.tres")
 const EXTRA_COMMUNICATOR_BETA = preload("res://shop_cards/extra_communicator_beta.tres")
 const EXTRA_COMMUNICATOR_GAMMA = preload("res://shop_cards/extra_communicator_gamma.tres")
@@ -23,20 +27,6 @@ func _ready() -> void:
 #func _on_choose_button_pressed(character_stats_dict):
 #	Steamworks._node_rpc_sync(self, "select_character", [Steamworks.STEAM_ID, character_stats_dict])
 
-'''
-func _on_start_game_button_pressed():
 
-	if Steam.getLobbyOwner(Steamworks.lobby_id) != Steamworks.STEAM_ID:
-		return
-
-	if not all_players_selected():
-		print("还有玩家未选择角色")
-		return
-
-	Steamworks._node_rpc_sync(self, "start_game", [player_character])
-
-
-func start_game(char_map: Dictionary):
-	Steamworks.selected_characters = char_map
-	get_tree().change_scene_to_file("res://scenes/game/game.tscn")
-'''
+func _on_back_to_game_button_pressed() -> void:
+	self.visible = false
