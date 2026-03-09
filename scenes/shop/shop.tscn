@@ -1,0 +1,82 @@
+[gd_scene load_steps=4 format=3 uid="uid://cs67ay7cpsr0d"]
+
+[ext_resource type="Script" path="res://scenes/shop/shop.gd" id="1_ncr54"]
+[ext_resource type="PackedScene" uid="uid://bh8ufsue31h84" path="res://scenes/shop_card/shop_card.tscn" id="1_ofjru"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_26w2e"]
+font_size = 44
+
+[node name="Shop" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+script = ExtResource("1_ncr54")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.233925, 0.233925, 0.233925, 1)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 512.0
+offset_top = 24.0
+offset_right = 672.0
+offset_bottom = 69.0
+text = "商店"
+label_settings = SubResource("LabelSettings_26w2e")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 256.0
+offset_top = 140.0
+offset_right = 916.0
+offset_bottom = 460.0
+theme_override_constants/separation = 30
+
+[node name="ShopCard" parent="HBoxContainer" instance=ExtResource("1_ofjru")]
+layout_mode = 2
+
+[node name="ShopCard2" parent="HBoxContainer" instance=ExtResource("1_ofjru")]
+layout_mode = 2
+
+[node name="ShopCard3" parent="HBoxContainer" instance=ExtResource("1_ofjru")]
+layout_mode = 2
+
+[node name="BuyButton0" type="Button" parent="."]
+layout_mode = 0
+offset_left = 315.0
+offset_top = 485.0
+offset_right = 406.0
+offset_bottom = 522.0
+theme_override_font_sizes/font_size = 22
+text = "购买"
+
+[node name="BuyButton1" type="Button" parent="."]
+layout_mode = 0
+offset_left = 545.0
+offset_top = 485.0
+offset_right = 636.0
+offset_bottom = 522.0
+theme_override_font_sizes/font_size = 22
+text = "购买"
+
+[node name="BuyButton2" type="Button" parent="."]
+layout_mode = 0
+offset_left = 775.0
+offset_top = 485.0
+offset_right = 866.0
+offset_bottom = 522.0
+theme_override_font_sizes/font_size = 22
+text = "购买"
+
+[node name="BackToGameButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 527.0
+offset_top = 561.0
+offset_right = 659.0
+offset_bottom = 615.0
+theme_override_font_sizes/font_size = 33
+text = "返回游戏"
