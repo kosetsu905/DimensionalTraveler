@@ -102,3 +102,24 @@ func add_token(this_token: String):
 func delete_token(this_token: String):
 	token.erase(this_token)
 	stats_changed.emit()
+
+
+func change_str_current(amount: int):
+	Str_current += amount
+	if Str_current > Str:
+		Str_current = Str
+	stats_changed.emit()
+
+
+func change_int_current(amount: int):
+	Int_current += amount
+	if Int_current > Int:
+		Int_current = Int
+	stats_changed.emit()
+
+
+func change_wil_current(amount: int):
+	Wil_current += amount
+	if Wil_current > Wil:
+		Wil_current = Wil
+	stats_changed.emit()

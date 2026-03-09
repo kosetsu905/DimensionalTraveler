@@ -145,7 +145,7 @@ func show_action_menu():
 	if player_characters[Steamworks.STEAM_ID].plane == CharacterStats.PlaneType.SANCTUARY:
 		$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
 		$ActionMenu/ShoppingButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
-		$ActionMenu/RestButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		$ActionMenu/RestButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and (player_characters[Steamworks.STEAM_ID].Str_current < player_characters[Steamworks.STEAM_ID].Str or player_characters[Steamworks.STEAM_ID].Int_current < player_characters[Steamworks.STEAM_ID].Int or player_characters[Steamworks.STEAM_ID].Wil_current < player_characters[Steamworks.STEAM_ID].Wil)
 		$ActionMenu/RechargeButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and "通讯器" not in player_characters[Steamworks.STEAM_ID].token
 		$ActionMenu/ExploreButton.visible = false
 	else:
@@ -155,6 +155,7 @@ func show_action_menu():
 		$ActionMenu/RechargeButton.visible = false
 		$ActionMenu/ExploreButton.visible = main_action_cnt > 0
 	$TeleportMenu.visible = false
+	$RestMenu.visible = false
 	$CostMenu.visible = false
 
 
@@ -177,7 +178,7 @@ func _on_shopping_button_pressed() -> void:
 
 func _on_rest_button_pressed() -> void:
 	selected_action = "休息"
-	show_cost_menu()
+	show_rest_menu()
 
 
 func _on_recharge_button_pressed() -> void:
@@ -194,6 +195,7 @@ func _on_explore_button_pressed() -> void:
 func show_teleport_menu():
 	$ActionMenu.visible = false
 	$TeleportMenu.visible = true
+	$RestMenu.visible = false
 	$CostMenu.visible = false
 
 
@@ -212,9 +214,60 @@ func _on_teleport_myst_button_pressed() -> void:
 	show_cost_menu()
 
 
-func show_cost_menu():
+func show_rest_menu():
+	if player_characters[Steamworks.STEAM_ID].Int_current == player_characters[Steamworks.STEAM_ID].Int and player_characters[Steamworks.STEAM_ID].Wil_current == player_characters[Steamworks.STEAM_ID].Wil:
+		selected_action = "体能" + selected_action
+		show_cost_menu()
+		return
+	
+	if player_characters[Steamworks.STEAM_ID].Str_current == player_characters[Steamworks.STEAM_ID].Str and player_characters[Steamworks.STEAM_ID].Wil_current == player_characters[Steamworks.STEAM_ID].Wil:
+		selected_action = "脑力" + selected_action
+		show_cost_menu()
+		return
+	
+	if player_characters[Steamworks.STEAM_ID].Str_current == player_characters[Steamworks.STEAM_ID].Str and player_characters[Steamworks.STEAM_ID].Int_current == player_characters[Steamworks.STEAM_ID].Int:
+		selected_action = "意志" + selected_action
+		show_cost_menu()
+		return
+	
 	$ActionMenu.visible = false
 	$TeleportMenu.visible = false
+	$RestMenu.visible = true
+	$RestMenu/RestStrButton.visible = player_characters[Steamworks.STEAM_ID].Str_current < player_characters[Steamworks.STEAM_ID].Str
+	$RestMenu/RestIntButton.visible = player_characters[Steamworks.STEAM_ID].Int_current < player_characters[Steamworks.STEAM_ID].Int
+	$RestMenu/RestWilButton.visible = player_characters[Steamworks.STEAM_ID].Wil_current < player_characters[Steamworks.STEAM_ID].Wil
+	$CostMenu.visible = false
+
+
+func _on_rest_str_button_pressed() -> void:
+	selected_action = "体能" + selected_action
+	show_cost_menu()
+
+
+func _on_rest_int_button_pressed() -> void:
+	selected_action = "脑力" + selected_action
+	show_cost_menu()
+
+
+func _on_rest_wil_button_pressed() -> void:
+	selected_action = "意志" + selected_action
+	show_cost_menu()
+
+
+func show_cost_menu():
+	if sub_action_cnt <= 0:
+		main_action_cnt -= 1
+		Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "主要动作"])
+		return
+	
+	if main_action_cnt <= 0:
+		sub_action_cnt -= 1
+		Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "次要动作"])
+		return
+	
+	$ActionMenu.visible = false
+	$TeleportMenu.visible = false
+	$RestMenu.visible = false
 	$CostMenu.visible = true
 	$CostMenu/MainActionButton.visible = main_action_cnt > 0
 	$CostMenu/MainActionButton.text = "主要动作 %d/2" % main_action_cnt
@@ -263,9 +316,21 @@ func player_action(steam_id:int, action:String, cost:String):
 		if action == "传送神秘位面":
 			player_characters[steam_id].set_plane(CharacterStats.PlaneType.MYSTIC)
 		update_title()
+	
 	if action == "充能":
 		show_message("%s 获得了 通讯器 指示物" % steam_name)
 		player_characters[steam_id].add_token("通讯器")
+	
+	if "休息" in action:
+		if action == "体能休息":
+			show_message("%s 体能 恢复了 5" % steam_name)
+			player_characters[steam_id].change_str_current(5)
+		if action == "脑力休息":
+			show_message("%s 脑力 恢复了 5" % steam_name)
+			player_characters[steam_id].change_int_current(5)
+		if action == "意志休息":
+			show_message("%s 意志 恢复了 5" % steam_name)
+			player_characters[steam_id].change_wil_current(5)
 
 	show_action_menu()
 

@@ -135,6 +135,32 @@ theme_override_font_sizes/font_size = 22
 text = "神秘位面"
 metadata/_edit_lock_ = true
 
+[node name="RestMenu" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 897.0
+offset_top = 161.0
+offset_right = 995.0
+offset_bottom = 302.0
+
+[node name="RestStrButton" type="Button" parent="RestMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "体能"
+metadata/_edit_lock_ = true
+
+[node name="RestIntButton" type="Button" parent="RestMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "脑力"
+metadata/_edit_lock_ = true
+
+[node name="RestWilButton" type="Button" parent="RestMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "意志"
+metadata/_edit_lock_ = true
+
 [node name="CostMenu" type="VBoxContainer" parent="."]
 visible = false
 layout_mode = 0
@@ -164,5 +190,8 @@ metadata/_edit_lock_ = true
 [connection signal="pressed" from="TeleportMenu/TeleportWildButton" to="." method="_on_teleport_wild_button_pressed"]
 [connection signal="pressed" from="TeleportMenu/TeleportTechButton" to="." method="_on_teleport_tech_button_pressed"]
 [connection signal="pressed" from="TeleportMenu/TeleportMystButton" to="." method="_on_teleport_myst_button_pressed"]
+[connection signal="pressed" from="RestMenu/RestStrButton" to="." method="_on_rest_str_button_pressed"]
+[connection signal="pressed" from="RestMenu/RestIntButton" to="." method="_on_rest_int_button_pressed"]
+[connection signal="pressed" from="RestMenu/RestWilButton" to="." method="_on_rest_wil_button_pressed"]
 [connection signal="pressed" from="CostMenu/MainActionButton" to="." method="_on_main_action_button_pressed"]
 [connection signal="pressed" from="CostMenu/SubActionButton" to="." method="_on_sub_action_button_pressed"]
