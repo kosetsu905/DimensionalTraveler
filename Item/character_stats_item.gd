@@ -22,6 +22,7 @@ var avatar: Image = null # 头像
 func _ready() -> void:
 	Steam.avatar_loaded.connect(_on_avatar_loaded)
 	if character:
+		character.stats_changed.connect(update_from_character)
 		_init_from_character()
 
 
@@ -55,6 +56,10 @@ func _on_avatar_loaded(_id, _size, buffer):
 
 func _init_from_character():
 	character_name_label.text = character.name
+	update_from_character()
+
+
+func update_from_character():
 	plane_label.text = character.get_plane_name()
 	currency_label.text = "通货： %d" % character.currency
 	str_label.text = "体能： %d/%d" % [character.Str_current, character.Str]

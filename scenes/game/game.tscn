@@ -27,13 +27,13 @@ label_settings = SubResource("LabelSettings_e323q")
 
 [node name="ScrollContainer" type="ScrollContainer" parent="Log"]
 anchors_preset = -1
-anchor_left = 0.361
+anchor_left = 0.336
 anchor_top = 0.162
-anchor_right = 0.361
+anchor_right = 0.336
 anchor_bottom = 0.162
-offset_left = 0.12796
+offset_left = -0.0720215
 offset_top = 0.0240021
-offset_right = 405.128
+offset_right = 459.928
 offset_bottom = 342.024
 
 [node name="VBoxContainer" type="VBoxContainer" parent="Log/ScrollContainer"]
@@ -94,10 +94,42 @@ theme_override_font_sizes/font_size = 22
 text = "充能"
 metadata/_edit_lock_ = true
 
+[node name="ExploreButton" type="Button" parent="ActionMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "探索"
+metadata/_edit_lock_ = true
+
 [node name="EndTurnButton" type="Button" parent="ActionMenu"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22
 text = "回合结束"
+metadata/_edit_lock_ = true
+
+[node name="TeleportMenu" type="VBoxContainer" parent="."]
+visible = false
+layout_mode = 0
+offset_left = 897.0
+offset_top = 161.0
+offset_right = 995.0
+offset_bottom = 302.0
+
+[node name="TeleportWildButton" type="Button" parent="TeleportMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "自然位面"
+metadata/_edit_lock_ = true
+
+[node name="TeleportTechButton" type="Button" parent="TeleportMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "科技位面"
+metadata/_edit_lock_ = true
+
+[node name="TeleportMystButton" type="Button" parent="TeleportMenu"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "神秘位面"
 metadata/_edit_lock_ = true
 
 [node name="CostMenu" type="VBoxContainer" parent="."]
@@ -124,6 +156,10 @@ metadata/_edit_lock_ = true
 [connection signal="pressed" from="ActionMenu/ShoppingButton" to="." method="_on_shopping_button_pressed"]
 [connection signal="pressed" from="ActionMenu/RestButton" to="." method="_on_rest_button_pressed"]
 [connection signal="pressed" from="ActionMenu/RechargeButton" to="." method="_on_recharge_button_pressed"]
+[connection signal="pressed" from="ActionMenu/ExploreButton" to="." method="_on_explore_button_pressed"]
 [connection signal="pressed" from="ActionMenu/EndTurnButton" to="." method="_on_end_turn_button_pressed"]
+[connection signal="pressed" from="TeleportMenu/TeleportWildButton" to="." method="_on_teleport_wild_button_pressed"]
+[connection signal="pressed" from="TeleportMenu/TeleportTechButton" to="." method="_on_teleport_tech_button_pressed"]
+[connection signal="pressed" from="TeleportMenu/TeleportMystButton" to="." method="_on_teleport_myst_button_pressed"]
 [connection signal="pressed" from="CostMenu/MainActionButton" to="." method="_on_main_action_button_pressed"]
 [connection signal="pressed" from="CostMenu/SubActionButton" to="." method="_on_sub_action_button_pressed"]

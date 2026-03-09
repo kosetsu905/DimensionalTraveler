@@ -1,6 +1,8 @@
 extends Resource
 class_name CharacterStats
 
+signal stats_changed
+
 @export var id: int
 @export var name: String
 @export var description: String
@@ -75,3 +77,8 @@ static func from_dict(dict: Dictionary) -> CharacterStats:
 
 func get_plane_name() -> String:
 	return plane_names[plane]
+
+
+func set_plane(p: PlaneType):
+	plane = p
+	stats_changed.emit()

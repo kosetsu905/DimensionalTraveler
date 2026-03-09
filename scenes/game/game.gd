@@ -24,6 +24,8 @@ func _ready():
 		$RoomMember/VBoxContainer.add_child(ins)
 		ins.setData(this_member)
 		ins.character = player_characters[this_member["id"]]
+		if not ins.character.stats_changed.is_connected(ins.update_from_character):
+			ins.character.stats_changed.connect(ins.update_from_character)
 		ins._init_from_character()
 	randomize()
 
@@ -51,6 +53,7 @@ var roll_results := {}   # steam_id -> roll
 var turn_order := []     # 排序后的steam_id列表
 var turn := 1
 var current_turn_index := 0
+var current_player
 
 func receive_roll(steam_id:int, roll:int):
 	roll_results[steam_id] = roll
@@ -117,10 +120,10 @@ var sub_action_cnt := 3
 func start_turn():
 	if current_turn_index == 0:
 		show_message("现在是第 %d 回合" % turn)
-	var current_player = turn_order[current_turn_index]
+	current_player = turn_order[current_turn_index]
 
 	var steam_name = Steam.getFriendPersonaName(current_player)
-	$Title.text = player_characters[current_player].get_plane_name()
+	update_title()
 
 	show_message("现在是 %s 的回合" % steam_name)
 	
@@ -129,16 +132,29 @@ func start_turn():
 	show_action_menu()
 
 
+func update_title():
+	$Title.text = player_characters[current_player].get_plane_name()
+
+
 func is_my_turn():
-	return turn_order[current_turn_index] == Steamworks.STEAM_ID
+	return current_player == Steamworks.STEAM_ID
 
 
 func show_action_menu():
 	$ActionMenu.visible = is_my_turn()
-	$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
-	$ActionMenu/ShoppingButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
-	$ActionMenu/RestButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
-	$ActionMenu/RechargeButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+	if player_characters[Steamworks.STEAM_ID].plane == CharacterStats.PlaneType.SANCTUARY:
+		$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		$ActionMenu/ShoppingButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		$ActionMenu/RestButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		$ActionMenu/RechargeButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		$ActionMenu/ExploreButton.visible = false
+	else:
+		$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		$ActionMenu/ShoppingButton.visible = false
+		$ActionMenu/RestButton.visible = false
+		$ActionMenu/RechargeButton.visible = false
+		$ActionMenu/ExploreButton.visible = main_action_cnt > 0
+	$TeleportMenu.visible = false
 	$CostMenu.visible = false
 
 
@@ -147,7 +163,11 @@ var selected_action = ""
 
 func _on_teleport_button_pressed() -> void:
 	selected_action = "传送"
-	show_cost_menu()
+	if player_characters[Steamworks.STEAM_ID].plane == CharacterStats.PlaneType.SANCTUARY:
+		show_teleport_menu()
+	else:
+		selected_action += "休息位面"
+		show_cost_menu()
 
 
 func _on_shopping_button_pressed() -> void:
@@ -165,8 +185,36 @@ func _on_recharge_button_pressed() -> void:
 	show_cost_menu()
 
 
+func _on_explore_button_pressed() -> void:
+	selected_action = "探索"
+	main_action_cnt -= 1
+	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "主要动作"])
+
+
+func show_teleport_menu():
+	$ActionMenu.visible = false
+	$TeleportMenu.visible = true
+	$CostMenu.visible = false
+
+
+func _on_teleport_wild_button_pressed() -> void:
+	selected_action += "自然位面"
+	show_cost_menu()
+
+
+func _on_teleport_tech_button_pressed() -> void:
+	selected_action += "科技位面"
+	show_cost_menu()
+
+
+func _on_teleport_myst_button_pressed() -> void:
+	selected_action += "神秘位面"
+	show_cost_menu()
+
+
 func show_cost_menu():
 	$ActionMenu.visible = false
+	$TeleportMenu.visible = false
 	$CostMenu.visible = true
 	$CostMenu/MainActionButton.visible = main_action_cnt > 0
 	$CostMenu/MainActionButton.text = "主要动作 %d/2" % main_action_cnt
@@ -203,8 +251,16 @@ func player_action(steam_id:int, action:String, cost:String):
 
 	show_message("%s 使用 %s 进行了一次 %s" % [steam_name, cost, action])
 
-	# 在这里写真正的游戏逻辑
-	# 比如攻击、技能等
+	if "传送" in action:
+		if action == "传送休息位面":
+			player_characters[steam_id].set_plane(CharacterStats.PlaneType.SANCTUARY)
+		if action == "传送自然位面":
+			player_characters[steam_id].set_plane(CharacterStats.PlaneType.WILDLANDS)
+		if action == "传送科技位面":
+			player_characters[steam_id].set_plane(CharacterStats.PlaneType.TECHNO)
+		if action == "传送神秘位面":
+			player_characters[steam_id].set_plane(CharacterStats.PlaneType.MYSTIC)
+		update_title()
 
 	show_action_menu()
 
