@@ -118,7 +118,17 @@ label_settings = SubResource("LabelSettings_rqv5j")
 metadata/_edit_lock_ = true
 
 [node name="Token" type="Label" parent="VBoxContainer"]
+custom_minimum_size = Vector2(275, 0)
 layout_mode = 2
 text = "指示物： 通讯器"
 label_settings = SubResource("LabelSettings_rqv5j")
+autowrap_mode = 3
+metadata/_edit_lock_ = true
+
+[node name="Item" type="Label" parent="VBoxContainer"]
+custom_minimum_size = Vector2(275, 0)
+layout_mode = 2
+text = "道具： "
+label_settings = SubResource("LabelSettings_rqv5j")
+autowrap_mode = 3
 metadata/_edit_lock_ = true

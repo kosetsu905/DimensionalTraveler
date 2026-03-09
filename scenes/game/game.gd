@@ -184,7 +184,12 @@ func show_action_menu():
 	$ActionMenu.visible = is_my_turn()
 	if player_characters[Steamworks.STEAM_ID].plane == CharacterStats.PlaneType.SANCTUARY:
 		$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
-		$ActionMenu/ShoppingButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		var shop_has_items = false
+		for node in [$Shop.v_box_container, $Shop.v_box_container_2, $Shop.v_box_container_3]:
+			if is_instance_valid(node) and not node.is_queued_for_deletion():
+				shop_has_items = true
+				break
+		$ActionMenu/ShoppingButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and shop_has_items
 		$ActionMenu/RestButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and (player_characters[Steamworks.STEAM_ID].Str_current < player_characters[Steamworks.STEAM_ID].Str or player_characters[Steamworks.STEAM_ID].Int_current < player_characters[Steamworks.STEAM_ID].Int or player_characters[Steamworks.STEAM_ID].Wil_current < player_characters[Steamworks.STEAM_ID].Wil)
 		$ActionMenu/RechargeButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and "通讯器" not in player_characters[Steamworks.STEAM_ID].token
 		$ActionMenu/ExploreButton.visible = false
@@ -256,9 +261,12 @@ func _on_teleport_myst_button_pressed() -> void:
 
 func show_shop():
 	$Shop.visible = true
-	$Shop.buy_button_0.visible = true
-	$Shop.buy_button_1.visible = true
-	$Shop.buy_button_2.visible = true
+	if is_instance_valid($Shop.buy_button_0):
+		$Shop.buy_button_0.visible = true
+	if is_instance_valid($Shop.buy_button_1):
+		$Shop.buy_button_1.visible = true
+	if is_instance_valid($Shop.buy_button_2):
+		$Shop.buy_button_2.visible = true
 	$Shop.back_to_game_button.visible = false
 
 
@@ -391,6 +399,28 @@ func player_action(steam_id:int, action:String, cost:String):
 		if action == "意志休息":
 			show_message("%s 意志 恢复了 5" % steam_name)
 			player_characters[steam_id].change_wil_current(5)
+	
+	if "购买" in action:
+		show_message("%s 获得了 %s" % [steam_name, action.substr(2)])
+		player_characters[steam_id].add_item(action.substr(2))
+		if is_instance_valid($Shop.shop_card) and $Shop.shop_card.shop_card.name == action.substr(2):
+			if not shop_deck.empty():
+				$Shop.shop_card.shop_card = shop_deck.draw_card()
+				$Shop.shop_card._init_from_shop_card()
+			else:
+				$Shop.v_box_container.queue_free()
+		elif is_instance_valid($Shop.shop_card_2) and $Shop.shop_card_2.shop_card.name == action.substr(2):
+			if not shop_deck.empty():
+				$Shop.shop_card_2.shop_card = shop_deck.draw_card()
+				$Shop.shop_card_2._init_from_shop_card()
+			else:
+				$Shop.v_box_container_2.queue_free()
+		elif is_instance_valid($Shop.shop_card_3) and $Shop.shop_card_3.shop_card.name == action.substr(2):
+			if not shop_deck.empty():
+				$Shop.shop_card_3.shop_card = shop_deck.draw_card()
+				$Shop.shop_card_3._init_from_shop_card()
+			else:
+				$Shop.v_box_container_3.queue_free()
 
 	show_action_menu()
 
@@ -407,7 +437,10 @@ func next_turn():
 
 func _on_check_shop_button_pressed() -> void:
 	$Shop.visible = true
-	$Shop.buy_button_0.visible = false
-	$Shop.buy_button_1.visible = false
-	$Shop.buy_button_2.visible = false
+	if is_instance_valid($Shop.buy_button_0):
+		$Shop.buy_button_0.visible = false
+	if is_instance_valid($Shop.buy_button_1):
+		$Shop.buy_button_1.visible = false
+	if is_instance_valid($Shop.buy_button_2):
+		$Shop.buy_button_2.visible = false
 	$Shop.back_to_game_button.visible = true

@@ -17,6 +17,7 @@ var avatar: Image = null # 头像
 @onready var arcane_dust_label: Label = $VBoxContainer/HBoxContainer4/ArcaneDust
 @onready var arcane_crystal_label: Label = $VBoxContainer/HBoxContainer4/ArcaneCrystal
 @onready var token_label: Label = $VBoxContainer/Token
+@onready var item_label: Label = $VBoxContainer/Item
 
 
 func _ready() -> void:
@@ -72,3 +73,4 @@ func update_from_character():
 	arcane_dust_label.text = "魔尘： %d" % character.arcane_dust
 	arcane_crystal_label.text = "奥术⽔晶： %d" % character.arcane_crystal
 	token_label.text = "指示物： %s" % character.get_token_string()
+	item_label.text = "道具： %s" % character.get_item_string()
