@@ -7,25 +7,21 @@
 [sub_resource type="LabelSettings" id="LabelSettings_rqv5j"]
 font = ExtResource("3_6wsmg")
 
-[node name="CharacterStatsItem" type="Control"]
+[node name="CharacterStatsItem" type="HBoxContainer"]
 custom_minimum_size = Vector2(0, 100)
-layout_mode = 3
-anchors_preset = 0
+offset_right = 279.0
+offset_bottom = 113.0
 script = ExtResource("1_hltk4")
 
 [node name="Avatar" type="TextureRect" parent="."]
-layout_mode = 0
-offset_right = 50.0
-offset_bottom = 50.0
+custom_minimum_size = Vector2(50, 50)
+layout_mode = 2
+size_flags_vertical = 0
 texture = ExtResource("2_vhgk1")
 expand_mode = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
-layout_mode = 0
-offset_left = 55.0
-offset_top = -1.0
-offset_right = 330.0
-offset_bottom = 91.0
+layout_mode = 2
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -118,5 +114,11 @@ metadata/_edit_lock_ = true
 [node name="ArcaneCrystal" type="Label" parent="VBoxContainer/HBoxContainer4"]
 layout_mode = 2
 text = "奥术⽔晶： 999"
+label_settings = SubResource("LabelSettings_rqv5j")
+metadata/_edit_lock_ = true
+
+[node name="Token" type="Label" parent="VBoxContainer"]
+layout_mode = 2
+text = "指示物： 通讯器"
 label_settings = SubResource("LabelSettings_rqv5j")
 metadata/_edit_lock_ = true

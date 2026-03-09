@@ -31,6 +31,8 @@ var plane_names = {
 }
 var plane: PlaneType = PlaneType.SANCTUARY
 
+var token := ["通讯器"]
+
 func to_dict() -> Dictionary:
 	return {
 		"id": id,
@@ -49,7 +51,8 @@ func to_dict() -> Dictionary:
 		"energy_core": energy_core,
 		"arcane_dust": arcane_dust,
 		"arcane_crystal": arcane_crystal,
-		"plane": plane
+		"plane": plane,
+		"token": token
 	}
 
 
@@ -72,6 +75,7 @@ static func from_dict(dict: Dictionary) -> CharacterStats:
 	res.arcane_dust = dict["arcane_dust"]
 	res.arcane_crystal = dict["arcane_crystal"]
 	res.plane = dict["plane"]
+	res.token = dict["token"]
 	return res
 
 
@@ -79,6 +83,15 @@ func get_plane_name() -> String:
 	return plane_names[plane]
 
 
+func get_token_string() -> String:
+	return "， ".join(token)
+
+
 func set_plane(p: PlaneType):
 	plane = p
+	stats_changed.emit()
+
+
+func delete_token(s: String):
+	token.erase(s)
 	stats_changed.emit()

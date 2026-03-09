@@ -1,7 +1,7 @@
 extends Control
 
-@onready var scroll_container = $Log/ScrollContainer
-@onready var log_container = $Log/ScrollContainer/VBoxContainer
+@onready var scroll_container = $Log
+@onready var log_container = $Log/VBoxContainer
 
 const CHARACTER_STATS_ITEM = preload("res://Item/CharacterStatsItem.tscn")
 
@@ -149,7 +149,7 @@ func show_action_menu():
 		$ActionMenu/RechargeButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
 		$ActionMenu/ExploreButton.visible = false
 	else:
-		$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		$ActionMenu/TeleportButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and "通讯器" in player_characters[Steamworks.STEAM_ID].token
 		$ActionMenu/ShoppingButton.visible = false
 		$ActionMenu/RestButton.visible = false
 		$ActionMenu/RechargeButton.visible = false
@@ -249,10 +249,12 @@ func player_action(steam_id:int, action:String, cost:String):
 
 	var steam_name = Steam.getFriendPersonaName(steam_id)
 
-	show_message("%s 使用 %s 进行了一次 %s" % [steam_name, cost, action])
+	show_message("%s 使用 %s 进行了 %s" % [steam_name, cost, action])
 
 	if "传送" in action:
 		if action == "传送休息位面":
+			show_message("%s 消耗了 通讯器" % steam_name)
+			player_characters[steam_id].delete_token("通讯器")
 			player_characters[steam_id].set_plane(CharacterStats.PlaneType.SANCTUARY)
 		if action == "传送自然位面":
 			player_characters[steam_id].set_plane(CharacterStats.PlaneType.WILDLANDS)

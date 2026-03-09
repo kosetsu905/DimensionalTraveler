@@ -1,10 +1,13 @@
-[gd_scene load_steps=5 format=3 uid="uid://doxsug46hr3qo"]
+[gd_scene load_steps=6 format=3 uid="uid://doxsug46hr3qo"]
 
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="1_eqhl5"]
 [ext_resource type="PackedScene" uid="uid://bw64ximihyck3" path="res://Item/CharacterStatsItem.tscn" id="2_72p2q"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_e323q"]
 font_size = 44
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hbbkg"]
+bg_color = Color(0.227451, 0.227451, 0.227451, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_5x7e8"]
 bg_color = Color(0.226707, 0.226708, 0.226707, 1)
@@ -23,20 +26,20 @@ offset_bottom = 69.0
 text = "游戏界面"
 label_settings = SubResource("LabelSettings_e323q")
 
-[node name="Log" type="CanvasLayer" parent="."]
-
-[node name="ScrollContainer" type="ScrollContainer" parent="Log"]
+[node name="Log" type="ScrollContainer" parent="."]
+layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.336
 anchor_top = 0.162
 anchor_right = 0.336
 anchor_bottom = 0.162
-offset_left = -0.0720215
-offset_top = 0.0240021
-offset_right = 459.928
-offset_bottom = 342.024
+offset_left = 387.0
+offset_top = 105.0
+offset_right = 847.0
+offset_bottom = 447.0
+theme_override_styles/panel = SubResource("StyleBoxFlat_hbbkg")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Log/ScrollContainer"]
+[node name="VBoxContainer" type="VBoxContainer" parent="Log"]
 layout_mode = 2
 metadata/_edit_lock_ = true
 
