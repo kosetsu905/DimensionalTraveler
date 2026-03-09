@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ShopCardPile" load_steps=7 format=3 uid="uid://yh3kd1hewfxi"]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card_stats.gd" id="1_qvpda"]
+[ext_resource type="Resource" uid="uid://b5os7x3wokcs" path="res://deck/shop_cards/extra_communicator_alpha.tres" id="2_8ajcq"]
+[ext_resource type="Script" path="res://custom_resources/shop_card_pile.gd" id="2_gkqe6"]
+[ext_resource type="Resource" uid="uid://cevp18e0uryvs" path="res://deck/shop_cards/extra_communicator_beta.tres" id="3_yrlg6"]
+[ext_resource type="Resource" uid="uid://cce6gh8uwmal" path="res://deck/shop_cards/extra_communicator_gamma.tres" id="4_8kq7h"]
+[ext_resource type="Resource" uid="uid://jtawrq6wrqx2" path="res://deck/shop_cards/extra_communicator_zeta.tres" id="5_4u2ak"]
+
+[resource]
+script = ExtResource("2_gkqe6")
+cards = Array[ExtResource("1_qvpda")]([ExtResource("2_8ajcq"), ExtResource("3_yrlg6"), ExtResource("4_8kq7h"), ExtResource("5_4u2ak")])

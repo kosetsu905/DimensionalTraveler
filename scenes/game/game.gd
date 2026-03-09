@@ -1,5 +1,7 @@
 extends Control
 
+@export var shop_deck: ShopCardPile
+
 @onready var scroll_container = $Log
 @onready var log_container = $Log/VBoxContainer
 
@@ -30,7 +32,42 @@ func _ready():
 	randomize()
 
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
+		init_shop_deck()
 		start_roll()
+
+
+func init_shop_deck():
+	shop_deck.shuffle()
+	var deck_order = []
+	for card in shop_deck.cards:
+		deck_order.append(card.id)
+	
+	Steamworks._node_rpc_sync(self, "sync_shop_deck", [deck_order])
+
+
+func sync_shop_deck(order):
+
+	var new_cards: Array[ShopCardStats] = []
+
+	for id in order:
+		for c in shop_deck.cards:
+			if c.id == id:
+				new_cards.append(c)
+				shop_deck.cards.erase(c)
+				break
+
+	shop_deck.cards = new_cards
+	
+	init_shop()
+
+
+func init_shop():
+	$Shop.shop_card.shop_card = shop_deck.draw_card()
+	$Shop.shop_card._init_from_shop_card()
+	$Shop.shop_card_2.shop_card = shop_deck.draw_card()
+	$Shop.shop_card_2._init_from_shop_card()
+	$Shop.shop_card_3.shop_card = shop_deck.draw_card()
+	$Shop.shop_card_3._init_from_shop_card()
 
 
 func start_roll():
