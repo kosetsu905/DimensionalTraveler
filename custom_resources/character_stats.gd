@@ -87,11 +87,18 @@ func get_token_string() -> String:
 	return "， ".join(token)
 
 
-func set_plane(p: PlaneType):
-	plane = p
+func set_plane(this_plane: PlaneType):
+	plane = this_plane
 	stats_changed.emit()
 
 
-func delete_token(s: String):
-	token.erase(s)
+func add_token(this_token: String):
+	if this_token in token:
+		return
+	token.append(this_token)
+	stats_changed.emit()
+
+
+func delete_token(this_token: String):
+	token.erase(this_token)
 	stats_changed.emit()

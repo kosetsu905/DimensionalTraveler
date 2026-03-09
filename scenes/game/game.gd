@@ -146,7 +146,7 @@ func show_action_menu():
 		$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
 		$ActionMenu/ShoppingButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
 		$ActionMenu/RestButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
-		$ActionMenu/RechargeButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
+		$ActionMenu/RechargeButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and "通讯器" not in player_characters[Steamworks.STEAM_ID].token
 		$ActionMenu/ExploreButton.visible = false
 	else:
 		$ActionMenu/TeleportButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and "通讯器" in player_characters[Steamworks.STEAM_ID].token
@@ -253,7 +253,7 @@ func player_action(steam_id:int, action:String, cost:String):
 
 	if "传送" in action:
 		if action == "传送休息位面":
-			show_message("%s 消耗了 通讯器" % steam_name)
+			show_message("%s 消耗了 通讯器 指示物" % steam_name)
 			player_characters[steam_id].delete_token("通讯器")
 			player_characters[steam_id].set_plane(CharacterStats.PlaneType.SANCTUARY)
 		if action == "传送自然位面":
@@ -263,6 +263,9 @@ func player_action(steam_id:int, action:String, cost:String):
 		if action == "传送神秘位面":
 			player_characters[steam_id].set_plane(CharacterStats.PlaneType.MYSTIC)
 		update_title()
+	if action == "充能":
+		show_message("%s 获得了 通讯器 指示物" % steam_name)
+		player_characters[steam_id].add_token("通讯器")
 
 	show_action_menu()
 
