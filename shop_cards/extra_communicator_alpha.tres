@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=6 format=3 uid="uid://b5os7x3wokcs"]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card_stats.gd" id="1_86qx3"]
+[ext_resource type="Script" path="res://custom_resources/shop_card_cost.gd" id="1_bm011"]
+
+[sub_resource type="Resource" id="Resource_gptk0"]
+script = ExtResource("1_bm011")
+type = 0
+resource_type = 1
+amount = 1
+children = Array[ExtResource("1_bm011")]([])
+
+[sub_resource type="Resource" id="Resource_ww104"]
+script = ExtResource("1_bm011")
+type = 0
+resource_type = 0
+amount = 10
+children = Array[ExtResource("1_bm011")]([])
+
+[sub_resource type="Resource" id="Resource_i02uu"]
+script = ExtResource("1_bm011")
+type = 1
+resource_type = 0
+amount = 0
+children = Array[ExtResource("1_bm011")]([SubResource("Resource_gptk0"), SubResource("Resource_ww104")])
+
+[resource]
+script = ExtResource("1_86qx3")
+id = null
+name = "额外联络器-α"
+description = "一只联络器， 可以联络基地把你接回休息位面。"
+cost = SubResource("Resource_i02uu")
+effect = "通过1个主要动作或1个次要动作， 回到休息位面。"
