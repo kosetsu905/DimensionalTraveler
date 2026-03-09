@@ -140,3 +140,38 @@ func change_wil_current(amount: int):
 	if Wil_current > Wil:
 		Wil_current = Wil
 	stats_changed.emit()
+
+
+func change_currency(amount: int):
+	currency += amount
+	stats_changed.emit()
+
+
+func change_raw_stone(amount: int):
+	raw_stone += amount
+	stats_changed.emit()
+
+
+func change_wild_crystal(amount: int):
+	wild_crystal += amount
+	stats_changed.emit()
+
+
+func change_data_chip(amount: int):
+	data_chip += amount
+	stats_changed.emit()
+
+
+func change_energy_core(amount: int):
+	energy_core += amount
+	stats_changed.emit()
+
+
+func change_arcane_dust(amount: int):
+	arcane_dust += amount
+	stats_changed.emit()
+
+
+func change_arcane_crystal(amount: int):
+	arcane_crystal += amount
+	stats_changed.emit()

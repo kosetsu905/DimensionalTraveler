@@ -184,12 +184,13 @@ func show_action_menu():
 	$ActionMenu.visible = is_my_turn()
 	if player_characters[Steamworks.STEAM_ID].plane == CharacterStats.PlaneType.SANCTUARY:
 		$ActionMenu/TeleportButton.visible = main_action_cnt > 0 or sub_action_cnt > 0
-		var shop_has_items = false
+		var shop_has_affordable_items = false
 		for node in [$Shop.v_box_container, $Shop.v_box_container_2, $Shop.v_box_container_3]:
 			if is_instance_valid(node) and not node.is_queued_for_deletion():
-				shop_has_items = true
+				if node.get_child(0).can_afford(player_characters[Steamworks.STEAM_ID]):
+					shop_has_affordable_items = true
 				break
-		$ActionMenu/ShoppingButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and shop_has_items
+		$ActionMenu/ShoppingButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and shop_has_affordable_items
 		$ActionMenu/RestButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and (player_characters[Steamworks.STEAM_ID].Str_current < player_characters[Steamworks.STEAM_ID].Str or player_characters[Steamworks.STEAM_ID].Int_current < player_characters[Steamworks.STEAM_ID].Int or player_characters[Steamworks.STEAM_ID].Wil_current < player_characters[Steamworks.STEAM_ID].Wil)
 		$ActionMenu/RechargeButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and "通讯器" not in player_characters[Steamworks.STEAM_ID].token
 		$ActionMenu/ExploreButton.visible = false
@@ -200,6 +201,7 @@ func show_action_menu():
 		$ActionMenu/RechargeButton.visible = false
 		$ActionMenu/ExploreButton.visible = main_action_cnt > 0
 	$TeleportMenu.visible = false
+	$ShoppingMenu.visible = false
 	$RestMenu.visible = false
 	$CostMenu.visible = false
 
@@ -240,6 +242,7 @@ func _on_explore_button_pressed() -> void:
 func show_teleport_menu():
 	$ActionMenu.visible = false
 	$TeleportMenu.visible = true
+	$ShoppingMenu.visible = false
 	$RestMenu.visible = false
 	$CostMenu.visible = false
 
@@ -263,22 +266,67 @@ func show_shop():
 	$Shop.visible = true
 	if is_instance_valid($Shop.buy_button_0):
 		$Shop.buy_button_0.visible = true
+		$Shop.buy_button_0.disabled = not $Shop.shop_card.can_afford(player_characters[Steamworks.STEAM_ID])
 	if is_instance_valid($Shop.buy_button_1):
 		$Shop.buy_button_1.visible = true
+		$Shop.buy_button_1.disabled = not $Shop.shop_card_2.can_afford(player_characters[Steamworks.STEAM_ID])
 	if is_instance_valid($Shop.buy_button_2):
 		$Shop.buy_button_2.visible = true
+		$Shop.buy_button_2.disabled = not $Shop.shop_card_3.can_afford(player_characters[Steamworks.STEAM_ID])
 	$Shop.back_to_game_button.visible = false
 
 
 func _on_shop_purchase_done(card_index: int) -> void:
-	var item_name: String
+	var item: ShopCardStats
 	if card_index == 0:
-		item_name = $Shop.shop_card.shop_card.name
+		item = $Shop.shop_card.shop_card
 	if card_index == 1:
-		item_name = $Shop.shop_card_2.shop_card.name
+		item = $Shop.shop_card_2.shop_card
 	if card_index == 2:
-		item_name = $Shop.shop_card_3.shop_card.name
-	selected_action += item_name
+		item = $Shop.shop_card_3.shop_card
+	selected_action += item.name
+	show_shopping_menu(item)
+
+
+func show_shopping_menu(card: ShopCardStats):
+	$ActionMenu.visible = false
+	$TeleportMenu.visible = false
+	for item in $ShoppingMenu.get_children():
+		item.queue_free()
+	
+	var options = card.cost.get_affordable_options(player_characters[Steamworks.STEAM_ID])
+
+	for opt in options:
+
+		var text = payment_option_to_string(opt)
+
+		var button = Button.new()
+		button.text = text
+		button.add_theme_font_size_override("font_size", 22)
+		
+		button.pressed.connect(_on_pay_option.bind(opt))
+
+		$ShoppingMenu.add_child(button)
+	$ShoppingMenu.visible = true
+	$RestMenu.visible = false
+	$CostMenu.visible = false
+
+func payment_option_to_string(opt: Dictionary) -> String:
+
+	var parts := []
+
+	for r in opt:
+		var r_name = ShopCardCost.get_resource_name(r)
+		parts.append("%s×%d" % [r_name, opt[r]])
+
+	return " + ".join(parts)
+
+
+var pay_option: Dictionary = {}
+
+
+func _on_pay_option(option: Dictionary):
+	pay_option = option
 	show_cost_menu()
 
 
@@ -300,6 +348,7 @@ func show_rest_menu():
 	
 	$ActionMenu.visible = false
 	$TeleportMenu.visible = false
+	$ShoppingMenu.visible = false
 	$RestMenu.visible = true
 	$RestMenu/RestStrButton.visible = player_characters[Steamworks.STEAM_ID].Str_current < player_characters[Steamworks.STEAM_ID].Str
 	$RestMenu/RestIntButton.visible = player_characters[Steamworks.STEAM_ID].Int_current < player_characters[Steamworks.STEAM_ID].Int
@@ -325,16 +374,17 @@ func _on_rest_wil_button_pressed() -> void:
 func show_cost_menu():
 	if sub_action_cnt <= 0:
 		main_action_cnt -= 1
-		Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "主要动作"])
+		Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "主要动作", pay_option])
 		return
 	
 	if main_action_cnt <= 0:
 		sub_action_cnt -= 1
-		Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "次要动作"])
+		Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "次要动作", pay_option])
 		return
 	
 	$ActionMenu.visible = false
 	$TeleportMenu.visible = false
+	$ShoppingMenu.visible = false
 	$RestMenu.visible = false
 	$CostMenu.visible = true
 	$CostMenu/MainActionButton.visible = main_action_cnt > 0
@@ -356,17 +406,17 @@ func _on_main_action_button_pressed() -> void:
 	if not is_my_turn():
 		return
 	main_action_cnt -= 1
-	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "主要动作"])
+	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "主要动作", pay_option])
 
 
 func _on_sub_action_button_pressed() -> void:
 	if not is_my_turn():
 		return
 	sub_action_cnt -= 1
-	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "次要动作"])
+	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "次要动作", pay_option])
 
 
-func player_action(steam_id:int, action:String, cost:String):
+func player_action(steam_id:int, action:String, cost:String, option: Dictionary = {}):
 
 	var steam_name = Steam.getFriendPersonaName(steam_id)
 
@@ -374,7 +424,7 @@ func player_action(steam_id:int, action:String, cost:String):
 
 	if "传送" in action:
 		if action == "传送休息位面":
-			show_message("%s 消耗了 通讯器 指示物" % steam_name)
+			show_message("%s 失去了 通讯器 指示物" % steam_name)
 			player_characters[steam_id].delete_token("通讯器")
 			player_characters[steam_id].set_plane(CharacterStats.PlaneType.SANCTUARY)
 		if action == "传送自然位面":
@@ -403,6 +453,9 @@ func player_action(steam_id:int, action:String, cost:String):
 	if "购买" in action:
 		show_message("%s 获得了 %s" % [steam_name, action.substr(2)])
 		player_characters[steam_id].add_item(action.substr(2))
+		show_message("%s 失去了 %s" % [steam_name, payment_option_to_string(option)])
+		for r in option:
+			remove_resource(player_characters[steam_id], r, option[r])
 		if is_instance_valid($Shop.shop_card) and $Shop.shop_card.shop_card.name == action.substr(2):
 			if not shop_deck.empty():
 				$Shop.shop_card.shop_card = shop_deck.draw_card()
@@ -423,6 +476,24 @@ func player_action(steam_id:int, action:String, cost:String):
 				$Shop.v_box_container_3.queue_free()
 
 	show_action_menu()
+
+
+func remove_resource(stats: CharacterStats, r: int, amount: int):
+	match r:
+		ShopCardCost.ResourceType.CURRENCY:
+			stats.change_currency(-amount)
+		ShopCardCost.ResourceType.RAW_STONE:
+			stats.change_raw_stone(-amount)
+		ShopCardCost.ResourceType.WILD_CRYSTAL:
+			stats.change_wild_crystal(-amount)
+		ShopCardCost.ResourceType.DATA_CHIP:
+			stats.change_data_chip(-amount)
+		ShopCardCost.ResourceType.ENERGY_CORE:
+			stats.change_energy_core(-amount)
+		ShopCardCost.ResourceType.ARCANE_DUST:
+			stats.change_arcane_dust(-amount)
+		ShopCardCost.ResourceType.ARCANE_CRYSTAL:
+			stats.change_arcane_crystal(-amount)
 
 
 func next_turn():

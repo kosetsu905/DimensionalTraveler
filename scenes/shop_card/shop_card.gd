@@ -19,3 +19,11 @@ func _init_from_shop_card():
 	description_label.text = shop_card.description
 	cost_label.text = "花费： %s" % shop_card.get_cost_string()
 	effect_label.text = "效果： %s" % shop_card.effect
+
+
+func can_afford(stats: CharacterStats) -> bool:
+	return shop_card.can_afford(stats)
+
+
+func get_affordable_options(stats: CharacterStats) -> Array[Dictionary]:
+	return shop_card.get_affordable_options(stats)
