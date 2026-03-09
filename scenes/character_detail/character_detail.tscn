@@ -1,6 +1,6 @@
 [gd_scene load_steps=5 format=3 uid="uid://jiqvnulbqdgm"]
 
-[ext_resource type="Script" path="res://scenes/shop_card/shop_card.gd" id="1_pt0d4"]
+[ext_resource type="Script" path="res://scenes/character_detail/character_detail.gd" id="1_qp0w6"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_mime6"]
 font_size = 33
@@ -17,7 +17,7 @@ font_color = Color(0.980392, 0.8, 0.0823529, 1)
 custom_minimum_size = Vector2(200, 320)
 layout_mode = 3
 anchors_preset = 0
-script = ExtResource("1_pt0d4")
+script = ExtResource("1_qp0w6")
 
 [node name="Background" type="ColorRect" parent="."]
 layout_mode = 0
