@@ -29,6 +29,8 @@ func _ready():
 		if not ins.character.stats_changed.is_connected(ins.update_from_character):
 			ins.character.stats_changed.connect(ins.update_from_character)
 		ins._init_from_character()
+	
+	$Shop.purchase_done.connect(_on_shop_purchase_done)
 	randomize()
 
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
@@ -211,7 +213,7 @@ func _on_teleport_button_pressed() -> void:
 
 func _on_shopping_button_pressed() -> void:
 	selected_action = "购买"
-	show_cost_menu()
+	show_shop()
 
 
 func _on_rest_button_pressed() -> void:
@@ -249,6 +251,26 @@ func _on_teleport_tech_button_pressed() -> void:
 
 func _on_teleport_myst_button_pressed() -> void:
 	selected_action += "神秘位面"
+	show_cost_menu()
+
+
+func show_shop():
+	$Shop.visible = true
+	$Shop.buy_button_0.visible = true
+	$Shop.buy_button_1.visible = true
+	$Shop.buy_button_2.visible = true
+	$Shop.back_to_game_button.visible = false
+
+
+func _on_shop_purchase_done(card_index: int) -> void:
+	var item_name: String
+	if card_index == 0:
+		item_name = $Shop.shop_card.shop_card.name
+	if card_index == 1:
+		item_name = $Shop.shop_card_2.shop_card.name
+	if card_index == 2:
+		item_name = $Shop.shop_card_3.shop_card.name
+	selected_action += item_name
 	show_cost_menu()
 
 
@@ -388,3 +410,4 @@ func _on_check_shop_button_pressed() -> void:
 	$Shop.buy_button_0.visible = false
 	$Shop.buy_button_1.visible = false
 	$Shop.buy_button_2.visible = false
+	$Shop.back_to_game_button.visible = true
