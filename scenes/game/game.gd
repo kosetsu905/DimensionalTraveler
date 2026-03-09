@@ -295,7 +295,11 @@ func show_shopping_menu(card: ShopCardStats):
 		item.queue_free()
 	
 	var options = card.cost.get_affordable_options(player_characters[Steamworks.STEAM_ID])
-
+	if options.size() == 1:
+		pay_option = options[0]
+		show_cost_menu()
+		return
+	
 	for opt in options:
 
 		var text = payment_option_to_string(opt)
