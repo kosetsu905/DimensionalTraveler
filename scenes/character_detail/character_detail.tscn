@@ -43,7 +43,7 @@ offset_right = 193.0
 offset_bottom = 137.0
 text = "他有一双忧郁的蓝色眼睛， 里面充满了知识的波澜。"
 label_settings = SubResource("LabelSettings_6u7cl")
-autowrap_mode = 3
+autowrap_mode = 1
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 0
