@@ -1,35 +1,36 @@
 extends Control
 
 var player_character := {} 
-# steam_id : character_stats_dict
+# steam_id -> character_stats_dict
 
-var character_taken := {
-	0: 0, # character 0 -> steam id
-	1: 0,
-	2: 0
-}
+var character_taken := {}
+# character_id -> steam_id
 
-@onready var character_detail: CharacterDetail = $HBoxContainer/CharacterDetail
-@onready var character_detail_2: CharacterDetail = $HBoxContainer/CharacterDetail2
-@onready var character_detail_3: CharacterDetail = $HBoxContainer/CharacterDetail3
+@onready var container: HBoxContainer = $HBoxContainer
 
-const BLUE_EYES = preload("res://characters/BlueEyes.tres")
-const RED_CLOTH = preload("res://characters/RedCloth.tres")
-const YELLOW_HAIR = preload("res://characters/YellowHair.tres")
+const CHARACTER_DETAIL = preload("res://scenes/character_detail/character_detail.tscn")
 
+const CHARACTERS = [
+	preload("res://characters/BlueEyes.tres"),
+	preload("res://characters/RedCloth.tres"),
+	preload("res://characters/YellowHair.tres")
+]
 
 func _ready() -> void:
-	character_detail.character = BLUE_EYES
-	character_detail_2.character = RED_CLOTH
-	character_detail_3.character = YELLOW_HAIR
-	character_detail._init_from_character()
-	character_detail_2._init_from_character()
-	character_detail_3._init_from_character()
-	$ChooseButton0.pressed.connect(_on_choose_button_pressed.bind(BLUE_EYES.to_dict()))
-	$ChooseButton1.pressed.connect(_on_choose_button_pressed.bind(RED_CLOTH.to_dict()))
-	$ChooseButton2.pressed.connect(_on_choose_button_pressed.bind(YELLOW_HAIR.to_dict()))
-	check_start_condition()
+	for character in CHARACTERS:
+		var node: CharacterDetail = CHARACTER_DETAIL.instantiate()
+		
+		container.add_child(node)
+		
+		node.character = character
+		node._init_from_character()
+		
+		node.choose_pressed.connect(_on_choose_button_pressed)
+		
+		character_taken[character.id] = 0
 	
+	check_start_condition()
+
 
 func _on_choose_button_pressed(character_stats_dict):
 	Steamworks._node_rpc_sync(self, "select_character", [Steamworks.STEAM_ID, character_stats_dict])
@@ -59,10 +60,11 @@ func select_character(steam_id:int, character_stats_dict:Dictionary):
 
 func update_character_ui():
 
-	for char_id in character_taken.keys():
+	for node in container.get_children():
 
+		var char_id = node.character.id
 		var steam_id = character_taken[char_id]
-		var button = get_node("ChooseButton" + str(char_id))
+		var button = node.choose_button
 
 		if steam_id == 0:
 			button.disabled = false

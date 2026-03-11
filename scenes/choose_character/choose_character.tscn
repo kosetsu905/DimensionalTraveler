@@ -1,7 +1,6 @@
-[gd_scene load_steps=4 format=3 uid="uid://d0n22wac4kjjl"]
+[gd_scene load_steps=3 format=3 uid="uid://d0n22wac4kjjl"]
 
 [ext_resource type="Script" path="res://scenes/choose_character/choose_character.gd" id="1_uo6gl"]
-[ext_resource type="PackedScene" uid="uid://jiqvnulbqdgm" path="res://scenes/character_detail/character_detail.tscn" id="2_ihciw"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_26w2e"]
 font_size = 44
@@ -27,45 +26,6 @@ offset_top = 140.0
 offset_right = 916.0
 offset_bottom = 460.0
 theme_override_constants/separation = 30
-
-[node name="CharacterDetail" parent="HBoxContainer" instance=ExtResource("2_ihciw")]
-layout_mode = 2
-metadata/_edit_lock_ = true
-
-[node name="CharacterDetail2" parent="HBoxContainer" instance=ExtResource("2_ihciw")]
-layout_mode = 2
-metadata/_edit_lock_ = true
-
-[node name="CharacterDetail3" parent="HBoxContainer" instance=ExtResource("2_ihciw")]
-layout_mode = 2
-metadata/_edit_lock_ = true
-
-[node name="ChooseButton0" type="Button" parent="."]
-layout_mode = 0
-offset_left = 315.0
-offset_top = 485.0
-offset_right = 406.0
-offset_bottom = 522.0
-theme_override_font_sizes/font_size = 22
-text = "选择"
-
-[node name="ChooseButton1" type="Button" parent="."]
-layout_mode = 0
-offset_left = 545.0
-offset_top = 485.0
-offset_right = 636.0
-offset_bottom = 522.0
-theme_override_font_sizes/font_size = 22
-text = "选择"
-
-[node name="ChooseButton2" type="Button" parent="."]
-layout_mode = 0
-offset_left = 775.0
-offset_top = 485.0
-offset_right = 866.0
-offset_bottom = 522.0
-theme_override_font_sizes/font_size = 22
-text = "选择"
 
 [node name="StartGameButton" type="Button" parent="."]
 layout_mode = 0
