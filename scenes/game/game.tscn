@@ -1,9 +1,10 @@
-[gd_scene load_steps=8 format=3 uid="uid://doxsug46hr3qo"]
+[gd_scene load_steps=9 format=3 uid="uid://doxsug46hr3qo"]
 
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="1_eqhl5"]
 [ext_resource type="PackedScene" uid="uid://bw64ximihyck3" path="res://Item/CharacterStatsItem.tscn" id="2_72p2q"]
 [ext_resource type="Resource" uid="uid://yh3kd1hewfxi" path="res://deck/shop_deck.tres" id="2_hx3wj"]
 [ext_resource type="PackedScene" uid="uid://cs67ay7cpsr0d" path="res://scenes/shop/shop.tscn" id="3_r8dn7"]
+[ext_resource type="PackedScene" uid="uid://dvrsx1gjjbq8h" path="res://scenes/item/item.tscn" id="5_qmme4"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_e323q"]
 font_size = 44
@@ -206,6 +207,9 @@ text = "次要动作 3/3"
 metadata/_edit_lock_ = true
 
 [node name="Shop" parent="." instance=ExtResource("3_r8dn7")]
+visible = false
+
+[node name="Item" parent="." instance=ExtResource("5_qmme4")]
 visible = false
 
 [connection signal="pressed" from="CheckShopButton" to="." method="_on_check_shop_button_pressed"]

@@ -4,6 +4,7 @@ var Steam_id := 0 # steam id
 var avatar: Image = null # 头像
 
 @export var character: CharacterStats
+
 @onready var str_label: Label = $VBoxContainer/HBoxContainer/Str
 @onready var int_label: Label = $VBoxContainer/HBoxContainer/Int
 @onready var wil_label: Label = $VBoxContainer/HBoxContainer/Wil
@@ -18,6 +19,10 @@ var avatar: Image = null # 头像
 @onready var arcane_crystal_label: Label = $VBoxContainer/HBoxContainer4/ArcaneCrystal
 @onready var token_label: Label = $VBoxContainer/Token
 @onready var item_label: Label = $VBoxContainer/Item
+
+@onready var check_item_button: Button = $VBoxContainer2/CheckItemButton
+
+signal check_item_pressed(id: int)
 
 
 func _ready() -> void:
@@ -74,3 +79,7 @@ func update_from_character():
 	arcane_crystal_label.text = "奥术⽔晶： %d" % character.arcane_crystal
 	token_label.text = "指示物： %s" % character.get_token_string()
 	item_label.text = "道具： %s" % character.get_item_string()
+
+
+func _on_check_item_button_pressed() -> void:
+	check_item_pressed.emit(Steam_id)

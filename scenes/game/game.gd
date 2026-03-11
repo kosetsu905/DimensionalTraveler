@@ -8,6 +8,7 @@ extends Control
 const CHARACTER_STATS_ITEM = preload("res://Item/CharacterStatsItem.tscn")
 
 var player_characters := {}  # steam_id -> character_stats
+var player_items := {} # steam_id -> Array[ShopCard]
 
 
 func _ready():
@@ -18,6 +19,7 @@ func _ready():
 		player_characters[steam_id].Str_current = player_characters[steam_id].Str
 		player_characters[steam_id].Int_current = player_characters[steam_id].Int
 		player_characters[steam_id].Wil_current = player_characters[steam_id].Wil
+		player_items[steam_id] = []
 		add_log("%s 选择了角色 %s (%d/%d/%d)" % [Steam.getFriendPersonaName(steam_id), player_characters[steam_id].name, player_characters[steam_id].Str, player_characters[steam_id].Int, player_characters[steam_id].Wil])
 	for item in $RoomMember/VBoxContainer.get_children():
 		item.queue_free()
@@ -29,6 +31,7 @@ func _ready():
 		if not ins.character.stats_changed.is_connected(ins.update_from_character):
 			ins.character.stats_changed.connect(ins.update_from_character)
 		ins._init_from_character()
+		ins.check_item_pressed.connect(_on_check_item_button_pressed)
 	
 	$Shop.purchase_done.connect(_on_shop_purchase_done)
 	randomize()
@@ -160,6 +163,7 @@ var sub_action_cnt := 3
 
 func start_turn():
 	$Shop.visible = false
+	$Item.visible = false
 	if current_turn_index == 0:
 		show_message("现在是第 %d 回合" % turn)
 	current_player = turn_order[current_turn_index]
@@ -452,15 +456,16 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 			player_characters[steam_id].change_wil_current(5)
 	
 	if "购买" in action:
-		show_message("%s 获得了 %s" % [steam_name, action.substr(2)])
-		player_characters[steam_id].add_item(action.substr(2))
 		show_message("%s 失去了 %s" % [steam_name, payment_option_to_string(option)])
 		for r in option:
 			remove_resource(player_characters[steam_id], r, option[r])
+		show_message("%s 获得了 %s" % [steam_name, action.substr(2)])
+		player_characters[steam_id].add_item(action.substr(2))
 		for card in $Shop.cards:
 			if not is_instance_valid(card):
 				continue
 			if card.shop_card.name == action.substr(2):
+				player_items[steam_id].append(card.shop_card)
 				if not shop_deck.empty():
 					card.shop_card = shop_deck.draw_card()
 					card._init_from_shop_card()
@@ -508,3 +513,13 @@ func _on_check_shop_button_pressed() -> void:
 		card.action_button.visible = false
 
 	$Shop.back_to_game_button.visible = true
+
+
+func _on_check_item_button_pressed(steam_id: int) -> void:
+	$Item.set_cards(player_items[steam_id])
+	$Item.visible = true
+
+	for card in $Item.cards:
+		card.action_button.visible = false
+
+	$Item.back_to_game_button.visible = true

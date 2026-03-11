@@ -139,3 +139,5 @@ text = "道具： "
 label_settings = SubResource("LabelSettings_rqv5j")
 autowrap_mode = 1
 metadata/_edit_lock_ = true
+
+[connection signal="pressed" from="VBoxContainer2/CheckItemButton" to="." method="_on_check_item_button_pressed"]
