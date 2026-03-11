@@ -52,7 +52,7 @@ func _on_avatar_loaded(_id, _size, buffer):
 
 	var texture := ImageTexture.create_from_image(image)
 
-	$Avatar.texture = texture
+	$VBoxContainer2/Avatar.texture = texture
 
 
 func _init_from_character():

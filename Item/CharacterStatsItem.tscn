@@ -13,12 +13,19 @@ offset_right = 279.0
 offset_bottom = 113.0
 script = ExtResource("1_hltk4")
 
-[node name="Avatar" type="TextureRect" parent="."]
+[node name="VBoxContainer2" type="VBoxContainer" parent="."]
+layout_mode = 2
+
+[node name="Avatar" type="TextureRect" parent="VBoxContainer2"]
 custom_minimum_size = Vector2(50, 50)
 layout_mode = 2
 size_flags_vertical = 0
 texture = ExtResource("2_vhgk1")
 expand_mode = 1
+
+[node name="CheckItemButton" type="Button" parent="VBoxContainer2"]
+layout_mode = 2
+text = "确认道具"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2

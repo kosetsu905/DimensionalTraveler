@@ -1,0 +1,88 @@
+[gd_scene load_steps=3 format=3 uid="uid://v84fg421rgj2"]
+
+[ext_resource type="PackedScene" uid="uid://bh8ufsue31h84" path="res://scenes/shop_card/shop_card.tscn" id="2_322d3"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_26w2e"]
+font_size = 44
+
+[node name="Item" type="Control"]
+layout_mode = 3
+anchors_preset = 0
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 0
+offset_right = 1152.0
+offset_bottom = 648.0
+color = Color(0.233925, 0.233925, 0.233925, 1)
+
+[node name="Title" type="Label" parent="."]
+layout_mode = 0
+offset_left = 512.0
+offset_top = 24.0
+offset_right = 672.0
+offset_bottom = 69.0
+text = "道具"
+label_settings = SubResource("LabelSettings_26w2e")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="."]
+layout_mode = 0
+offset_left = 256.0
+offset_top = 140.0
+offset_right = 916.0
+offset_bottom = 460.0
+theme_override_constants/separation = 30
+
+[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+
+[node name="ShopCard" parent="HBoxContainer/VBoxContainer" instance=ExtResource("2_322d3")]
+layout_mode = 2
+
+[node name="UseButton0" type="Button" parent="HBoxContainer/VBoxContainer"]
+custom_minimum_size = Vector2(91, 37)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "使用"
+
+[node name="VBoxContainer2" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+
+[node name="ShopCard2" parent="HBoxContainer/VBoxContainer2" instance=ExtResource("2_322d3")]
+layout_mode = 2
+
+[node name="UseButton1" type="Button" parent="HBoxContainer/VBoxContainer2"]
+custom_minimum_size = Vector2(91, 37)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "使用"
+
+[node name="VBoxContainer3" type="VBoxContainer" parent="HBoxContainer"]
+layout_mode = 2
+
+[node name="ShopCard3" parent="HBoxContainer/VBoxContainer3" instance=ExtResource("2_322d3")]
+layout_mode = 2
+
+[node name="UseButton2" type="Button" parent="HBoxContainer/VBoxContainer3"]
+custom_minimum_size = Vector2(91, 37)
+layout_mode = 2
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "使用"
+
+[node name="BackToGameButton" type="Button" parent="."]
+layout_mode = 0
+offset_left = 527.0
+offset_top = 561.0
+offset_right = 659.0
+offset_bottom = 615.0
+theme_override_font_sizes/font_size = 33
+text = "返回游戏"
+
+[connection signal="pressed" from="BackToGameButton" to="." method="_on_back_to_game_button_pressed"]
