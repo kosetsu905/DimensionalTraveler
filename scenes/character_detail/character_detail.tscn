@@ -72,10 +72,10 @@ metadata/_edit_lock_ = true
 
 [node name="ChooseButton" type="Button" parent="."]
 layout_mode = 0
-offset_left = 58.0
-offset_top = 344.0
-offset_right = 149.0
-offset_bottom = 381.0
+offset_left = 54.5
+offset_top = 343.0
+offset_right = 145.5
+offset_bottom = 380.0
 theme_override_font_sizes/font_size = 22
 text = "选择"
 

@@ -14,7 +14,7 @@ font_size = 22
 font_color = Color(0.980392, 0.8, 0.0823529, 1)
 
 [node name="ShopCard" type="Control"]
-custom_minimum_size = Vector2(200, 320)
+custom_minimum_size = Vector2(200, 380)
 layout_mode = 3
 anchors_preset = 0
 script = ExtResource("1_q8pe8")
@@ -67,3 +67,17 @@ text = "效果： 通过1个主要动作或1个次要动作， 回到休息位�
 label_settings = SubResource("LabelSettings_b5f7c")
 autowrap_mode = 1
 metadata/_edit_lock_ = true
+
+[node name="BuyButton" type="Button" parent="."]
+custom_minimum_size = Vector2(91, 37)
+layout_mode = 1
+offset_left = 54.5
+offset_top = 343.0
+offset_right = 145.5
+offset_bottom = 380.0
+size_flags_horizontal = 4
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 22
+text = "购买"
+
+[connection signal="pressed" from="BuyButton" to="." method="_on_buy_button_pressed"]

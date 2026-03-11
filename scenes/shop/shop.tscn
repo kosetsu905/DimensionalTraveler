@@ -1,7 +1,6 @@
-[gd_scene load_steps=4 format=3 uid="uid://cs67ay7cpsr0d"]
+[gd_scene load_steps=3 format=3 uid="uid://cs67ay7cpsr0d"]
 
 [ext_resource type="Script" path="res://scenes/shop/shop.gd" id="1_ncr54"]
-[ext_resource type="PackedScene" uid="uid://bh8ufsue31h84" path="res://scenes/shop_card/shop_card.tscn" id="1_ofjru"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_26w2e"]
 font_size = 44
@@ -35,48 +34,6 @@ offset_top = 140.0
 offset_right = 916.0
 offset_bottom = 460.0
 theme_override_constants/separation = 30
-
-[node name="VBoxContainer" type="VBoxContainer" parent="HBoxContainer"]
-layout_mode = 2
-
-[node name="ShopCard" parent="HBoxContainer/VBoxContainer" instance=ExtResource("1_ofjru")]
-layout_mode = 2
-
-[node name="BuyButton0" type="Button" parent="HBoxContainer/VBoxContainer"]
-custom_minimum_size = Vector2(91, 37)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 22
-text = "购买"
-
-[node name="VBoxContainer2" type="VBoxContainer" parent="HBoxContainer"]
-layout_mode = 2
-
-[node name="ShopCard2" parent="HBoxContainer/VBoxContainer2" instance=ExtResource("1_ofjru")]
-layout_mode = 2
-
-[node name="BuyButton1" type="Button" parent="HBoxContainer/VBoxContainer2"]
-custom_minimum_size = Vector2(91, 37)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 22
-text = "购买"
-
-[node name="VBoxContainer3" type="VBoxContainer" parent="HBoxContainer"]
-layout_mode = 2
-
-[node name="ShopCard3" parent="HBoxContainer/VBoxContainer3" instance=ExtResource("1_ofjru")]
-layout_mode = 2
-
-[node name="BuyButton2" type="Button" parent="HBoxContainer/VBoxContainer3"]
-custom_minimum_size = Vector2(91, 37)
-layout_mode = 2
-size_flags_horizontal = 4
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 22
-text = "购买"
 
 [node name="BackToGameButton" type="Button" parent="."]
 layout_mode = 0
