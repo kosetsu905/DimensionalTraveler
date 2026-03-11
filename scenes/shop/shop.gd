@@ -23,8 +23,9 @@ func set_cards(card_stats: Array):
 		
 		card.shop_card = stat
 		card._init_from_shop_card()
+		card.action_button.text = "购买"
 
-		card.buy_pressed.connect(_on_buy_button_pressed)
+		card.action_pressed.connect(_on_buy_button_pressed)
 
 		cards.append(card)
 	

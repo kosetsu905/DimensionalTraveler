@@ -270,8 +270,8 @@ func show_shop():
 
 	for card in $Shop.cards:
 
-		card.buy_button.visible = true
-		card.buy_button.disabled = not card.can_afford(player_characters[Steamworks.STEAM_ID])
+		card.action_button.visible = true
+		card.action_button.disabled = not card.can_afford(player_characters[Steamworks.STEAM_ID])
 
 	$Shop.back_to_game_button.visible = false
 
@@ -505,6 +505,6 @@ func _on_check_shop_button_pressed() -> void:
 	$Shop.visible = true
 
 	for card in $Shop.cards:
-		card.buy_button.visible = false
+		card.action_button.visible = false
 
 	$Shop.back_to_game_button.visible = true

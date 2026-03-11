@@ -45,21 +45,21 @@ static func get_resource_name(this_resource_type: ResourceType) -> String:
 	return ""
 
 
-func cost_to_string(node: ShopCardCost) -> String:
-	match node.type:
-		ShopCardCost.Type.RESOURCE:
-			return "%s×%d" % [get_resource_name(node.resource_type), node.amount]
+func cost_to_string() -> String:
+	match type:
+		Type.RESOURCE:
+			return "%s×%d" % [get_resource_name(resource_type), amount]
 
-		ShopCardCost.Type.AND:
+		Type.AND:
 			var parts := []
-			for child in node.children:
-				parts.append(cost_to_string(child))
+			for child in children:
+				parts.append(child.cost_to_string())
 			return " + ".join(parts)
 
-		ShopCardCost.Type.OR:
+		Type.OR:
 			var parts := []
-			for child in node.children:
-				parts.append(cost_to_string(child))
+			for child in children:
+				parts.append(child.cost_to_string())
 			return "(" + " / ".join(parts) + ")"
 
 	return ""

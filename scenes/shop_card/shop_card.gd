@@ -7,9 +7,9 @@ extends Control
 @onready var description_label: Label = $Description
 @onready var cost_label: Label = $VBoxContainer/Cost
 @onready var effect_label: Label = $VBoxContainer/Effect
-@onready var buy_button: Button = $BuyButton
+@onready var action_button: Button = $ActionButton
 
-signal buy_pressed(card: ShopCard)
+signal action_pressed(card: ShopCard)
 
 
 func _ready() -> void:
@@ -32,5 +32,5 @@ func get_affordable_options(stats: CharacterStats) -> Array[Dictionary]:
 	return shop_card.get_affordable_options(stats)
 
 
-func _on_buy_button_pressed() -> void:
-	buy_pressed.emit(self)
+func _on_action_button_pressed() -> void:
+	action_pressed.emit(self)

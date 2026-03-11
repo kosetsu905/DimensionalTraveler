@@ -68,7 +68,7 @@ label_settings = SubResource("LabelSettings_b5f7c")
 autowrap_mode = 1
 metadata/_edit_lock_ = true
 
-[node name="BuyButton" type="Button" parent="."]
+[node name="ActionButton" type="Button" parent="."]
 custom_minimum_size = Vector2(91, 37)
 layout_mode = 1
 offset_left = 54.5
@@ -78,6 +78,5 @@ offset_bottom = 380.0
 size_flags_horizontal = 4
 size_flags_vertical = 4
 theme_override_font_sizes/font_size = 22
-text = "购买"
 
-[connection signal="pressed" from="BuyButton" to="." method="_on_buy_button_pressed"]
+[connection signal="pressed" from="ActionButton" to="." method="_on_action_button_pressed"]
