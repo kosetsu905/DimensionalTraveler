@@ -5,6 +5,8 @@ extends Control
 
 const SHOP_CARD = preload("res://scenes/shop_card/shop_card.tscn")
 
+signal use_item_done(card: ShopCard)
+
 var cards: Array[ShopCard] = []
 
 func set_cards(card_stats: Array):
@@ -23,8 +25,15 @@ func set_cards(card_stats: Array):
 		card._init_from_shop_card()
 		card.action_button.text = "使用"
 		card.cost_label.visible = false
+		
+		card.action_pressed.connect(_on_use_button_pressed)
 
 		cards.append(card)
+
+
+func _on_use_button_pressed(card: ShopCard):
+	self.visible = false
+	use_item_done.emit(card)
 
 
 func _on_back_to_game_button_pressed() -> void:

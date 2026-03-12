@@ -34,6 +34,7 @@ func _ready():
 		ins.check_item_pressed.connect(_on_check_item_button_pressed)
 	
 	$Shop.purchase_done.connect(_on_shop_purchase_done)
+	$Item.use_item_done.connect(_on_use_item_done)
 	randomize()
 
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
@@ -200,12 +201,14 @@ func show_action_menu():
 		$ActionMenu/RestButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and (player_characters[Steamworks.STEAM_ID].Str_current < player_characters[Steamworks.STEAM_ID].Str or player_characters[Steamworks.STEAM_ID].Int_current < player_characters[Steamworks.STEAM_ID].Int or player_characters[Steamworks.STEAM_ID].Wil_current < player_characters[Steamworks.STEAM_ID].Wil)
 		$ActionMenu/RechargeButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and "通讯器" not in player_characters[Steamworks.STEAM_ID].token
 		$ActionMenu/ExploreButton.visible = false
+		$ActionMenu/UseItemButton.visible = false
 	else:
 		$ActionMenu/TeleportButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and "通讯器" in player_characters[Steamworks.STEAM_ID].token
 		$ActionMenu/ShoppingButton.visible = false
 		$ActionMenu/RestButton.visible = false
 		$ActionMenu/RechargeButton.visible = false
 		$ActionMenu/ExploreButton.visible = main_action_cnt > 0
+		$ActionMenu/UseItemButton.visible = (main_action_cnt > 0 or sub_action_cnt > 0) and not player_characters[Steamworks.STEAM_ID].item.is_empty()
 	$TeleportMenu.visible = false
 	$ShoppingMenu.visible = false
 	$RestMenu.visible = false
@@ -243,6 +246,11 @@ func _on_explore_button_pressed() -> void:
 	selected_action = "探索"
 	main_action_cnt -= 1
 	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "主要动作"])
+
+
+func _on_use_item_button_pressed() -> void:
+	selected_action = "使用"
+	show_item()
 
 
 func show_teleport_menu():
@@ -376,6 +384,26 @@ func _on_rest_wil_button_pressed() -> void:
 	show_cost_menu()
 
 
+func show_item():
+	$Item.set_cards(player_items[Steamworks.STEAM_ID])
+	$Item.visible = true
+
+	for card in $Item.cards:
+
+		card.action_button.visible = true
+
+	$Item.back_to_game_button.visible = false
+
+
+func _on_use_item_done(card: ShopCard) -> void:
+
+	var item: ShopCardStats = card.shop_card
+
+	selected_action += item.name
+
+	show_cost_menu()
+
+
 func show_cost_menu():
 	if sub_action_cnt <= 0:
 		main_action_cnt -= 1
@@ -473,6 +501,17 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 					card.queue_free()
 					$Shop.cards.erase(card)
 				break
+	
+	if "使用" in action:
+		show_message("%s 失去了 %s" % [steam_name, action.substr(2)])
+		player_characters[steam_id].delete_item(action.substr(2))
+		for card in $Item.cards:
+			if not is_instance_valid(card):
+				continue
+			if card.shop_card.name == action.substr(2):
+				player_items[steam_id].erase(card.shop_card)
+		player_characters[steam_id].set_plane(CharacterStats.PlaneType.SANCTUARY)
+		update_title()
 
 	show_action_menu()
 
