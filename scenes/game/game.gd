@@ -219,7 +219,22 @@ var main_action_cnt := 2
 var sub_action_cnt := 3
 
 
+func game_over():
+	show_message("游戏结束！")
+	$ActionMenu.visible = false
+	$TeleportMenu.visible = false
+	$ShoppingMenu.visible = false
+	$RestMenu.visible = false
+	$CostMenu.visible = false
+	$ExploreMenu.visible = false
+	$Shop.visible = false
+	$Item.visible = false
+
+
 func start_turn():
+	if turn == 7:
+		game_over()
+		return
 	$Shop.visible = false
 	$Item.visible = false
 	if current_turn_index == 0:
@@ -657,16 +672,18 @@ func player_explore(steam_id: int, option_id: int, result: int = 0):
 		show_roll(steam_name, "d10", result)
 		if option.check_success(result, player_characters[steam_id]):
 			show_message("%s 通过了 %s" % [steam_name, option.get_stat_check_name()])
-			apply_effect(steam_id, option.success_effects)
+			if apply_effect(steam_id, option.success_effects):
+				show_action_menu()
 		else:
 			show_message("%s 未通过 %s" % [steam_name, option.get_stat_check_name()])
-			apply_effect(steam_id, option.fail_effects)
+			if apply_effect(steam_id, option.fail_effects):
+				show_action_menu()
 	else:
-		apply_effect(steam_id, option.success_effects)
-	show_action_menu()
+		if apply_effect(steam_id, option.success_effects):
+			show_action_menu()
 
 
-func apply_effect(steam_id: int, effects: Array[EventCardEffect]):
+func apply_effect(steam_id: int, effects: Array[EventCardEffect]) -> bool:
 	var steam_name = Steam.getFriendPersonaName(steam_id)
 	for effect in effects:
 		match effect.type:
@@ -716,6 +733,8 @@ func apply_effect(steam_id: int, effects: Array[EventCardEffect]):
 			player_characters[steam_id].add_token("通讯器")
 		player_characters[steam_id].exhausted = true
 		next_turn()
+		return false
+	return true
 
 
 func next_turn():
