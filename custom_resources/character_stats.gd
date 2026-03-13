@@ -217,3 +217,12 @@ func change_resource(r: ShopCardCost.ResourceType, amount: int):
 			change_arcane_dust(amount)
 		ShopCardCost.ResourceType.ARCANE_CRYSTAL:
 			change_arcane_crystal(amount)
+
+
+func calculate_score() -> int:
+	var score := raw_stone * 5 + wild_crystal * 30
+	var combo: int = min(floori(data_chip / 2.0), energy_core)
+	score += combo * 20 + (data_chip - combo * 2) * 3 + (energy_core - combo) * 5
+	score += arcane_dust * (1 + arcane_crystal)
+	score += floori(currency / 10.0)
+	return score

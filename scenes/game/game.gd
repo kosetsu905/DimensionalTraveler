@@ -229,6 +229,19 @@ func game_over():
 	$ExploreMenu.visible = false
 	$Shop.visible = false
 	$Item.visible = false
+	var winner := []
+	var max_score := -1
+	for steam_id in player_characters.keys():
+		var steam_name := Steam.getFriendPersonaName(steam_id)
+		var score: int = player_characters[steam_id].calculate_score()
+		show_message("%s 的分数为 %d" % [steam_name, score])
+		if score > max_score:
+			max_score = score
+			winner.clear()
+			winner.append(steam_name)
+		elif score == max_score:
+			winner.append(steam_name)
+	show_message("胜者是 %s" % "， ".join(winner))
 
 
 func start_turn():
@@ -250,6 +263,7 @@ func start_turn():
 		show_message("经过一回合的休整， %s 恢复了健康" % steam_name)
 		player_characters[current_player].exhausted = false
 		next_turn()
+		return
 	
 	main_action_cnt = 2
 	sub_action_cnt = 3
