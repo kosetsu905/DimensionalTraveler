@@ -1,11 +1,13 @@
-[gd_scene load_steps=10 format=3 uid="uid://doxsug46hr3qo"]
+[gd_scene load_steps=12 format=3 uid="uid://doxsug46hr3qo"]
 
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="1_eqhl5"]
 [ext_resource type="PackedScene" uid="uid://bw64ximihyck3" path="res://Item/CharacterStatsItem.tscn" id="2_72p2q"]
 [ext_resource type="Resource" uid="uid://yh3kd1hewfxi" path="res://deck/shop_deck.tres" id="2_hx3wj"]
 [ext_resource type="Resource" uid="uid://djobv5mrgv2gg" path="res://deck/wild_deck.tres" id="3_qjkrn"]
 [ext_resource type="PackedScene" uid="uid://cs67ay7cpsr0d" path="res://scenes/shop/shop.tscn" id="3_r8dn7"]
+[ext_resource type="Resource" uid="uid://cnipkykgtej6t" path="res://deck/tech_deck.tres" id="4_hdvph"]
 [ext_resource type="PackedScene" uid="uid://dvrsx1gjjbq8h" path="res://scenes/item/item.tscn" id="5_qmme4"]
+[ext_resource type="Resource" uid="uid://dp854numu6scj" path="res://deck/myst_deck.tres" id="5_r3owh"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_e323q"]
 font_size = 44
@@ -22,6 +24,8 @@ anchors_preset = 0
 script = ExtResource("1_eqhl5")
 shop_deck = ExtResource("2_hx3wj")
 wild_deck = ExtResource("3_qjkrn")
+tech_deck = ExtResource("4_hdvph")
+myst_deck = ExtResource("5_r3owh")
 
 [node name="Title" type="Label" parent="."]
 layout_mode = 0

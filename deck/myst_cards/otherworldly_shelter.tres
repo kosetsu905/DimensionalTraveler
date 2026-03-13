@@ -1,0 +1,59 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=11 format=3 uid="uid://7ij5tn1h1miw"]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="1_yrh4j"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="2_1ip1n"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="2_wo4id"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="3_gbthb"]
+
+[sub_resource type="Resource" id="Resource_xmc51"]
+script = ExtResource("2_wo4id")
+stat_type = 2
+operator = 1
+value = 3
+
+[sub_resource type="Resource" id="Resource_c1ada"]
+script = ExtResource("3_gbthb")
+type = 0
+stat_type = 2
+resource_type = 0
+value = 3
+plane = 0
+
+[sub_resource type="Resource" id="Resource_y2v13"]
+script = ExtResource("1_yrh4j")
+text = "这时， 一只手拉住了你， 把你带进一个房间。 那个人给你泡了一杯茶， 你喝下之后感觉舒服多了。 "
+conditions = Array[ExtResource("2_wo4id")]([SubResource("Resource_xmc51")])
+stat_check = 3
+success_effects = Array[ExtResource("3_gbthb")]([SubResource("Resource_c1ada")])
+fail_effects = Array[ExtResource("3_gbthb")]([])
+
+[sub_resource type="Resource" id="Resource_tqe2a"]
+script = ExtResource("3_gbthb")
+type = 0
+stat_type = 2
+resource_type = 0
+value = -1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_f7j6f"]
+script = ExtResource("3_gbthb")
+type = 1
+stat_type = 0
+resource_type = 5
+value = 3
+plane = 0
+
+[sub_resource type="Resource" id="Resource_ydhg8"]
+script = ExtResource("1_yrh4j")
+text = "你在此处搜罗了一番， 没敢久留， 赶紧离开了这个可怕的地方。 "
+conditions = Array[ExtResource("2_wo4id")]([])
+stat_check = 3
+success_effects = Array[ExtResource("3_gbthb")]([SubResource("Resource_tqe2a"), SubResource("Resource_f7j6f")])
+fail_effects = Array[ExtResource("3_gbthb")]([])
+
+[resource]
+script = ExtResource("2_1ip1n")
+options = Array[ExtResource("1_yrh4j")]([SubResource("Resource_y2v13"), SubResource("Resource_ydhg8")])
+id = 0
+name = "异界避难所"
+description = "你被一扇神秘传送门拉进了一座富丽堂皇的城堡， 城堡外阴云密布， 雷声阵阵。"

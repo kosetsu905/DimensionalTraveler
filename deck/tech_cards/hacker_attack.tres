@@ -1,0 +1,91 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=15 format=3 uid="uid://dsgor7hj763f0"]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="1_p3hkm"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="2_062u8"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="2_cuytl"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="3_xlwry"]
+
+[sub_resource type="Resource" id="Resource_2qhcg"]
+script = ExtResource("3_xlwry")
+type = 0
+stat_type = 1
+resource_type = 0
+value = -1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_c56hc"]
+script = ExtResource("3_xlwry")
+type = 1
+stat_type = 0
+resource_type = 3
+value = 3
+plane = 0
+
+[sub_resource type="Resource" id="Resource_xdkha"]
+script = ExtResource("1_p3hkm")
+text = "与黑客对决， 拯救这里！ "
+conditions = Array[ExtResource("2_cuytl")]([])
+stat_check = 1
+success_effects = Array[ExtResource("3_xlwry")]([SubResource("Resource_2qhcg"), SubResource("Resource_c56hc")])
+fail_effects = Array[ExtResource("3_xlwry")]([])
+
+[sub_resource type="Resource" id="Resource_fav2c"]
+script = ExtResource("2_cuytl")
+stat_type = 1
+operator = 0
+value = 3
+
+[sub_resource type="Resource" id="Resource_wtnig"]
+script = ExtResource("3_xlwry")
+type = 1
+stat_type = 0
+resource_type = 3
+value = 1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_8frra"]
+script = ExtResource("1_p3hkm")
+text = "寻找后门偷偷离开。 "
+conditions = Array[ExtResource("2_cuytl")]([SubResource("Resource_fav2c")])
+stat_check = 3
+success_effects = Array[ExtResource("3_xlwry")]([SubResource("Resource_wtnig")])
+fail_effects = Array[ExtResource("3_xlwry")]([])
+
+[sub_resource type="Resource" id="Resource_halnr"]
+script = ExtResource("3_xlwry")
+type = 0
+stat_type = 0
+resource_type = 0
+value = -1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_8fr4q"]
+script = ExtResource("3_xlwry")
+type = 0
+stat_type = 2
+resource_type = 0
+value = -1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_x17ox"]
+script = ExtResource("3_xlwry")
+type = 1
+stat_type = 0
+resource_type = 3
+value = 1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_j2j2o"]
+script = ExtResource("1_p3hkm")
+text = "等待高手救援。 "
+conditions = Array[ExtResource("2_cuytl")]([])
+stat_check = 3
+success_effects = Array[ExtResource("3_xlwry")]([SubResource("Resource_halnr"), SubResource("Resource_8fr4q"), SubResource("Resource_x17ox")])
+fail_effects = Array[ExtResource("3_xlwry")]([])
+
+[resource]
+script = ExtResource("2_062u8")
+options = Array[ExtResource("1_p3hkm")]([SubResource("Resource_xdkha"), SubResource("Resource_8frra"), SubResource("Resource_j2j2o")])
+id = 0
+name = "黑客攻击"
+description = "你来到了虚拟的网络世界， 而这里正在受到黑客的攻击， 危机一触即发！"

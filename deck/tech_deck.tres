@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardPile" load_steps=5 format=3 uid="uid://cnipkykgtej6t"]
+
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="1_oqegh"]
+[ext_resource type="Resource" uid="uid://dsgor7hj763f0" path="res://deck/tech_cards/hacker_attack.tres" id="2_co7a2"]
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="2_ip6ir"]
+[ext_resource type="Resource" uid="uid://djo5x4vi3jpry" path="res://deck/tech_cards/salvage_in_the_mechanical_ruins.tres" id="3_b3hsh"]
+
+[resource]
+script = ExtResource("2_ip6ir")
+cards = Array[ExtResource("1_oqegh")]([ExtResource("2_co7a2"), ExtResource("2_co7a2"), ExtResource("3_b3hsh"), ExtResource("3_b3hsh")])
