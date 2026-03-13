@@ -507,7 +507,7 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 	if "购买" in action:
 		show_message("%s 失去了 %s" % [steam_name, payment_option_to_string(option)])
 		for r in option:
-			remove_resource(player_characters[steam_id], r, option[r])
+			player_characters[steam_id].change_resource(r, -option[r])
 		show_message("%s 获得了 %s" % [steam_name, action.substr(2)])
 		player_characters[steam_id].add_item(action.substr(2))
 		for card in $Shop.cards:
@@ -543,24 +543,6 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 		return
 
 	show_action_menu()
-
-
-func remove_resource(stats: CharacterStats, r: ShopCardCost.ResourceType, amount: int):
-	match r:
-		ShopCardCost.ResourceType.CURRENCY:
-			stats.change_currency(-amount)
-		ShopCardCost.ResourceType.RAW_STONE:
-			stats.change_raw_stone(-amount)
-		ShopCardCost.ResourceType.WILD_CRYSTAL:
-			stats.change_wild_crystal(-amount)
-		ShopCardCost.ResourceType.DATA_CHIP:
-			stats.change_data_chip(-amount)
-		ShopCardCost.ResourceType.ENERGY_CORE:
-			stats.change_energy_core(-amount)
-		ShopCardCost.ResourceType.ARCANE_DUST:
-			stats.change_arcane_dust(-amount)
-		ShopCardCost.ResourceType.ARCANE_CRYSTAL:
-			stats.change_arcane_crystal(-amount)
 
 
 func show_explore_menu(card: EventCardStats):
@@ -602,9 +584,47 @@ func player_explore(steam_id: int, option_id: int, result: int = 0):
 		show_roll(steam_name, "d10", result)
 		if option.check_success(result, player_characters[steam_id]):
 			show_message("%s 通过了 %s" % [steam_name, option.get_stat_check_name()])
+			apply_effect(steam_id, option.success_effects)
 		else:
 			show_message("%s 未通过 %s" % [steam_name, option.get_stat_check_name()])
+			apply_effect(steam_id, option.fail_effects)
+	else:
+		apply_effect(steam_id, option.success_effects)
 	show_action_menu()
+
+
+func apply_effect(steam_id: int, effects: Array[EventCardEffect]):
+	var steam_name = Steam.getFriendPersonaName(steam_id)
+	for effect in effects:
+		match effect.type:
+			effect.Type.STAT:
+				var text := ""
+				match effect.stat_type:
+					effect.StatType.STR_CURRENT:
+						text = "体能"
+						player_characters[steam_id].change_str_current(effect.value)
+					effect.StatType.INT_CURRENT:
+						text = "脑力"
+						player_characters[steam_id].change_int_current(effect.value)
+					effect.StatType.WIL_CURRENT:
+						text = "意志"
+						player_characters[steam_id].change_wil_current(effect.value)
+				if effect.value > 0:
+					text += " 恢复了"
+				else:
+					text += " 减少了"
+				show_message("%s %s %d" % [steam_name, text, abs(effect.value)])
+			effect.Type.RESOURCE:
+				var text := ""
+				if effect.value > 0:
+					text += "获得了"
+				else:
+					text += "失去了"
+				show_message("%s %s %sx%d" % [steam_name, text, effect.get_resource_name(), abs(effect.value)])
+				player_characters[steam_id].change_resource(effect.resource_type, effect.value)
+			effect.Type.PLANE:
+				player_characters[steam_id].set_plane(effect.plane)
+				update_title()
 
 
 func next_turn():

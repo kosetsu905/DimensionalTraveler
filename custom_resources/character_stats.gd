@@ -175,3 +175,21 @@ func change_arcane_dust(amount: int):
 func change_arcane_crystal(amount: int):
 	arcane_crystal += amount
 	stats_changed.emit()
+
+
+func change_resource(r: ShopCardCost.ResourceType, amount: int):
+	match r:
+		ShopCardCost.ResourceType.CURRENCY:
+			change_currency(amount)
+		ShopCardCost.ResourceType.RAW_STONE:
+			change_raw_stone(amount)
+		ShopCardCost.ResourceType.WILD_CRYSTAL:
+			change_wild_crystal(amount)
+		ShopCardCost.ResourceType.DATA_CHIP:
+			change_data_chip(amount)
+		ShopCardCost.ResourceType.ENERGY_CORE:
+			change_energy_core(amount)
+		ShopCardCost.ResourceType.ARCANE_DUST:
+			change_arcane_dust(amount)
+		ShopCardCost.ResourceType.ARCANE_CRYSTAL:
+			change_arcane_crystal(amount)
