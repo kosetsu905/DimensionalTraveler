@@ -1,7 +1,7 @@
 [gd_resource type="Resource" script_class="ShopCardStats" load_steps=6 format=3 uid="uid://cce6gh8uwmal"]
 
-[ext_resource type="Script" path="res://custom_resources/shop_card_cost.gd" id="1_2fuq7"]
-[ext_resource type="Script" path="res://custom_resources/shop_card_stats.gd" id="2_ixf32"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="1_2fuq7"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="2_ixf32"]
 
 [sub_resource type="Resource" id="Resource_gptk0"]
 script = ExtResource("1_2fuq7")

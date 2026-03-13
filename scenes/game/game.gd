@@ -516,7 +516,7 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 	show_action_menu()
 
 
-func remove_resource(stats: CharacterStats, r: int, amount: int):
+func remove_resource(stats: CharacterStats, r: ShopCardCost.ResourceType, amount: int):
 	match r:
 		ShopCardCost.ResourceType.CURRENCY:
 			stats.change_currency(-amount)
