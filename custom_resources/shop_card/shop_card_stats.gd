@@ -1,9 +1,6 @@
-extends Resource
+extends CardStats
 class_name ShopCardStats
 
-@export var id: int
-@export var name: String
-@export var description: String
 @export var cost: ShopCardCost
 @export var effect: String
 

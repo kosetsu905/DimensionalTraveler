@@ -1,6 +1,6 @@
 extends Control
 
-@export var shop_deck: ShopCardPile
+@export var shop_deck: CardPile
 
 @onready var scroll_container = $Log
 @onready var log_container = $Log/VBoxContainer
@@ -53,7 +53,7 @@ func init_shop_deck():
 
 func sync_shop_deck(order):
 
-	var new_cards: Array[ShopCardStats] = []
+	var new_cards: Array[CardStats] = []
 
 	for id in order:
 		for c in shop_deck.cards:
