@@ -579,42 +579,38 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 		update_title()
 	
 	if action == "探索":
-		if player_characters[steam_id].plane == CharacterStats.PlaneType.WILDLANDS:
-			event_now = wild_deck.draw_card()
-			wild_discard.add_card(event_now)
-			show_explore(event_now)
-			if is_my_turn():
-				show_explore_menu(event_now)
-			if wild_deck.empty():
-				wild_deck.cards.append_array(wild_discard.cards)
-				wild_discard.clear()
-				if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
-					init_wild_deck()
-		elif player_characters[steam_id].plane == CharacterStats.PlaneType.TECHNO:
-			event_now = tech_deck.draw_card()
-			tech_discard.add_card(event_now)
-			show_explore(event_now)
-			if is_my_turn():
-				show_explore_menu(event_now)
-			if tech_deck.empty():
-				tech_deck.cards.append_array(tech_discard.cards)
-				tech_discard.clear()
-				if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
-					init_tech_deck()
-		elif player_characters[steam_id].plane == CharacterStats.PlaneType.MYSTIC:
-			event_now = myst_deck.draw_card()
-			myst_discard.add_card(event_now)
-			show_explore(event_now)
-			if is_my_turn():
-				show_explore_menu(event_now)
-			if myst_deck.empty():
-				myst_deck.cards.append_array(myst_discard.cards)
-				myst_discard.clear()
-				if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
-					init_myst_deck()
+
+		match player_characters[steam_id].plane:
+
+			CharacterStats.PlaneType.WILDLANDS:
+				explore_from_deck(wild_deck, wild_discard, init_wild_deck)
+
+			CharacterStats.PlaneType.TECHNO:
+				explore_from_deck(tech_deck, tech_discard, init_tech_deck)
+
+			CharacterStats.PlaneType.MYSTIC:
+				explore_from_deck(myst_deck, myst_discard, init_myst_deck)
 		return
 
 	show_action_menu()
+
+
+func explore_from_deck(deck: CardPile, discard: CardPile, init_func: Callable):
+
+	event_now = deck.draw_card()
+	discard.add_card(event_now)
+
+	show_explore(event_now)
+
+	if is_my_turn():
+		show_explore_menu(event_now)
+
+	if deck.empty():
+		deck.cards.append_array(discard.cards)
+		discard.clear()
+
+		if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
+			init_func.call()
 
 
 func show_explore_menu(card: EventCardStats):
