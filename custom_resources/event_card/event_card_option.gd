@@ -9,3 +9,39 @@ enum StatType{STR_CURRENT, INT_CURRENT, WIL_CURRENT, NONE}
 
 @export var success_effects: Array[EventCardEffect]
 @export var fail_effects: Array[EventCardEffect]
+
+
+func get_stat_check_name() -> String:
+	match stat_check:
+		StatType.STR_CURRENT:
+			return "体能检定"
+		StatType.INT_CURRENT:
+			return "脑力检定"
+		StatType.WIL_CURRENT:
+			return "意志检定"
+	return ""
+
+
+func _to_string() -> String:
+	var _text := ""
+	var _strings: PackedStringArray = []
+	if stat_check != StatType.NONE:
+		_strings.append(get_stat_check_name())
+	for condition in conditions:
+		_strings.append(condition._to_string())
+	if not _strings.is_empty():
+		_text += "(" + "且".join(_strings) + ") "
+	_text += text
+	if not fail_effects.is_empty():
+		_text += "成功则"
+	_strings.clear()
+	for effect in success_effects:
+		_strings.append(effect._to_string())
+	_text += "， ".join(_strings)
+	if not fail_effects.is_empty():
+		_strings.clear()
+		for effect in fail_effects:
+			_strings.append(effect._to_string())
+		_text += "; 失败则" + "， ".join(_strings)
+	_text += "。"
+	return _text

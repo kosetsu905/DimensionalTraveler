@@ -36,3 +36,52 @@ var plane_names = {
 	PlaneType.MYSTIC: "神秘位面"
 }
 @export var plane: PlaneType
+
+
+func get_resource_name() -> String:
+	match resource_type:
+		ResourceType.CURRENCY:
+			return "通货"
+		ResourceType.RAW_STONE:
+			return "原⽯"
+		ResourceType.WILD_CRYSTAL:
+			return "荒野结晶"
+		ResourceType.DATA_CHIP:
+			return "芯⽚"
+		ResourceType.ENERGY_CORE:
+			return "能源核⼼"
+		ResourceType.ARCANE_DUST:
+			return "魔尘"
+		ResourceType.ARCANE_CRYSTAL:
+			return "奥术⽔晶"
+	return ""
+
+
+func get_plane_name() -> String:
+	return plane_names[plane]
+
+
+func _to_string() -> String:
+	match type:
+		Type.STAT:
+			var text = ""
+			match stat_type:
+				StatType.STR_CURRENT:
+					text = "体能"
+				StatType.INT_CURRENT:
+					text = "脑力"
+				StatType.WIL_CURRENT:
+					text = "意志"
+			if value > 0:
+				text += "+"
+			text += str(value)
+			return text
+		Type.RESOURCE:
+			var text = get_resource_name()
+			if value > 0:
+				text += "+"
+			text += str(value)
+			return text
+		Type.PLANE:
+			return "穿梭到" + get_plane_name()
+	return ""

@@ -125,6 +125,8 @@ func add_log(text:String):
 	var label = Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", 22)
+	label.custom_minimum_size.x = 460
+	label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 
 	log_container.add_child(label)
 
@@ -137,6 +139,17 @@ func show_roll(steam_name:String, roll:int):
 
 func show_message(text:String):
 	add_log(text)
+
+
+func show_explore(event_card: EventCardStats):
+	add_log(event_card.name)
+	add_log(event_card.description)
+	add_log("选择一项：")
+	for i in event_card.options.size():
+		var option = event_card.options[i]
+		var text = char("A".unicode_at(0) + i) + ". "
+		text += option._to_string()
+		add_log(text)
 
 
 func setup_turn_order():
@@ -512,6 +525,10 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 				player_items[steam_id].erase(card.shop_card)
 		player_characters[steam_id].set_plane(CharacterStats.PlaneType.SANCTUARY)
 		update_title()
+	
+	if "探索" in action:
+		const MYSTERIOUS_TOTEM = preload("res://deck/wild_cards/mysterious_totem.tres")
+		show_explore(MYSTERIOUS_TOTEM)
 
 	show_action_menu()
 
