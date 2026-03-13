@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=11 format=3 uid="uid://behoqygsfahg4"]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="1_h6rua"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="2_0ks0v"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="2_7p38w"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="3_xin6y"]
+
+[sub_resource type="Resource" id="Resource_ddbi7"]
+script = ExtResource("3_xin6y")
+type = 0
+stat_type = 0
+resource_type = 0
+value = -2
+plane = 0
+
+[sub_resource type="Resource" id="Resource_vq8wd"]
+script = ExtResource("3_xin6y")
+type = 1
+stat_type = 0
+resource_type = 1
+value = 2
+plane = 0
+
+[sub_resource type="Resource" id="Resource_a2evs"]
+script = ExtResource("1_h6rua")
+text = "依靠体力挺过去。 "
+conditions = Array[ExtResource("2_7p38w")]([])
+stat_check = 3
+success_effects = Array[ExtResource("3_xin6y")]([SubResource("Resource_ddbi7"), SubResource("Resource_vq8wd")])
+fail_effects = Array[ExtResource("3_xin6y")]([])
+
+[sub_resource type="Resource" id="Resource_53noe"]
+script = ExtResource("3_xin6y")
+type = 0
+stat_type = 2
+resource_type = 0
+value = -3
+plane = 0
+
+[sub_resource type="Resource" id="Resource_aulh6"]
+script = ExtResource("3_xin6y")
+type = 1
+stat_type = 0
+resource_type = 1
+value = 2
+plane = 0
+
+[sub_resource type="Resource" id="Resource_0hxvd"]
+script = ExtResource("1_h6rua")
+text = "依靠毅力挺过去。 "
+conditions = Array[ExtResource("2_7p38w")]([])
+stat_check = 3
+success_effects = Array[ExtResource("3_xin6y")]([SubResource("Resource_53noe"), SubResource("Resource_aulh6")])
+fail_effects = Array[ExtResource("3_xin6y")]([])
+
+[resource]
+script = ExtResource("2_0ks0v")
+options = Array[ExtResource("1_h6rua")]([SubResource("Resource_a2evs"), SubResource("Resource_0hxvd")])
+id = 3
+name = "海上风暴"
+description = "你乘上一叶小船， 航行在海面上。 忽然海上狂风大作， 雷鸣电闪， 看来大事不妙了……"

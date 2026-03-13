@@ -1,10 +1,12 @@
-[gd_resource type="Resource" script_class="CardPile" load_steps=5 format=3 uid="uid://djobv5mrgv2gg"]
+[gd_resource type="Resource" script_class="CardPile" load_steps=7 format=3 uid="uid://djobv5mrgv2gg"]
 
 [ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="1_qdtpf"]
 [ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="2_uhlvu"]
 [ext_resource type="Resource" uid="uid://bt7ef2vej57cx" path="res://deck/wild_cards/mysterious_totem.tres" id="2_vfsaa"]
 [ext_resource type="Resource" uid="uid://100d0xjt3ovq" path="res://deck/wild_cards/fallen_meteor.tres" id="3_mvujx"]
+[ext_resource type="Resource" uid="uid://3bfnec2i3ybl" path="res://deck/wild_cards/encounter_with_dinosaurs.tres" id="4_hw7ps"]
+[ext_resource type="Resource" uid="uid://behoqygsfahg4" path="res://deck/wild_cards/sea_storm.tres" id="5_ddorq"]
 
 [resource]
 script = ExtResource("2_uhlvu")
-cards = Array[ExtResource("1_qdtpf")]([ExtResource("2_vfsaa"), ExtResource("3_mvujx")])
+cards = Array[ExtResource("1_qdtpf")]([ExtResource("2_vfsaa"), ExtResource("3_mvujx"), ExtResource("4_hw7ps"), ExtResource("4_hw7ps"), ExtResource("5_ddorq"), ExtResource("5_ddorq")])
