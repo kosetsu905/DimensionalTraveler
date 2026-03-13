@@ -1,0 +1,61 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=11 format=3 uid="uid://100d0xjt3ovq"]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="1_jkgjh"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="2_0jctf"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="2_v18a4"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="3_6ydki"]
+
+[sub_resource type="Resource" id="Resource_75fse"]
+script = ExtResource("3_6ydki")
+type = 0
+stat_type = 0
+resource_type = 0
+value = -3
+plane = 0
+
+[sub_resource type="Resource" id="Resource_8q1ts"]
+script = ExtResource("3_6ydki")
+type = 1
+stat_type = 0
+resource_type = 2
+value = 1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_e7xkr"]
+script = ExtResource("1_jkgjh")
+text = "穿越大火， 寻找陨石。 "
+conditions = Array[ExtResource("2_0jctf")]([])
+stat_check = 3
+success_effects = Array[ExtResource("3_6ydki")]([SubResource("Resource_75fse"), SubResource("Resource_8q1ts")])
+fail_effects = Array[ExtResource("3_6ydki")]([])
+
+[sub_resource type="Resource" id="Resource_uup6d"]
+script = ExtResource("3_6ydki")
+type = 0
+stat_type = 0
+resource_type = 0
+value = -1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_p2mae"]
+script = ExtResource("3_6ydki")
+type = 1
+stat_type = 0
+resource_type = 1
+value = 1
+plane = 0
+
+[sub_resource type="Resource" id="Resource_aqskw"]
+script = ExtResource("1_jkgjh")
+text = "就在周围捡点碎片也够了。 "
+conditions = Array[ExtResource("2_0jctf")]([])
+stat_check = 3
+success_effects = Array[ExtResource("3_6ydki")]([SubResource("Resource_uup6d"), SubResource("Resource_p2mae")])
+fail_effects = Array[ExtResource("3_6ydki")]([])
+
+[resource]
+script = ExtResource("2_v18a4")
+options = Array[ExtResource("1_jkgjh")]([SubResource("Resource_e7xkr"), SubResource("Resource_aqskw")])
+id = 1
+name = "坠落的陨石"
+description = "草原之中， 一颗陨石坠落， 引发了大火， 但你知道陨石可能带来稀有的矿藏。"

@@ -26,8 +26,8 @@ children = Array[ExtResource("1_bm011")]([SubResource("Resource_gptk0"), SubReso
 
 [resource]
 script = ExtResource("1_86qx3")
+cost = SubResource("Resource_i02uu")
+effect = "通过1个主要动作或1个次要动作， 回到休息位面。"
 id = null
 name = "额外联络器-α"
 description = "一只联络器， 可以联络基地把你接回休息位面。"
-cost = SubResource("Resource_i02uu")
-effect = "通过1个主要动作或1个次要动作， 回到休息位面。"

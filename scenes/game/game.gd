@@ -1,6 +1,8 @@
 extends Control
 
 @export var shop_deck: CardPile
+@export var wild_deck: CardPile
+var wild_discard: CardPile = CardPile.new()
 
 @onready var scroll_container = $Log
 @onready var log_container = $Log/VBoxContainer
@@ -38,32 +40,52 @@ func _ready():
 	randomize()
 
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
+		init_wild_deck()
 		init_shop_deck()
 		start_roll()
 
 
-func init_shop_deck():
-	shop_deck.shuffle()
-	var deck_order = []
-	for card in shop_deck.cards:
-		deck_order.append(card.id)
-	
-	Steamworks._node_rpc_sync(self, "sync_shop_deck", [deck_order])
+func init_deck(deck: CardPile, rpc_name: String):
+	deck.shuffle()
+
+	var order := []
+	for card in deck.cards:
+		order.append(card.id)
+
+	Steamworks._node_rpc_sync(self, rpc_name, [order])
 
 
-func sync_shop_deck(order):
+func sync_deck(deck: CardPile, order: Array):
+
+	var map := {}
+
+	for c in deck.cards:
+		if not map.has(c.id):
+			map[c.id] = []
+		map[c.id].append(c)
 
 	var new_cards: Array[CardStats] = []
 
 	for id in order:
-		for c in shop_deck.cards:
-			if c.id == id:
-				new_cards.append(c)
-				shop_deck.cards.erase(c)
-				break
+		new_cards.append(map[id].pop_front())
 
-	shop_deck.cards = new_cards
-	
+	deck.cards = new_cards
+
+
+func init_wild_deck():
+	init_deck(wild_deck, "sync_wild_deck")
+
+
+func sync_wild_deck(order):
+	sync_deck(wild_deck, order)
+
+
+func init_shop_deck():
+	init_deck(shop_deck, "sync_shop_deck")
+
+
+func sync_shop_deck(order):
+	sync_deck(shop_deck, order)
 	init_shop()
 
 
@@ -534,12 +556,17 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 		player_characters[steam_id].set_plane(CharacterStats.PlaneType.SANCTUARY)
 		update_title()
 	
-	if "探索" in action:
-		const MYSTERIOUS_TOTEM = preload("res://deck/wild_cards/mysterious_totem.tres")
-		event_now = MYSTERIOUS_TOTEM
+	if action == "探索":
+		event_now = wild_deck.draw_card()
+		wild_discard.add_card(event_now)
 		show_explore(event_now)
 		if is_my_turn():
 			show_explore_menu(event_now)
+		if wild_deck.empty():
+			wild_deck.cards.append_array(wild_discard.cards)
+			wild_discard.clear()
+			if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
+				init_wild_deck()
 		return
 
 	show_action_menu()

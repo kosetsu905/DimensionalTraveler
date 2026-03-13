@@ -1,0 +1,10 @@
+[gd_resource type="Resource" script_class="CardPile" load_steps=5 format=3 uid="uid://djobv5mrgv2gg"]
+
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="1_qdtpf"]
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="2_uhlvu"]
+[ext_resource type="Resource" uid="uid://bt7ef2vej57cx" path="res://deck/wild_cards/mysterious_totem.tres" id="2_vfsaa"]
+[ext_resource type="Resource" uid="uid://100d0xjt3ovq" path="res://deck/wild_cards/fallen_meteor.tres" id="3_mvujx"]
+
+[resource]
+script = ExtResource("2_uhlvu")
+cards = Array[ExtResource("1_qdtpf")]([ExtResource("2_vfsaa"), ExtResource("3_mvujx")])

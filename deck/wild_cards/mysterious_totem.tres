@@ -93,7 +93,7 @@ fail_effects = Array[ExtResource("3_jtkdf")]([])
 
 [resource]
 script = ExtResource("2_5kj1l")
+options = Array[ExtResource("1_70msg")]([SubResource("Resource_mkiin"), SubResource("Resource_1rsa0"), SubResource("Resource_aikx3")])
 id = 0
 name = "神秘图腾"
 description = "你在荒野之中找到了一根刻满符号的图腾柱， 周围散发着神秘的气息。"
-options = Array[ExtResource("1_70msg")]([SubResource("Resource_mkiin"), SubResource("Resource_1rsa0"), SubResource("Resource_aikx3")])
