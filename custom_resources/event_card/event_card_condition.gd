@@ -24,3 +24,20 @@ func _to_string() -> String:
 		OperatorType.LE:
 			operator_string = "<="
 	return stat_type_string + operator_string + str(value)
+
+
+func meet_condition(stats: CharacterStats) -> bool:
+	var stat_value := 0
+	match stat_type:
+		StatType.STR_CURRENT:
+			stat_value = stats.Str_current
+		StatType.INT_CURRENT:
+			stat_value = stats.Int_current
+		StatType.WIL_CURRENT:
+			stat_value = stats.Wil_current
+	match operator:
+		OperatorType.GE:
+			return stat_value >= value
+		OperatorType.LE:
+			return stat_value <= value
+	return false

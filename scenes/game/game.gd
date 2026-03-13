@@ -105,7 +105,7 @@ func receive_roll(steam_id:int, roll:int):
 
 	var steam_name = Steam.getFriendPersonaName(steam_id)
 
-	show_roll(steam_name, roll)
+	show_roll(steam_name, "d20", roll)
 	
 	if roll_results.size() == Steamworks.lobby_members.size():
 		setup_turn_order()
@@ -133,8 +133,8 @@ func add_log(text:String):
 	scroll_pending = true
 
 
-func show_roll(steam_name:String, roll:int):
-	add_log("%s roll了 d20 = %d" % [steam_name, roll])
+func show_roll(steam_name: String, dice: String, roll: int):
+	add_log("%s roll了 %s = %d" % [steam_name, dice, roll])
 
 
 func show_message(text:String):
@@ -226,6 +226,7 @@ func show_action_menu():
 	$ShoppingMenu.visible = false
 	$RestMenu.visible = false
 	$CostMenu.visible = false
+	$ExploreMenu.visible = false
 
 
 var selected_action = ""
@@ -272,6 +273,7 @@ func show_teleport_menu():
 	$ShoppingMenu.visible = false
 	$RestMenu.visible = false
 	$CostMenu.visible = false
+	$ExploreMenu.visible = false
 
 
 func _on_teleport_wild_button_pressed() -> void:
@@ -336,6 +338,7 @@ func show_shopping_menu(card: ShopCardStats):
 	$ShoppingMenu.visible = true
 	$RestMenu.visible = false
 	$CostMenu.visible = false
+	$ExploreMenu.visible = false
 
 func payment_option_to_string(opt: Dictionary) -> String:
 
@@ -380,6 +383,7 @@ func show_rest_menu():
 	$RestMenu/RestIntButton.visible = player_characters[Steamworks.STEAM_ID].Int_current < player_characters[Steamworks.STEAM_ID].Int
 	$RestMenu/RestWilButton.visible = player_characters[Steamworks.STEAM_ID].Wil_current < player_characters[Steamworks.STEAM_ID].Wil
 	$CostMenu.visible = false
+	$ExploreMenu.visible = false
 
 
 func _on_rest_str_button_pressed() -> void:
@@ -437,6 +441,7 @@ func show_cost_menu():
 	$CostMenu/MainActionButton.text = "主要动作 %d/2" % main_action_cnt
 	$CostMenu/SubActionButton.visible = sub_action_cnt > 0
 	$CostMenu/SubActionButton.text = "次要动作 %d/3" % sub_action_cnt
+	$ExploreMenu.visible = false
 
 
 func _on_end_turn_button_pressed() -> void:
@@ -460,6 +465,9 @@ func _on_sub_action_button_pressed() -> void:
 		return
 	sub_action_cnt -= 1
 	Steamworks._node_rpc_sync(self, "player_action", [Steamworks.STEAM_ID, selected_action, "次要动作", pay_option])
+
+
+var event_now: EventCardStats
 
 
 func player_action(steam_id:int, action:String, cost:String, option: Dictionary = {}):
@@ -528,7 +536,11 @@ func player_action(steam_id:int, action:String, cost:String, option: Dictionary 
 	
 	if "探索" in action:
 		const MYSTERIOUS_TOTEM = preload("res://deck/wild_cards/mysterious_totem.tres")
-		show_explore(MYSTERIOUS_TOTEM)
+		event_now = MYSTERIOUS_TOTEM
+		show_explore(event_now)
+		if is_my_turn():
+			show_explore_menu(event_now)
+		return
 
 	show_action_menu()
 
@@ -549,6 +561,50 @@ func remove_resource(stats: CharacterStats, r: ShopCardCost.ResourceType, amount
 			stats.change_arcane_dust(-amount)
 		ShopCardCost.ResourceType.ARCANE_CRYSTAL:
 			stats.change_arcane_crystal(-amount)
+
+
+func show_explore_menu(card: EventCardStats):
+	$ActionMenu.visible = false
+	$TeleportMenu.visible = false
+	$ShoppingMenu.visible = false
+	$RestMenu.visible = false
+	$CostMenu.visible = false
+	for item in $ExploreMenu.get_children():
+		item.queue_free()
+	
+	for i in card.options.size():
+		var option = card.options[i]
+		var text = char("A".unicode_at(0) + i)
+
+		var button = Button.new()
+		button.text = text
+		button.add_theme_font_size_override("font_size", 22)
+		button.disabled = not option.meet_condition(player_characters[Steamworks.STEAM_ID])
+		button.pressed.connect(_on_explore_option.bind(i))
+
+		$ExploreMenu.add_child(button)
+	$ExploreMenu.visible = true
+
+
+func _on_explore_option(option_id: int):
+	var option = event_now.options[option_id]
+	var result := 0
+	if option.stat_check != EventCardOption.StatType.NONE:
+		result = randi() % 10 + 1
+	Steamworks._node_rpc_sync(self, "player_explore", [Steamworks.STEAM_ID, option_id, result])
+
+
+func player_explore(steam_id: int, option_id: int, result: int = 0):
+	var option = event_now.options[option_id]
+	var steam_name = Steam.getFriendPersonaName(steam_id)
+	show_message("%s 选择了 %s" % [steam_name, char("A".unicode_at(0) + option_id)])
+	if option.stat_check != EventCardOption.StatType.NONE:
+		show_roll(steam_name, "d10", result)
+		if option.check_success(result, player_characters[steam_id]):
+			show_message("%s 通过了 %s" % [steam_name, option.get_stat_check_name()])
+		else:
+			show_message("%s 未通过 %s" % [steam_name, option.get_stat_check_name()])
+	show_action_menu()
 
 
 func next_turn():

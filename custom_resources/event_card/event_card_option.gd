@@ -45,3 +45,21 @@ func _to_string() -> String:
 		_text += "; 失败则" + "， ".join(_strings)
 	_text += "。"
 	return _text
+
+
+func meet_condition(stats: CharacterStats) -> bool:
+	for condition in conditions:
+		if not condition.meet_condition(stats):
+			return false
+	return true
+
+
+func check_success(roll: int, stats: CharacterStats) -> bool:
+	match stat_check:
+		StatType.STR_CURRENT:
+			return stats.Str_current >= roll
+		StatType.INT_CURRENT:
+			return stats.Int_current >= roll
+		StatType.WIL_CURRENT:
+			return stats.Wil_current >= roll
+	return false
