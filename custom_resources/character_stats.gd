@@ -33,6 +33,7 @@ var plane: PlaneType = PlaneType.SANCTUARY
 
 var token := ["通讯器"]
 var item := []
+var exhausted: bool = false # 倒下
 
 func to_dict() -> Dictionary:
 	return {
@@ -54,7 +55,8 @@ func to_dict() -> Dictionary:
 		"arcane_crystal": arcane_crystal,
 		"plane": plane,
 		"token": token,
-		"item": item
+		"item": item,
+		"exhausted": exhausted
 	}
 
 
@@ -79,6 +81,7 @@ static func from_dict(dict: Dictionary) -> CharacterStats:
 	res.plane = dict["plane"]
 	res.token = dict["token"]
 	res.item = dict["item"]
+	res.exhausted = dict["exhausted"]
 	return res
 
 
@@ -128,6 +131,13 @@ func change_str_current(amount: int):
 	stats_changed.emit()
 
 
+func set_str_current(amount: int):
+	Str_current = amount
+	if Str_current > Str:
+		Str_current = Str
+	stats_changed.emit()
+
+
 func change_int_current(amount: int):
 	Int_current += amount
 	if Int_current > Int:
@@ -135,8 +145,22 @@ func change_int_current(amount: int):
 	stats_changed.emit()
 
 
+func set_int_current(amount: int):
+	Int_current = amount
+	if Int_current > Int:
+		Int_current = Int
+	stats_changed.emit()
+
+
 func change_wil_current(amount: int):
 	Wil_current += amount
+	if Wil_current > Wil:
+		Wil_current = Wil
+	stats_changed.emit()
+
+
+func set_wil_current(amount: int):
+	Wil_current = amount
 	if Wil_current > Wil:
 		Wil_current = Wil
 	stats_changed.emit()

@@ -231,6 +231,11 @@ func start_turn():
 
 	show_message("现在是 %s 的回合" % steam_name)
 	
+	if player_characters[current_player].exhausted:
+		show_message("经过一回合的休整， %s 恢复了健康" % steam_name)
+		player_characters[current_player].exhausted = false
+		next_turn()
+	
 	main_action_cnt = 2
 	sub_action_cnt = 3
 	show_action_menu()
@@ -693,6 +698,24 @@ func apply_effect(steam_id: int, effects: Array[EventCardEffect]):
 			effect.Type.PLANE:
 				player_characters[steam_id].set_plane(effect.plane)
 				update_title()
+	if player_characters[steam_id].Str_current <= 0 or player_characters[steam_id].Int_current <= 0 or player_characters[steam_id].Wil_current <= 0:
+		show_message("%s 倒下了！" % steam_name)
+		player_characters[steam_id].set_plane(CharacterStats.PlaneType.SANCTUARY)
+		update_title()
+		if player_characters[steam_id].Str_current <= 0:
+			show_message("%s 体能 恢复到了上限" % steam_name)
+			player_characters[steam_id].set_str_current(player_characters[steam_id].Str)
+		if player_characters[steam_id].Int_current <= 0:
+			show_message("%s 脑力 恢复到了上限" % steam_name)
+			player_characters[steam_id].set_int_current(player_characters[steam_id].Int)
+		if player_characters[steam_id].Wil_current <= 0:
+			show_message("%s 意志 恢复到了上限" % steam_name)
+			player_characters[steam_id].set_wil_current(player_characters[steam_id].Wil)
+		if not "通讯器" in player_characters[steam_id].token:
+			show_message("%s 获得了 通讯器 指示物" % steam_name)
+			player_characters[steam_id].add_token("通讯器")
+		player_characters[steam_id].exhausted = true
+		next_turn()
 
 
 func next_turn():
