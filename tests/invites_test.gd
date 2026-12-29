@@ -22,6 +22,9 @@ func run() -> void:
 	var room = preload("res://scenes/lobby/Lobby.tscn").instantiate()
 	room.set_script(LobbyProbe)
 	add_child(room)
+	assert(ProjectSettings.get_setting("application/config/version") in room.get_node("Version").text)
+	room._on_invite_button_clicked(1)
+	assert("先创建" in room.get_node("Status").text)
 	var popup := room.get_node("Invite") as ConfirmationDialog
 	assert(Steam.join_requested.is_connected(room._on_lobby_join_requested))
 	room._on_lobby_invite(Steamworks.STEAM_ID, 77, 480)
@@ -45,6 +48,10 @@ func run() -> void:
 	assert(not popup.visible and room.attempts == [77, 88])
 	room._on_lobby_joined(88, 0, false, 2)
 	Steamworks.lobby_id = 99
+	Steamworks.lobby_members = [{"id":1}]
+	room._on_invite_button_clicked(1)
+	assert("已在" in room.get_node("Status").text)
+	Steamworks.lobby_members.clear()
 	room._on_lobby_join_requested(88, 1)
 	Steamworks.lobby_id = 0
 	assert(room.attempts == [77, 88])

@@ -12,6 +12,7 @@ var LOBBY_DATA = {
 
 
 func _ready() -> void:
+	$Version.text = "六轮版  v" + str(ProjectSettings.get_setting("application/config/version"))
 	Steam.join_requested.connect(_on_lobby_join_requested)
 	$Invite.confirmed.connect(_accept)
 	$Invite.canceled.connect(_dismiss)
@@ -51,6 +52,8 @@ func _on_persona_change(_id: int, _flags: int) -> void:
 func loadFriends() -> void:
 	_refresh_pending = false
 	var ordered := online_first(Steam.getUserSteamFriends())
+	var online := ordered.filter(func(friend): return friend.status != 0).size()
+	$FriendsHeader.text = "Steam 好友    %d 在线" % online
 	var list := $FriendList/VBoxContainer
 	var seen := {}
 	for index in ordered.size():
@@ -76,8 +79,19 @@ func loadFriends() -> void:
 
 # 邀请按钮点击
 func _on_invite_button_clicked(_id):
-	if Steamworks.lobby_id != 0:
-		Steam.inviteUserToLobby(Steamworks.lobby_id, _id)
+	if Steamworks.lobby_id == 0:
+		$Status.text = "请先创建或加入房间。"
+		return
+	if Steamworks.lobby_members.any(func(member): return member.id == _id):
+		$Status.text = "这位好友已在房间内。"
+		return
+	if Steamworks.lobby_members.size() >= lobby_members_max:
+		$Status.text = "房间已满。"
+		return
+	if Steam.inviteUserToLobby(Steamworks.lobby_id, _id):
+		$Status.text = "已向 %s 发出邀请。" % Steam.getFriendPersonaName(_id).left(18)
+	else:
+		$Status.text = "邀请未发出，请稍后重试。"
 
 # 创建房间
 func _on_create_room_button_pressed() -> void:

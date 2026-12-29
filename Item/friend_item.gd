@@ -46,6 +46,7 @@ func setStatus():
 	match status:
 		0: $Status.text = "离线"
 		_: $Status.text = "在线"
+	$Status.modulate = Color("93a4ba") if status == 0 else Color("83dbcf")
 	invite_button.disabled = status == 0
 
 

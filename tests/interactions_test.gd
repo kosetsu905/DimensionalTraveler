@@ -2,7 +2,7 @@ extends "res://tests/link.gd"
 
 
 func pair(roles: Array):
-	var g = desk(roles,17)
+	var g = desk(roles)
 	g.piles[0] = []
 	return g
 
