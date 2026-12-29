@@ -24,6 +24,7 @@ var flags := {}  # 每张实体牌的状态，独立于它所在的牌堆
 var round_no := 0
 var seat := 0
 var turn := 0
+var turns := {}
 var main := 0
 var sub := 0
 var log_lines := []
@@ -55,6 +56,7 @@ func setup(members: Array, selections: Dictionary, seed_value: int, until_stage 
 			"wallet": [10, 0, 0, 0, 0, 0, 0], "tokens": ["通讯器"], "bag": [],
 			"rest_until": 0, "used": {}, "traits": {},
 		}
+		turns[id] = 0
 		initiative[id] = dice.pop_back()
 	order = players.keys()
 	order.sort_custom(func(a, b): return initiative[a] > initiative[b])
@@ -183,6 +185,7 @@ func pay(id: int, price: Array) -> void:
 
 func start_actions(id: int) -> void:
 	turn = id
+	turns[id] += 1
 	main = 2
 	sub = 3 + Base.amount(active, Base.Effect.LEISURE)
 	for by in tea.get(round_no, []):

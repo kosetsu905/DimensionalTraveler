@@ -17,6 +17,7 @@ var mode := ""
 var choices := []
 var events := []
 var winners := []
+var closing := false
 
 
 func view() -> Dictionary:
@@ -32,7 +33,7 @@ func view() -> Dictionary:
 	return {
 		"revision": revision, "actor": actor, "prompt": prompt, "detail": detail, "mode": mode,
 		"choices": options, "players": players, "order": order, "initiative": initiative,
-		"round": round_no, "turn": turn, "main": main, "sub": sub, "active": active,
+		"round": round_no, "turn": turn, "turns": turns, "main": main, "sub": sub, "active": active,
 		"shelf": shelf, "counts": counts, "collections": piles[C.COLLECTION], "face_up": face_up,
 		"traps": traps, "tea": tea, "discards": discards, "flags": flags, "event": events.back().card if events else -1,
 		"log": log_lines.slice(maxi(0, log_lines.size() - 100)), "log_size": log_lines.size(),
@@ -84,7 +85,7 @@ func play() -> void:
 	assert(round_no == 0 and not order.is_empty())
 	for number in range(1, LAST_ROUND + 1):
 		if finished:
-			return
+			break
 		round_no = number
 		say("第 %d / %d 轮" % [round_no, LAST_ROUND])
 		if number > 1:
@@ -92,9 +93,10 @@ func play() -> void:
 		for position in order.size():
 			seat = position
 			if finished:
-				return
+				break
 			await take_turn(order[seat])
-	finish()
+	if not closing:
+		finish()
 
 
 func take_turn(id: int) -> void:
@@ -119,7 +121,7 @@ func take_turn(id: int) -> void:
 
 
 func finish() -> void:
-	if finished:
+	if not scores.is_empty():
 		return
 	finished = true
 	mode = "end"
@@ -177,6 +179,7 @@ func hurt(id: int, stat: int, amount: int) -> void:
 			await drop(id, charm)
 			return
 	adjust(id, stat, -amount)
+	await Inventory.loss(self, id, stat)
 
 
 # 已确认的事件或整笔交易先结算完，再检查所有受到影响的人。
@@ -184,6 +187,14 @@ func settle() -> void:
 	for id in order:
 		var p: Dictionary = players[id]
 		if p.stats.min() > 0:
+			continue
+		var tail := find_card(p.bag, "蜥蜴尾巴")
+		if tail > 0 and await ask(id, "蜥蜴尾巴", [
+				option("弃置尾巴，恢复归零属性", true), option("保留尾巴，正常倒下", false)]):
+			await drop(id, tail)
+			for index in 3:
+				if p.stats[index] <= 0:
+					p.stats[index] = p.limits[index]
 			continue
 		for stat in 3:
 			if p.stats[stat] <= 0:
@@ -238,16 +249,18 @@ func resolve(id: int, card: int) -> void:
 	events.append({"card": card, "player": id})
 	say("%s 遇到「%s」" % [players[id].name, C.title(card)])
 	await Explore.run(self, id, card)
+	if C.title(card) == "魔女的委托":
+		Inventory.refresh_pill(self, id)
 	events.pop_back()
 
 
-func gain(id: int, card: int) -> void:
+func gain(id: int, card: int, transferred := false) -> void:
 	if card < 0:
 		return
 	assert(card not in players[id].bag)
 	players[id].bag.append(card)
 	say("%s 获得%s「%s」" % [players[id].name, C.DECKS[C.card(card).deck], C.title(card)])
-	await Inventory.receive(self, id, card)
+	await Inventory.receive(self, id, card, transferred)
 
 
 func reward(id: int, deck: int) -> void:
@@ -269,11 +282,14 @@ func collect(id: int, title: String) -> void:
 
 func drop(id: int, card: int, by := 0) -> void:
 	Inventory.take(self, id, card)
+	if Inventory.EQUIPMENT.has(C.title(card)):
+		await Inventory.loss(self, id, Inventory.EQUIPMENT[C.title(card)])
 	await Market.dispose(self, by if by else id, card, false)
 
 
 func close() -> void:
 	# 关闭场景时唤醒等待中的协程，禁止再提交操作或向其他玩家广播。
+	closing = true
 	if actor != 0:
 		finished = true
 		actor = 0

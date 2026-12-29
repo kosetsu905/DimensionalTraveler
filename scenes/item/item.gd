@@ -11,7 +11,14 @@ func show_player(v: Dictionary, id: int, can_use: bool) -> void:
 	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.AQUA)
 	for c in p.bag:
 		var box := UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
-		if v.flags.get(c, {}).get("retained", false):
+		var flag: Dictionary = v.flags.get(c, {})
+		if flag.has("due"):
+			UI.caption(box, "第 %d 个本人回合结束时还款" % flag.due, 17, UI.GOLD)
+		elif flag.get("paid"):
+			UI.caption(box, "已还款", 17, UI.MUTED)
+		elif flag.get("spent"):
+			UI.caption(box, "已使用，等待魔女的委托", 17, UI.MUTED)
+		if flag.get("retained", false):
 			UI.caption(box, "已用过保留机会", 17, UI.MUTED)
 		if C.points(c):
 			UI.caption(box, "终局计 %d 分" % C.points(c), 17, UI.GOLD)

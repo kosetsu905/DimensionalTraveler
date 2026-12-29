@@ -14,6 +14,10 @@ static func tradable(card: int) -> bool:
 	return C.valid(card) and C.card(card).deck in [C.SHOP, C.TREASURE]
 
 
+static func loan_cash(side: Dictionary) -> int:
+	return 25 * side.items.filter(func(c): return C.title(c) == "高利贷款单").size()
+
+
 static func valid_side(p: Dictionary, side) -> bool:
 	if not side is Dictionary or side.size() != 2 or not side.get("wallet") is Array or not side.get("items") is Array:
 		return false
@@ -24,7 +28,7 @@ static func valid_side(p: Dictionary, side) -> bool:
 		if not card is int or seen.has(card) or card not in p.bag or not tradable(card):
 			return false
 		seen[card] = true
-	return true
+	return p.wallet[0] - side.wallet[0] >= loan_cash(side)
 
 
 static func valid(a: Dictionary, b: Dictionary, proposal: Dictionary) -> bool:
@@ -39,6 +43,8 @@ static func description(side: Dictionary) -> String:
 		words.append(C.price_text(side.wallet))
 	for card in side.items:
 		words.append(C.title(card))
+	if loan_cash(side):
+		words.append("随单转移 %d 通货" % loan_cash(side))
 	return "、".join(words) if words else "无"
 
 
@@ -69,9 +75,23 @@ static func propose(g, sender: int, move: Dictionary) -> void:
 		Inventory.take(g, target, card)
 	for kind in C.RESOURCES.size():
 		var delta: int = offer.want.wallet[kind] - offer.give.wallet[kind]
+		if kind == C.MONEY:
+			delta += loan_cash(offer.want) - loan_cash(offer.give)
 		g.resource(sender, kind, delta)
 		g.resource(target, kind, -delta)
-	for card in offer.give.items:
-		await g.gain(target, card)
-	for card in offer.want.items:
-		await g.gain(sender, card)
+	# 奖杯的选择要等其余物品和加成都转移完，提前计分也能包含整笔交易。
+	var trophy_owner := 0
+	var trophy := 0
+	for transfer in [[sender,target,offer.give],[target,sender,offer.want]]:
+		for card in transfer[2].items:
+			if C.title(card) == "胜利者奖杯":
+				trophy_owner = transfer[1]
+				trophy = card
+			else:
+				await g.gain(transfer[1], card, true)
+	for transfer in [[sender,offer.give],[target,offer.want]]:
+		for card in transfer[1].items:
+			if Inventory.EQUIPMENT.has(C.title(card)):
+				await Inventory.loss(g, transfer[0], Inventory.EQUIPMENT[C.title(card)])
+	if trophy_owner:
+		await g.gain(trophy_owner, trophy, true)

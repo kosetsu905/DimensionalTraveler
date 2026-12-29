@@ -56,6 +56,7 @@ static func moves(g) -> Array:
 		item_options(g, out, id, card)
 		g.Market.options(g, out, id, card)
 		g.Decks.options(g, out, id, card)
+		g.Inventory.options(g, out, id, card)
 	out.append(g.option("回合结束", {"kind": "end"}))
 	return out
 
@@ -104,6 +105,8 @@ static func apply_move(g, move: Dictionary) -> void:
 		"buy":
 			g.pay(id, arg[1])
 			await g.Market.take_from_shelf(g, id, arg[0])
+		"treasure":
+			await g.Inventory.use(g, id, arg)
 		"deck":
 			await g.Decks.use(g, id, arg)
 		"tool":
