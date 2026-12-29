@@ -34,6 +34,7 @@ func run() -> void:
 		peer.lobby_members.append({"id": 101+i, "name": ["落雪", "超长名字测试abcdefghijklmn", "飞白"][i]})
 		peer.selected_characters[101+i] = i
 	var game: Game = preload("res://scenes/game/game.tscn").instantiate()
+	assert(game.theme == preload("res://main_theme.tres"))
 	game.network = peer
 	game.table = Game.Session.new()
 	assert(game.table.setup(peer.lobby_members, peer.selected_characters, 42))
@@ -92,6 +93,7 @@ func run() -> void:
 	var select := preload("res://scenes/choose_character/choose_character.tscn").instantiate()
 	vp.add_child(select)
 	await _settle()
+	assert(select.theme == game.theme and select.theme.default_font != null)
 	assert(select.container.get_child_count() == Game.C.roles().size())
 	assert(select.size.x == 1152)
 	assert(not select.get_node("ScrollContainer").get_global_rect().intersects(select.get_node("StartGameButton").get_global_rect()))

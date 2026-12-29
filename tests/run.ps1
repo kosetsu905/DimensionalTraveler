@@ -26,7 +26,8 @@ function Invoke-GodotVerification {
     $passed = $Name -eq 'import' -or ($last -match '0 failures$| OK$')
     if ($Name -eq 'steam_self') { $passed = $last -match 'six rounds, scoring, leave OK$' }
     if ($process.ExitCode -ne 0 -or $engineErrors -or -not $passed) {
-        $result | Select-Object -Last 30 | Write-Host
+        if ($engineErrors) { $engineErrors | Select-Object -First 15 | Write-Host }
+        $result | Select-Object -Last 15 | Write-Host
         throw "Godot check failed in $Name. Inspect $path"
     }
     if ($Name -ne 'import') {

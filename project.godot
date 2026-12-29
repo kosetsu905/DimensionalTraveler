@@ -35,11 +35,6 @@ window/size/viewport_height=648
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
 
-[gui]
-
-theme/custom="res://main_theme.tres"
-theme/custom_font="res://art/LanaPixel_NoKorean.ttf"
-
 [rendering]
 
 renderer/rendering_method="mobile"

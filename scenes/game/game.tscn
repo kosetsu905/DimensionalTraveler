@@ -1,5 +1,6 @@
-[gd_scene load_steps=8 format=3 uid="uid://doxsug46hr3qo"]
+[gd_scene load_steps=9 format=3 uid="uid://doxsug46hr3qo"]
 
+[ext_resource type="Theme" uid="uid://bgx0f2x0h6d3j" path="res://main_theme.tres" id="theme_main"]
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="1_eqhl5"]
 [ext_resource type="PackedScene" uid="uid://cs67ay7cpsr0d" path="res://scenes/shop/shop.tscn" id="3_r8dn7"]
 [ext_resource type="PackedScene" uid="uid://dvrsx1gjjbq8h" path="res://scenes/item/item.tscn" id="5_qmme4"]
@@ -37,6 +38,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("theme_main")
 script = ExtResource("1_eqhl5")
 
 [node name="Background" type="ColorRect" parent="."]

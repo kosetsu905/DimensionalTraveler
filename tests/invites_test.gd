@@ -20,6 +20,7 @@ func run() -> void:
 	sample[0].status = 1
 	assert(LobbyProbe.online_first(sample).map(func(f): return f.id) == [1,2,4,3])
 	var room = preload("res://scenes/lobby/Lobby.tscn").instantiate()
+	assert(room.theme == preload("res://main_theme.tres"))
 	room.set_script(LobbyProbe)
 	add_child(room)
 	assert(ProjectSettings.get_setting("application/config/version") in room.get_node("Version").text)
