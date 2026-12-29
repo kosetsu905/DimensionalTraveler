@@ -4,6 +4,7 @@ extends "res://scenes/game/table.gd"
 signal changed
 signal answered(value)
 
+const DeckSkills = preload("res://characters/deck_skills.gd")
 const Economy = preload("res://characters/economy_skills.gd")
 const Decks = preload("res://scenes/game/deck_actions.gd")
 const Market = preload("res://scenes/game/market.gd")
@@ -111,6 +112,7 @@ func take_turn(id: int) -> void:
 		aroma(id)
 	Economy.start(self, id)
 	await Inventory.start_turn(self, id)
+	await DeckSkills.start(self, id)
 	if resting(id):
 		say("%s 正在休整，跳过行动" % p.name)
 	while not finished and not resting(id):
@@ -121,6 +123,7 @@ func take_turn(id: int) -> void:
 		if not finished:
 			await settle()
 	if not finished:
+		DeckSkills.end(self,id)
 		await Inventory.end_turn(self, id)
 		say("%s 的回合结束" % p.name)
 
@@ -226,6 +229,8 @@ func settle() -> void:
 
 func check_value(id: int, stat: int) -> int:
 	var boost: int = players[id].used.get("蓝牛功能饮料", 0) if id == turn else 0
+	if events and events.back().player == id and events.back().boost == stat:
+		boost += 2
 	return players[id].stats[stat] + boost
 
 
@@ -277,12 +282,15 @@ func explore(id: int) -> void:
 	if card < 0:
 		say("%s暂无可抽取的牌" % C.DECKS[deck])
 		return
-	await resolve(id, card)
+	card = await DeckSkills.redraw(self,id,deck,card)
+	if not finished:
+		await resolve(id, card)
+		await DeckSkills.repeat(self,id,card)
 	discard(card)
 
 
-func resolve(id: int, card: int) -> void:
-	events.append({"card": card, "player": id})
+func resolve(id: int, card: int, boost := -1) -> void:
+	events.append({"card": card, "player": id, "boost": boost})
 	say("%s 遇到「%s」" % [players[id].name, C.title(card)])
 	await Explore.run(self, id, card)
 	if C.title(card) == "魔女的委托":

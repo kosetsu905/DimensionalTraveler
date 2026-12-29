@@ -62,6 +62,7 @@ static func moves(g) -> Array:
 		g.Inventory.options(g, out, id, card)
 	if g.Explore.Myst.craftable(g,id):
 		add(g, out, ["合成旅人的记忆"], "craft", null, BOTH, "弃置旅人之花、旅人之歌和旅人之剑，换取计 300 分的旅人的记忆。")
+	g.DeckSkills.options(g, out, id)
 	g.Economy.options(g, out, id)
 	g.Base.options(g, out, id)
 	out.append(g.option("回合结束", {"kind": "end"}))
@@ -116,6 +117,8 @@ static func apply_move(g, move: Dictionary) -> void:
 				await g.Market.browse(g, id, 2)
 		"vote", "sail", "shuttle", "emergency":
 			await g.Base.use(g, id, move)
+		"deck_skill":
+			await g.DeckSkills.use(g,id,arg)
 		"skill":
 			await g.Economy.use(g, id, arg)
 		"craft":

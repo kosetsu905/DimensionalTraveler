@@ -62,13 +62,13 @@ static func use(g, id: int, args: Array) -> void:
 		g.resource(id, args[3], -1)
 		g.flags[card] = {"retained": true}
 		g.say("%s 本次保留「%s」" % [g.players[id].name, name_])
-	else:
+	elif name_ != "重置U盘" or g.players[id].role != "黑客":
 		await g.drop(id, card)
 	match name_:
 		"分支预测机":
 			await predict(g, id, param)
 		"重置U盘":
-			g.recycle(param)
+			await g.DeckSkills.reset(g,id,param)
 		"迟刻怀表":
 			mill(g, param, 2)
 		"回溯立方":
