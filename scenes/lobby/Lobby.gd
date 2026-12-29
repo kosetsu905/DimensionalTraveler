@@ -3,6 +3,8 @@ extends Control
 const _pre = preload("res://Item/FriendItem.tscn")
 
 var lobby_members_max := 4
+var _friends := {}
+var _refresh_pending := false
 
 var LOBBY_DATA = {
 	"lobby_name": "tonny的游戏"
@@ -21,21 +23,56 @@ func _ready() -> void:
 	Steam.lobby_joined.connect(_on_lobby_joined)
 	# Steam.lobby_match_list.connect(_on_lobby_match_list)
 	# Steam.lobby_message.connect(_on_lobby_message)
-	# Steam.persona_state_change.connect(_on_persona_change)
+	Steam.persona_state_change.connect(_on_persona_change)
 	loadFriends()
 	var args := OS.get_cmdline_args()
 	var connect_at := args.find("+connect_lobby")
 	if connect_at >= 0 and connect_at + 1 < args.size():
 		_on_lobby_join_requested(args[connect_at + 1].to_int(), 0)
 
-# 加载好友
-func loadFriends():
-	var array = Steam.getUserSteamFriends()
-	for friend in array:
-		var ins = _pre.instantiate()
-		$FriendList/VBoxContainer.add_child(ins)
-		ins.setData(friend)
-		ins.InviteBtnClicked.connect(_on_invite_button_clicked)
+# 两组内都保留 Steam 的原始顺序。忙碌、离开等状态与原来的邀请按钮判断一致。
+static func online_first(friends: Array) -> Array:
+	var online := []
+	var offline := []
+	for friend in friends:
+		if friend.status == 0:
+			offline.append(friend)
+		else:
+			online.append(friend)
+	return online + offline
+
+
+func _on_persona_change(_id: int, _flags: int) -> void:
+	if not _refresh_pending:
+		_refresh_pending = true
+		loadFriends.call_deferred()
+
+
+func loadFriends() -> void:
+	_refresh_pending = false
+	var ordered := online_first(Steam.getUserSteamFriends())
+	var list := $FriendList/VBoxContainer
+	var seen := {}
+	for index in ordered.size():
+		var friend = ordered[index]
+		seen[friend.id] = true
+		if not _friends.has(friend.id):
+			var ins = _pre.instantiate()
+			list.add_child(ins)
+			ins.setData(friend)
+			ins.InviteBtnClicked.connect(_on_invite_button_clicked)
+			_friends[friend.id] = ins
+		var row = _friends[friend.id]
+		row.status = friend.status
+		row.get_node("Name").text = friend.name
+		row.setStatus()
+		if row.get_index() != index:
+			list.move_child(row, index)
+	for id in _friends.keys():
+		if not seen.has(id):
+			_friends[id].queue_free()
+			_friends.erase(id)
+
 
 # 邀请按钮点击
 func _on_invite_button_clicked(_id):

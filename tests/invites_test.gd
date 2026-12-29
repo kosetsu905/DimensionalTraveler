@@ -13,6 +13,12 @@ func _ready() -> void:
 
 
 func run() -> void:
+	var sample := [{"id":1,"status":0},{"id":2,"status":3},{"id":3,"status":0},{"id":4,"status":1}]
+	var list := LobbyProbe.online_first(sample)
+	assert(list.map(func(f): return f.id) == [2,4,1,3])
+	assert(sample[0].id == 1 and LobbyProbe.online_first([]) == [])
+	sample[0].status = 1
+	assert(LobbyProbe.online_first(sample).map(func(f): return f.id) == [1,2,4,3])
 	var room = preload("res://scenes/lobby/Lobby.tscn").instantiate()
 	room.set_script(LobbyProbe)
 	add_child(room)
@@ -42,5 +48,5 @@ func run() -> void:
 	room._on_lobby_join_requested(88, 1)
 	Steamworks.lobby_id = 0
 	assert(room.attempts == [77, 88])
-	print("Invites OK")
+	print("Invites and Steam friends online first OK")
 	get_tree().quit()
