@@ -25,6 +25,9 @@ static func receive(g, id: int, card: int) -> void:
 	var name_ := C.title(card)
 	if EQUIPMENT.has(name_):
 		stat_bonus(g, id, EQUIPMENT[name_], 3)
+	elif name_ == "礼物包装盒":
+		await g.drop(id, card)
+		await g.Market.free_pick(g, id, name_, 1)
 
 
 static func start_turn(g, id: int) -> void:
@@ -36,7 +39,9 @@ static func start_turn(g, id: int) -> void:
 
 static func end_turn(g, id: int) -> void:
 	for card in g.players[id].bag.duplicate():
-		if C.title(card) == "生长的结晶":
+		if C.title(card) == "彩票超级大奖":
+			await g.drop(id, card)
+		elif C.title(card) == "生长的结晶":
 			g.say("生长的结晶")
 			if g.roll(1, 6) == 6:
 				await g.drop(id, card)

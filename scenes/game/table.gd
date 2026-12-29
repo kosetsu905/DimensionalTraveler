@@ -16,6 +16,8 @@ var initiative := {}
 var piles := {}
 var discards := {}
 var shelf := []
+var traps := {}
+var tea := {}
 var active := []
 var face_up := {}
 var flags := {}  # 每张实体牌的状态，独立于它所在的牌堆
@@ -183,6 +185,9 @@ func start_actions(id: int) -> void:
 	turn = id
 	main = 2
 	sub = 3 + Base.amount(active, Base.Effect.LEISURE)
+	for by in tea.get(round_no, []):
+		if id != by:
+			sub = maxi(0, sub - 1)
 	players[id].used.clear()
 
 

@@ -4,6 +4,7 @@ extends "res://scenes/game/table.gd"
 signal changed
 signal answered(value)
 
+const Market = preload("res://scenes/game/market.gd")
 const Inventory = preload("res://scenes/game/inventory.gd")
 const Actions = preload("res://scenes/game/actions.gd")
 const Explore = preload("res://scenes/game/explore.gd")
@@ -32,7 +33,7 @@ func view() -> Dictionary:
 		"choices": options, "players": players, "order": order, "initiative": initiative,
 		"round": round_no, "turn": turn, "main": main, "sub": sub, "active": active,
 		"shelf": shelf, "counts": counts, "collections": piles[C.COLLECTION], "face_up": face_up,
-		"discards": discards, "flags": flags, "event": events.back().card if events else -1,
+		"traps": traps, "tea": tea, "discards": discards, "flags": flags, "event": events.back().card if events else -1,
 		"log": log_lines.slice(maxi(0, log_lines.size() - 100)), "log_size": log_lines.size(),
 		"scores": scores, "winners": winners, "finished": finished, "stage": stage,
 	}.duplicate(true)
@@ -158,13 +159,22 @@ func travel(id: int, plane: int) -> void:
 	var p: Dictionary = players[id]
 	if plane == p.plane or (resting(id) and plane != C.BASE):
 		return
+	var origin: int = p.plane
 	p.plane = plane
 	say("%s 抵达%s" % [p.name, C.PLANES[plane]])
+	await Market.trigger_traps(self, id, origin, plane)
 	if plane == C.BASE:
 		aroma(id)
 
 
 func hurt(id: int, stat: int, amount: int) -> void:
+	var charm := find_card(players[id].bag, "护身符")
+	if amount >= 2 and charm > 0:
+		var block = await ask(id, "护身符", [option("弃置护身符，防止这次减少", true), option("承受损失", false)],
+			"%s 即将减少 %d 点" % [C.STATS[stat], amount], "reaction")
+		if block:
+			await drop(id, charm)
+			return
 	adjust(id, stat, -amount)
 
 
@@ -181,6 +191,9 @@ func settle() -> void:
 		say("%s 倒下，休整至第 %d 轮结束" % [p.name, mini(p.rest_until, LAST_ROUND)])
 		give_token(id, "通讯器")
 		await travel(id, C.BASE)
+		for stat in 3:
+			if p.stats[stat] <= 0:
+				p.stats[stat] = p.limits[stat]
 
 
 func check_value(id: int, stat: int) -> int:
@@ -253,10 +266,9 @@ func collect(id: int, title: String) -> void:
 	await gain(id, card)
 
 
-func drop(id: int, card: int) -> void:
+func drop(id: int, card: int, by := 0) -> void:
 	Inventory.take(self, id, card)
-	discard(card)
-	say("%s 弃置「%s」" % [players[id].name, C.title(card)])
+	await Market.dispose(self, by if by else id, card, false)
 
 
 func close() -> void:

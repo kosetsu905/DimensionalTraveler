@@ -54,6 +54,7 @@ static func moves(g) -> Array:
 			add(g, out, ["交易", label(g, other)], "trade", other, BOTH, "下一步填写报价。对方同意后才会扣除动作。")
 	for card in p.bag:
 		item_options(g, out, id, card)
+		g.Market.options(g, out, id, card)
 	out.append(g.option("回合结束", {"kind": "end"}))
 	return out
 
@@ -101,9 +102,9 @@ static func apply_move(g, move: Dictionary) -> void:
 			await g.explore(id)
 		"buy":
 			g.pay(id, arg[1])
-			g.shelf.erase(arg[0])
-			g.refill()
-			await g.gain(id, arg[0])
+			await g.Market.take_from_shelf(g, id, arg[0])
+		"tool":
+			await g.Market.use(g, id, arg)
 		"item":
 			await g.drop(id, arg)
 			var stat := ["运动饮料", "十个胡桃", "速溶咖啡"].find(C.title(arg))

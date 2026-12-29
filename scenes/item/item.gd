@@ -30,6 +30,8 @@ func show_decks(v: Dictionary) -> void:
 		var subtitle := "剩余 %d　·　弃置 %d" % [v.counts[deck], pile.size()]
 		var discarded := "、".join(pile.map(func(c): return C.title(c)))
 		UI.card(cards, C.DECKS[deck], subtitle, body, discarded)
+	for trap in v.traps:
+		UI.card(cards, "捕兽陷阱", C.PLANES[v.traps[trap]], C.description(trap))
 	for c in v.active + v.face_up.values():
 		UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c))
 
