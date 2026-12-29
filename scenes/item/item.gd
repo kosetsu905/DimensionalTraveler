@@ -1,9 +1,20 @@
 extends "res://scenes/shop/shop.gd"
 
 
-func show_player(v: Dictionary, id: int, can_use: bool) -> void:
+var player_id := 0
+
+
+func refresh(v: Dictionary, self_id: int) -> void:
+	if player_id:
+		show_player(v, player_id, player_id == self_id, true)
+	else:
+		show_decks(v, true)
+
+
+func show_player(v: Dictionary, id: int, can_use: bool, refreshing := false) -> void:
+	player_id = id
 	var p: Dictionary = v.players[id]
-	open("%s　·　%s" % [p.name.left(10), p.role])
+	open("%s　·　%s" % [p.name.left(10), p.role], v, refreshing)
 	var role: Dictionary = C.ROLES[C.role_id(p.role)]
 	var status := "先手点数 %d　·　%s" % [v.initiative[id], C.PLANES[p.plane]]
 	if p.traits.has("form"):
@@ -17,6 +28,7 @@ func show_player(v: Dictionary, id: int, can_use: bool) -> void:
 	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.AQUA)
 	for c in p.bag:
 		var box := UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
+		box.get_parent().set_meta("entity", c)
 		var flag: Dictionary = v.flags.get(c, {})
 		if flag.has("stat"):
 			UI.caption(box, C.STATS[flag.stat] + "消耗降低 1 点", 17, UI.AQUA)
@@ -35,8 +47,9 @@ func show_player(v: Dictionary, id: int, can_use: bool) -> void:
 				add_shortcut(v, box, c, action)
 
 
-func show_decks(v: Dictionary) -> void:
-	open("公共牌堆　·　牌顶与弃牌")
+func show_decks(v: Dictionary, refreshing := false) -> void:
+	player_id = 0
+	open("公共牌堆　·　牌顶与弃牌", v, refreshing)
 	for deck in C.DECKS.size():
 		var top: String = C.title(v.face_up[deck]) if v.face_up.has(deck) else "未公开"
 		var pile: Array = v.discards[deck].duplicate()
@@ -46,7 +59,7 @@ func show_decks(v: Dictionary) -> void:
 			body = "库存　" + "、".join(v.collections.map(func(c): return C.title(c)))
 		var subtitle := "剩余 %d　·　弃置 %d" % [v.counts[deck], pile.size()]
 		var discarded := "、".join(pile.map(func(c): return C.title(c)))
-		UI.card(cards, C.DECKS[deck], subtitle, body, discarded)
+		UI.card(cards, C.DECKS[deck], subtitle, body, discarded).get_parent().set_meta("entity", -10-deck)
 	for trap in v.traps:
 		UI.card(cards, "捕兽陷阱", C.PLANES[v.traps[trap]], C.description(trap))
 	for c in v.active + v.face_up.values():

@@ -88,8 +88,12 @@ func _receive(sender: int, data: Dictionary) -> void:
 
 func _refresh() -> void:
 	trade.hide()
-	$Shop.hide()
-	$Item.hide()
+	for sheet in [$Shop, $Item]:
+		if sheet.reading:
+			if mine() and state.mode != "turn":
+				sheet.hide()
+			else:
+				sheet.refresh(_browser_state(), network.STEAM_ID)
 	for id in state.order:
 		var p: Dictionary = state.players[id]
 		if not rows.has(id):
@@ -229,7 +233,10 @@ func _shortcut(path: Array) -> void:
 func _back() -> void:
 	for overlay in [trade, $Item, $Shop]:
 		if overlay.visible:
-			overlay.hide()
+			if overlay == trade:
+				trade.hide()
+			else:
+				overlay.dismiss()
 			return
 	if mine() and not trail.is_empty():
 		trail.pop_back()
@@ -242,12 +249,16 @@ func _unhandled_input(event: InputEvent) -> void:
 		get_viewport().set_input_as_handled()
 
 
+func _browser_state() -> Dictionary:
+	var display := state.duplicate()
+	if not mine():
+		display.choices = []
+	return display
+
+
 func _on_check_shop_button_pressed() -> void:
 	if not state.is_empty():
-		var display := state.duplicate()
-		if not mine():
-			display.choices = []
-		$Shop.show_shop(display)
+		$Shop.show_shop(_browser_state())
 
 
 func _on_check_item_button_pressed(id: int) -> void:
