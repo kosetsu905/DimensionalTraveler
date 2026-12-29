@@ -3,7 +3,7 @@ extends RefCounted
 const Book = preload("res://six/cards.gd")
 const ROLES = Book.ROLES
 const CARDS = Book.CARDS
-const STAGE := 5
+const STAGE := 6
 const BASE := 0
 const WILD := 1
 const TECH := 2
@@ -113,7 +113,35 @@ static func afford(stock: Array, amounts: Array) -> bool:
 	return true
 
 
-static func score(player: Dictionary) -> int:
+static func points(card_id: int) -> int:
+	match title(card_id):
+		"七色水晶": return 120
+		"魔法宝石": return 40
+		"生长的结晶": return 10
+	match card(card_id).deck:
+		TREASURE: return 80
+		COLLECTION: return 50
+	return 0
+
+
+static func breakdown(player: Dictionary) -> Dictionary:
 	var r: Array = player.wallet
 	var combo := mini(int(r[3] / 2), r[4])
-	return int(r[0] / 10) + 5 * r[1] + 30 * r[2] + 20 * combo + 3 * (r[3] - 2 * combo) + 5 * (r[4] - combo) + r[5] * (1 + r[6])
+	var leftovers: int = r[3] - 2 * combo
+	var out := {
+		"通货": int(r[0] / 10), "自然": 5 * r[1] + 30 * r[2],
+		"科技": 20 * combo + 3 * leftovers + 5 * (r[4] - combo),
+		"神秘": r[5] * (1 + r[6]), "物品": 0,
+	}
+	for id in player.bag:
+		out["物品"] += points(id)
+		if title(id) == "安卓之心":
+			out["科技"] += 2 * leftovers
+	return out
+
+
+static func score(player: Dictionary) -> int:
+	var total := 0
+	for part in breakdown(player).values():
+		total += part
+	return total

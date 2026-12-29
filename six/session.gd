@@ -4,6 +4,7 @@ extends "res://six/table.gd"
 signal changed
 signal answered(value)
 
+const Inventory = preload("res://six/inventory.gd")
 const Actions = preload("res://six/actions.gd")
 const Explore = preload("res://six/explore.gd")
 var revision := 0
@@ -88,6 +89,7 @@ func take_turn(id: int) -> void:
 	say("%s · %s 的回合" % [p.name, p.role])
 	if p.plane == C.BASE:
 		aroma(id)
+	await Inventory.start_turn(self, id)
 	if resting(id):
 		say("%s 正在休整，跳过行动" % p.name)
 	while not finished and not resting(id):
@@ -98,6 +100,7 @@ func take_turn(id: int) -> void:
 		if not finished:
 			await settle()
 	if not finished:
+		await Inventory.end_turn(self, id)
 		say("%s 的回合结束" % p.name)
 
 
@@ -187,14 +190,22 @@ func check_value(id: int, stat: int) -> int:
 
 
 func random_check(id: int, stat: int) -> bool:
+	var reverse := false
+	if has_item(id, "象牙硬币"):
+		reverse = await ask(id, "象牙硬币 · " + C.STATS[stat] + "检定", [
+			option("正常检定", false), option("反转这次结果", true)], "掷骰之前决定。反转时，原本失败会通过，原本通过会失败。")
 	var value := check_value(id, stat)
 	var result := roll(1, 10)
-	var passed := value >= result
+	var passed := (value >= result) != reverse
+	if reverse:
+		say("象牙硬币 · 反转")
 	say("%s　%s %d 对 %d　%s" % [players[id].name, C.STATS[stat], value, result, "通过" if passed else "失败"])
 	return passed
 
 
 func award(id: int, kind: int, count: int) -> void:
+	if kind == 3 and has_item(id, "安卓之心"):
+		count += 1
 	resource(id, kind, count)
 
 
@@ -220,13 +231,31 @@ func resolve(id: int, card: int) -> void:
 func gain(id: int, card: int) -> void:
 	if card < 0:
 		return
+	assert(card not in players[id].bag)
 	players[id].bag.append(card)
 	say("%s 获得%s「%s」" % [players[id].name, C.DECKS[C.card(card).deck], C.title(card)])
+	await Inventory.receive(self, id, card)
+
+
+func reward(id: int, deck: int) -> void:
+	var card := draw(deck)
+	if card < 0:
+		say("%s牌堆已抽空" % C.DECKS[deck])
+	else:
+		await gain(id, card)
+
+
+func collect(id: int, title: String) -> void:
+	var card := find_card(piles[C.COLLECTION], title)
+	if card < 0:
+		say("%s 已被领取" % title)
+		return
+	piles[C.COLLECTION].erase(card)
+	await gain(id, card)
 
 
 func drop(id: int, card: int) -> void:
-	assert(card in players[id].bag)
-	players[id].bag.erase(card)
+	Inventory.take(self, id, card)
 	discard(card)
 	say("%s 弃置「%s」" % [players[id].name, C.title(card)])
 

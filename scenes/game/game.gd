@@ -149,6 +149,8 @@ func _menu() -> void:
 		UI.caption(menu, state.prompt, 23, UI.GOLD)
 		for id in state.order:
 			UI.caption(menu, "%s　%d 分" % [state.players[id].name, state.scores[id]], 20)
+			var parts := C.breakdown(state.players[id])
+			UI.caption(menu, "　".join(parts.keys().map(func(k): return "%s %d" % [k, parts[k]])), 16, UI.MUTED)
 		return
 	if not mine():
 		var heading := "等候房主确认" if waiting else "等待 %s" % state.players[state.actor].name

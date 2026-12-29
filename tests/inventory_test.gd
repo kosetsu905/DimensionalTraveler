@@ -1,0 +1,75 @@
+extends "res://tests/desk.gd"
+
+
+func run() -> void:
+	var g = desk([0,1],6)
+	var p = g.players[A]
+	for pair in [[6410,1],[6450,0],[6490,2]]:
+		var stat: int = pair[1]
+		p.stats[stat] -= 2
+		var start = p.stats[stat]
+		var limit = p.limits[stat]
+		give(g,A,pair[0])
+		assert(p.stats[stat] == start+3 and p.limits[stat] == limit+3)
+		g.drop(A,pair[0])
+		assert(p.stats[stat] == start and p.limits[stat] == limit)
+	g.collect(A,"象牙硬币")
+	assert(g.view().collections.is_empty() and p.bag.has(8060))
+	g.drop(A,8060)
+	g.collect(B,"象牙硬币")
+	assert(g.players[B].bag.is_empty() and g.discards[6] == [8060])
+	give(g,A,6570)
+	g.resource(A,3,1)
+	g.award(A,3,3)
+	assert(p.wallet[3] == 5)
+	g.resource(A,4,2)
+	give(g,A,6900)
+	give(g,A,5320)
+	give(g,A,5370)
+	assert(C.breakdown(p)["科技"] == 45)
+	assert(C.score(p) == 1 + 45 + 80 + 120 + 40 + 10)
+	g.play()
+	assert(find_move(g,"item",5320,"主要动作") == -1)
+	move(g,"item",5320)
+	assert(p.wallet[5] == 10 and C.score(p) == 1 + 45 + 80 + 120 + 10 + 10)
+	seed_roll(g,6,6)
+	move(g,"end")
+	assert(5370 not in p.bag and p.wallet[2] == 1)
+	g.close()
+	g.free()
+	g = desk([0,1],6)
+	p = g.players[A]
+	p.plane = 1
+	give(g,A,6530)
+	top(g,C.WILD,1260)
+	top(g,C.WILD,1720)
+	top(g,C.TREASURE,6410)
+	assert(g.view().collections == [8060])
+	g.play()
+	choose(g,true)
+	assert(p.wallet[1] == 1)
+	move(g,"explore")
+	seed_roll(g,1)
+	choose(g,"猛犸象墓场A")
+	assert(8060 in p.bag and g.view().collections == [])
+	move(g,"explore")
+	var before = g.rng.state
+	choose(g,"文明的废墟A")
+	assert("象牙硬币" in g.prompt and g.rng.state == before)
+	choose(g,true)
+	assert(6410 not in p.bag and p.wallet[2] == 1)
+	g.close()
+	g.free()
+	g = desk([0],6)
+	g.players[A].plane = 1
+	top(g,C.WILD,1260)
+	top(g,C.TREASURE,6410)
+	g.play()
+	move(g,"explore")
+	choose(g,"文明的废墟A")
+	assert(6410 in g.players[A].bag and g.players[A].stats == [7,15,4])
+	finish_passes(g)
+	assert(g.finished)
+	g.free()
+	print("Inventory stat transfer, scoring, open stock, pre-roll inversion, crystals OK")
+	get_tree().quit()

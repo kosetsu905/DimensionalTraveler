@@ -64,6 +64,8 @@ static func item_options(g, out: Array, id: int, card: int) -> void:
 		"额外联络器-α", "额外联络器-β", "额外联络器-γ", "额外联络器-ζ":
 			if g.players[id].plane != C.BASE:
 				add(g, out, path, "item", card, BOTH, hint)
+		"魔法宝石":
+			add(g, out, path, "item", card, [SUB], hint)
 		"运动饮料", "十个胡桃", "速溶咖啡", "蓝牛功能饮料":
 			add(g, out, path, "item", card, BOTH, hint)
 
@@ -95,6 +97,8 @@ static func apply_move(g, move: Dictionary) -> void:
 			var stat := ["运动饮料", "十个胡桃", "速溶咖啡"].find(C.title(arg))
 			if stat >= 0:
 				g.adjust(id, stat, g.roll(2, 2))
+			elif C.title(arg) == "魔法宝石":
+				g.resource(id, 5, 10)
 			elif C.title(arg) == "蓝牛功能饮料":
 				p.used["蓝牛功能饮料"] = p.used.get("蓝牛功能饮料", 0) + 3
 				g.say("本回合三项检定值 +3")

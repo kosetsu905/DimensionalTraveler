@@ -11,6 +11,8 @@ func show_player(v: Dictionary, id: int, can_use: bool) -> void:
 	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.AQUA)
 	for c in p.bag:
 		var box := UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
+		if C.points(c):
+			UI.caption(box, "终局计 %d 分" % C.points(c), 17, UI.GOLD)
 		if can_use:
 			for action in ["使用道具", "使用宝物"]:
 				add_shortcut(v, box, c, action)
@@ -30,3 +32,7 @@ func show_decks(v: Dictionary) -> void:
 		UI.card(cards, C.DECKS[deck], subtitle, body, discarded)
 	for c in v.active + v.face_up.values():
 		UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c))
+
+	for c in C.cards_in(C.COLLECTION, v.stage):
+		var left := 1 if c in v.collections else 0
+		UI.card(cards, C.title(c), "藏品　·　余 %d 件" % left, C.description(c), "计 %d 分" % C.points(c), UI.AQUA if left else UI.MUTED)

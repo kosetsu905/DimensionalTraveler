@@ -4,6 +4,9 @@ const C = preload("res://six/catalog.gd")
 
 # 键为原稿事件名及选项。未注明失败分支的随机检定，失败后封闭该选项，允许改选。
 const RULES := {
+	"文明的废墟A": {"dice": [1], "failure": true},
+	"猛犸象墓场A": {"dice": [0], "failure": true},
+	"猛犸象墓场B": {"min": [[0, 3]], "dice": [1]},
 	"神秘图腾A": {"dice": [2], "failure": true},
 	"神秘图腾B": {"min": [[1, 4]]},
 	"深海的珍珠A": {"dice": [0], "failure": true},
@@ -67,6 +70,26 @@ static func run(g, id: int, card: int) -> void:
 
 static func effect(g, id: int, key: String, passed: bool) -> void:
 	match key:
+		"文明的废墟A":
+			await g.hurt(id, 0, 1 if passed else 3)
+			if passed:
+				await g.reward(id, C.TREASURE)
+			else:
+				g.award(id, 2, 1)
+		"文明的废墟B":
+			await g.hurt(id, 0, 1)
+			g.award(id, 1, 2)
+		"猛犸象墓场A":
+			await g.hurt(id, 0, g.roll(1, 2) if passed else 1)
+			if passed:
+				await g.collect(id, "象牙硬币")
+			else:
+				g.award(id, 0, 3)
+		"猛犸象墓场B":
+			await g.hurt(id, 0, 1)
+			g.award(id, 2, 1)
+		"猛犸象墓场C":
+			g.award(id, 1, 1)
 		"神秘图腾A":
 			if passed:
 				g.award(id, 6, 1)
