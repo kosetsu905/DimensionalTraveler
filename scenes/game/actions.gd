@@ -9,7 +9,10 @@ const BOTH := [SUB, MAIN]
 
 # 路径的每一级都只影响本地导航。最后一级明确列出动作，哪怕只剩一个选项。
 static func add(g, out: Array, path: Array, kind: String, arg = null, costs := BOTH, hint := "", ok := true) -> void:
-	for cost in costs:
+	var alternatives := costs.duplicate()
+	if MAIN in costs and SUB not in costs and g.sub > 0 and g.enabled("紧凑时刻表") and not g.players[g.turn].used.has("紧凑时刻表"):
+		alternatives.append(g.SUBSTITUTE)
+	for cost in alternatives:
 		if (cost == MAIN and g.main == 0) or (cost == SUB and g.sub == 0):
 			continue
 		out.append(g.option(path + [cost], {"kind": kind, "arg": arg, "cost": cost}, hint, ok))
@@ -41,7 +44,7 @@ static func moves(g) -> Array:
 		for stat in 3:
 			add(g, out, ["休息", C.STATS[stat] + " +5"], "rest", stat, BOTH, "恢复至多 5 点，不超过上限")
 	else:
-		if g.has_token(id, "通讯器"):
+		if g.has_token(id, "通讯器") and g.outage != g.round_no:
 			add(g, out, ["传送", "返回休息位面"], "travel", C.BASE, BOTH, "消耗通讯器")
 		add(g, out, ["探索"], "explore", null, [MAIN], "公开并结算当前位面的事件")
 	if not g.has_token(id, "通讯器"):
@@ -57,6 +60,7 @@ static func moves(g) -> Array:
 		g.Market.options(g, out, id, card)
 		g.Decks.options(g, out, id, card)
 		g.Inventory.options(g, out, id, card)
+	g.Base.options(g, out, id)
 	out.append(g.option("回合结束", {"kind": "end"}))
 	return out
 
@@ -74,7 +78,7 @@ static func item_options(g, out: Array, id: int, card: int) -> void:
 	var hint := C.description(card)
 	match C.title(card):
 		"额外联络器-α", "额外联络器-β", "额外联络器-γ", "额外联络器-ζ":
-			if g.players[id].plane != C.BASE:
+			if g.players[id].plane != C.BASE and g.outage != g.round_no:
 				add(g, out, path, "item", card, BOTH, hint)
 		"魔法宝石":
 			add(g, out, path, "item", card, [SUB], hint)
@@ -105,6 +109,10 @@ static func apply_move(g, move: Dictionary) -> void:
 		"buy":
 			g.pay(id, arg[1])
 			await g.Market.take_from_shelf(g, id, arg[0])
+			if g.enabled("物流网络优化"):
+				await g.Market.browse(g, id, 2)
+		"vote", "sail", "shuttle", "emergency":
+			await g.Base.use(g, id, move)
 		"treasure":
 			await g.Inventory.use(g, id, arg)
 		"deck":

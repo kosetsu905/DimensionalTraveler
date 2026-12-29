@@ -102,4 +102,8 @@ static func apply_effect(g, id: int, effect: EventCardEffect) -> void:
 		Effect.TREASURE:
 			await g.reward(id, C.TREASURE)
 		Effect.SPECIAL:
-			assert(false, "缺少特殊结算 " + effect.target)
+			match effect.target:
+				"base_message": await g.Base.message(g, id)
+				"election": await g.Base.election(g, id)
+				"rest_shop": await g.Market.browse(g, id, 1, true)
+				_: assert(false, "缺少特殊结算 " + effect.target)

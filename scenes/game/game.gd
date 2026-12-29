@@ -107,7 +107,9 @@ func _refresh() -> void:
 	last_log = state.log_size
 	$Title.text = C.PLANES[state.players[network.STEAM_ID].plane]
 	$RoundLabel.text = "对局结束" if state.finished else "第 %d / 6 轮" % state.round
-	$TurnLabel.text = "" if state.finished else "%s 的回合" % state.players[state.turn].name
+	$TurnLabel.text = "基地事件" if not state.turn else "%s 的回合" % state.players[state.turn].name
+	if state.finished:
+		$TurnLabel.text = ""
 	$ActionSummary.text = "" if state.finished else "主要动作 %d　次要动作 %d" % [state.main, state.sub]
 	_show_base()
 	_menu()
@@ -115,6 +117,8 @@ func _refresh() -> void:
 
 func _show_base() -> void:
 	UI.clear(effects)
+	if state.outage == state.round:
+		UI.caption(effects, "本轮通讯器和额外联络器停用", 17, UI.GOLD)
 	for card in state.active:
 		var brief: String = C.card(card).asset.description
 		var line := UI.caption(effects, C.title(card) + "　" + brief, 17)

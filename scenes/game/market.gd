@@ -149,3 +149,31 @@ static func trigger_traps(g, id: int, origin: int, destination: int) -> void:
 			g.discard(card)
 			g.say("%s 触发%s的捕兽陷阱" % [g.players[id].name, C.PLANES[plane]])
 			await g.hurt(id, 0, 2)
+
+
+# 普通购买由动作菜单先确定第一件；物流网络优化允许在已补货的货架继续选。
+static func browse(g, id: int, limit: int, allow_discard := false) -> void:
+	for i in limit:
+		if g.shelf.is_empty() or g.finished:
+			return
+		var opts := []
+		for card in g.shelf:
+			var label: String = g.Actions.card_label(card)
+			for cost in C.quotes(card, g.enabled("清仓大甩卖")):
+				if C.afford(g.players[id].wallet, cost):
+					opts.append(g.option(["购买 " + label, C.price_text(cost)], [card,cost], C.description(card)))
+			if allow_discard:
+				opts.append(g.option("弃置 " + label, [card,[]], C.description(card)))
+		if opts.is_empty():
+			return
+		if not allow_discard:
+			opts.append(g.option("完成购买", []))
+		var title := "位面休息站" if allow_discard else "物流网络优化 · 还可购买 %d 件" % (limit - i)
+		var selection: Array = await g.ask(id, title, opts)
+		if selection.is_empty() or g.finished:
+			return
+		if selection[1].is_empty():
+			await remove_stock(g, id, selection[0])
+		else:
+			g.pay(id, selection[1])
+			await take_from_shelf(g, id, selection[0])

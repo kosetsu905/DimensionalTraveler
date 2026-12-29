@@ -6,6 +6,7 @@ const C = preload("res://deck/catalog.gd")
 const LAST_ROUND := 6
 const MAIN := "主要动作"
 const SUB := "次要动作"
+const SUBSTITUTE := "次要动作（紧凑时刻表）"
 const FREE := "不消耗动作"
 
 var rng := RandomNumberGenerator.new()
@@ -16,6 +17,7 @@ var initiative := {}
 var piles := {}
 var discards := {}
 var shelf := []
+var outage := -1
 var traps := {}
 var tea := {}
 var active := []
@@ -192,12 +194,17 @@ func start_actions(id: int) -> void:
 		if id != by:
 			sub = maxi(0, sub - 1)
 	players[id].used.clear()
+	if enabled("休闲时光"):
+		players[id].used["休闲时光"] = true
 
 
 func spend(cost: String) -> void:
 	match cost:
 		MAIN: main -= 1
 		SUB: sub -= 1
+		SUBSTITUTE:
+			sub -= 1
+			players[turn].used["紧凑时刻表"] = true
 		FREE: pass
 		_: assert(false, "未知动作")
 	assert(main >= 0 and sub >= 0)
