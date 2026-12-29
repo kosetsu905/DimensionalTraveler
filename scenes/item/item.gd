@@ -12,6 +12,8 @@ func show_player(v: Dictionary, id: int, can_use: bool) -> void:
 	for c in p.bag:
 		var box := UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
 		var flag: Dictionary = v.flags.get(c, {})
+		if flag.has("stat"):
+			UI.caption(box, C.STATS[flag.stat] + "消耗降低 1 点", 17, UI.AQUA)
 		if flag.has("due"):
 			UI.caption(box, "第 %d 个本人回合结束时还款" % flag.due, 17, UI.GOLD)
 		elif flag.get("paid"):

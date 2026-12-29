@@ -1,6 +1,7 @@
 extends RefCounted
 
 const C = preload("res://deck/catalog.gd")
+const Tech = preload("res://scenes/game/tech.gd")
 const Wild = preload("res://scenes/game/wild.gd")
 const Effect = EventCardEffect.Type
 const NONE = EventCardOption.StatType.NONE
@@ -105,6 +106,14 @@ static func apply_effect(g, id: int, effect: EventCardEffect) -> void:
 			await g.reward(id, C.TREASURE)
 		Effect.SPECIAL:
 			match effect.target:
+				"monitor": await Tech.monitor(g,id)
+				"wormhole": await Tech.wormhole(g,id)
+				"turbulence": await Tech.turbulence(g,id)
+				"obelisk": await g.hurt(id, await g.choose_stat(id, "外星人方碑", [2,1], " -1"), 1)
+				"scavenge": await g.Market.recover(g,id)
+				"all_home": await Tech.home(g)
+				"smuggle": await Tech.smuggle(g,id)
+				"meeting": await Tech.meeting(g,id)
 				"optional_explore": await Wild.optional_explore(g, id)
 				"choose_heal": await Wild.choose_heal(g, id)
 				"camp": await Wild.camp(g, id)

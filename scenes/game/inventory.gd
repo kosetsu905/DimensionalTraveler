@@ -30,6 +30,10 @@ static func receive(g, id: int, card: int, transferred := false) -> void:
 		stat_bonus(g, id, EQUIPMENT[name_], 3)
 	elif name_ == "贤者十字架":
 		g.players[id].limits[2] += 1
+	elif name_ == "乐团指挥棒":
+		var stat: int = await g.choose_stat(id, name_, [0,1,2], "消耗 -1")
+		g.flags[card] = {"stat": stat}
+		g.say("%s 使用指挥棒保护%s" % [g.players[id].name, C.STATS[stat]])
 	elif name_ == "高利贷款单":
 		if not transferred:
 			g.resource(id, C.MONEY, 25)

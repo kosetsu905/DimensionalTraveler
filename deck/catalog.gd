@@ -10,7 +10,7 @@ const PILES := [
 	preload("res://deck/treasure_deck.tres"),
 	preload("res://deck/collection_deck.tres"),
 ]
-const STAGE := 12
+const STAGE := 13
 const BASE := 0
 const WILD := 1
 const TECH := 2

@@ -173,7 +173,18 @@ func travel(id: int, plane: int) -> void:
 		aroma(id)
 
 
+func choose_stat(id: int, title: String, stats: Array, suffix := "") -> int:
+	var opts := []
+	for stat in stats:
+		opts.append(option(C.STATS[stat] + suffix, stat))
+	return await ask(id, title, opts)
+
+
 func hurt(id: int, stat: int, amount: int) -> void:
+	var baton := find_card(players[id].bag, "乐团指挥棒")
+	if baton > 0 and flags.get(baton, {}).get("stat") == stat and amount > 1:
+		amount -= 1
+		say("乐团指挥棒 · 消耗降低 1 点")
 	var charm := find_card(players[id].bag, "护身符")
 	if amount >= 2 and charm > 0:
 		var block = await ask(id, "护身符", [option("弃置护身符，防止这次减少", true), option("承受损失", false)],

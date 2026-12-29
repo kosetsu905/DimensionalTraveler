@@ -177,3 +177,15 @@ static func browse(g, id: int, limit: int, allow_discard := false) -> void:
 		else:
 			g.pay(id, selection[1])
 			await take_from_shelf(g, id, selection[0])
+
+
+static func recover(g, id: int) -> void:
+	var opts := []
+	for card in g.discards[C.SHOP]:
+		opts.append(g.option(g.Actions.card_label(card), card, C.description(card)))
+	if opts.is_empty():
+		g.say("道具弃牌堆已空")
+		return
+	var item: int = await g.ask(id, "从弃牌堆选择道具", opts)
+	g.discards[C.SHOP].erase(item)
+	await g.gain(id, item)
