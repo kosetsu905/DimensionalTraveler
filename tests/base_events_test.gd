@@ -122,7 +122,7 @@ func return_paths() -> void:
 	click_move(g, "travel", 2)
 	press(A, "使用道具")
 	press(A, g.Actions.card_label(4910))
-	ui._on_own_button_pressed()
+	ui.rows[A].check_item_button.pressed.emit()
 	ui._back()
 	ui._back()
 	ui._back()

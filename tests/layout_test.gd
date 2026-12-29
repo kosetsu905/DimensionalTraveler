@@ -30,9 +30,9 @@ func run() -> void:
 	peer.match_host = 101
 	peer.STEAM_ID = 101
 	peer.match_id = "layout"
-	for i in 3:
-		peer.lobby_members.append({"id": 101+i, "name": ["落雪", "超长名字测试abcdefghijklmn", "飞白"][i]})
-		peer.selected_characters[101+i] = i
+	for i in 4:
+		peer.lobby_members.append({"id": 101+i, "name": ["落雪", "超长名字测试abcdefghijklmn", "飞白", "长技能检查"][i]})
+		peer.selected_characters[101+i] = [0,1,2,Game.C.role_id("黑客")][i]
 	var game: Game = preload("res://scenes/game/game.tscn").instantiate()
 	assert(game.theme == preload("res://main_theme.tres"))
 	assert(game.theme.default_font_size >= 18)
@@ -42,7 +42,10 @@ func run() -> void:
 	game.network = peer
 	game.table = Game.Session.new()
 	assert(game.table.setup(peer.lobby_members, peer.selected_characters, 42))
-	game.table.order = [101,102,103]
+	game.table.order = [101,102,103,104]
+	game.table.players[104].bag = [5620, 6410, 5470, 6180]
+	game.table.players[104].traits.borrowed = [101]
+	game.table.flags[5470] = {"retained":true}
 	game.table.active = [7240, 7280, 7200]
 	game.table.say("你在穿梭中遇到了一名传说级的前辈，她交给你一枚信物，告诉你迷茫的时候可以带着这枚信物寻找她的朋友，随后她便消失在无尽的时空之中。")
 	vp.add_child(game)
@@ -71,8 +74,16 @@ func run() -> void:
 		assert(game.log_container.get_child(-1).size.x <= logbox.size.x)
 		var bar := logbox.get_v_scroll_bar()
 		assert(bar.max_value - bar.value <= bar.page + 1, str([pixels, bar.max_value, bar.page, bar.value]))
-		assert(actors.get_node("VBoxContainer").get_child_count() == 3)
-		assert(actors.get_node("VBoxContainer").size.y <= actors.size.y)
+		assert(actors.get_node("VBoxContainer").get_child_count() == 4)
+		assert(not game.has_node("OwnButton"))
+		assert(game.rows[101].skill.visible and "无额外技能" in game.rows[101].skill.text)
+		var last = game.rows[104].check_item_button
+		assert(not last.disabled and last.modulate == Color.WHITE)
+		actors.ensure_control_visible(last)
+		await _settle()
+		assert(actors.get_global_rect().encloses(last.get_global_rect()))
+		actors.scroll_vertical = 0
+		await _settle()
 		if pixels == SIZES[0]:
 			starting_log = logbox.size
 		assert(logbox.size - starting_log == Vector2(logical - SIZES[0]))
@@ -85,12 +96,27 @@ func run() -> void:
 			if sheet == shop:
 				game._on_check_shop_button_pressed()
 			else:
-				game._on_check_item_button_pressed(101)
+				game.rows[104].check_item_button.pressed.emit()
+				assert(item.player_id == 104)
 			await _settle()
 			assert(sheet.get_global_rect() == bounds and sheet.visible)
 			assert(sheet.get_node("Background").get_global_rect() == bounds)
 			assert(bounds.encloses(sheet.get_node("BackToGameButton").get_global_rect()))
 			assert(not sheet.get_node("ScrollContainer").get_global_rect().intersects(sheet.get_node("BackToGameButton").get_global_rect()))
+			if "--capture" in OS.get_cmdline_user_args() and pixels == SIZES[0]:
+				vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+				await RenderingServer.frame_post_draw
+				vp.get_texture().get_image().save_png("res://.godot/%s.png" % sheet.name)
+			if sheet == item:
+				var lines := []
+				for label in item.cards.find_children("*", "Label", true, false):
+					lines.append(label.text)
+				var body := "\n".join(lines)
+				for expected in [Game.C.ROLES[Game.C.role_id("黑客")].skill, Game.C.card(5620).flavor, Game.C.description(6410), "已借用", "已用过保留机会", "终局计 80 分"]:
+					assert(expected in body, expected)
+				for resource in Game.C.RESOURCES:
+					assert(resource in body)
+				assert(item.cards.find_children("*", "Button", true, false).is_empty())
 			game._back()
 			assert(not sheet.visible and menu.visible)
 	assert(game.state.revision == 1)

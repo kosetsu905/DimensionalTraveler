@@ -10,6 +10,14 @@ const RULE := Color("bfaa84")
 const FAINT := Color("f1e6ce")
 
 
+static func token_text(tokens: Array) -> String:
+	var names := []
+	for token in tokens:
+		if token not in names:
+			names.append(token)
+	return "、".join(names.map(func(t): return t + (" ×%d" % tokens.count(t) if tokens.count(t) > 1 else "")))
+
+
 static func clear(node: Node) -> void:
 	for child in node.get_children():
 		node.remove_child(child)
@@ -19,7 +27,7 @@ static func clear(node: Node) -> void:
 static func caption(parent: Control, value: String, size := 19, tone := INK) -> Label:
 	var label := Label.new()
 	label.text = value
-	if size >= 22:
+	if size >= 24:
 		label.theme_type_variation = &"Heading"
 	label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL

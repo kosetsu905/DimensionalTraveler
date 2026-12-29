@@ -26,135 +26,184 @@ color = Color(0.906, 0.847, 0.729, 1)
 script = ExtResource("paper")
 
 [node name="Title" type="Label" parent="."]
-clip_text = true
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 1.0
-offset_left = 382.0
-offset_top = 20.0
-offset_right = -304.0
-offset_bottom = 74.0
-horizontal_alignment = 1
-text = "游戏界面"
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 24.0
+offset_top = 10.0
+offset_right = 200.0
+offset_bottom = 57.0
 theme_type_variation = &"Heading"
-theme_override_font_sizes/font_size = 34
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 35
+text = "位面穿越者"
 
-[node name="Log" type="ScrollContainer" parent="."]
+[node name="RoundLabel" type="Label" parent="."]
 layout_mode = 1
-anchors_preset = -1
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_left = 382.0
-offset_top = 92.0
-offset_right = -304.0
-offset_bottom = -202.0
-theme_type_variation = &"PageScroll"
-horizontal_scroll_mode = 0
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 208.0
+offset_top = 14.0
+offset_right = 355.0
+offset_bottom = 54.0
+theme_type_variation = &"Heading"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 24
 
-[node name="VBoxContainer" type="VBoxContainer" parent="Log"]
-layout_mode = 2
-size_flags_horizontal = 3
-metadata/_edit_lock_ = true
+[node name="TurnLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 377.0
+offset_top = 14.0
+offset_right = -302.0
+offset_bottom = 54.0
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 3
+theme_override_font_sizes/font_size = 21
+
+[node name="DeckButton" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = -248.0
+offset_top = 12.0
+offset_right = -143.0
+offset_bottom = 55.0
+text = "牌堆"
+
+[node name="CheckShopButton" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = -132.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 55.0
+text = "查看商店"
+
+[node name="Rule" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 22.0
+offset_top = 65.0
+offset_right = -16.0
+offset_bottom = 67.0
+color = Color(0.59, 0.36, 0.23, 0.63)
+mouse_filter = 2
+
+[node name="PlayersLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 24.0
+offset_top = 74.0
+offset_right = 359.0
+offset_bottom = 110.0
+theme_type_variation = &"Heading"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 22
+text = "玩家资料"
+
+[node name="JournalLabel" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = 377.0
+offset_top = 74.0
+offset_right = -269.0
+offset_bottom = 110.0
+theme_type_variation = &"Heading"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 22
+text = "对局日志"
+
+[node name="ActionSummary" type="Label" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 0.0
+offset_left = -253.0
+offset_top = 74.0
+offset_right = -16.0
+offset_bottom = 110.0
+vertical_alignment = 1
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 18
 
 [node name="RoomMember" type="ScrollContainer" parent="."]
 layout_mode = 1
-anchors_preset = -1
+anchor_left = 0.0
+anchor_right = 0.0
+anchor_top = 0.0
 anchor_bottom = 1.0
-offset_left = 12.0
-offset_top = 92.0
-offset_right = 366.0
-offset_bottom = -12.0
+offset_left = 22.0
+offset_top = 115.0
+offset_right = 360.0
+offset_bottom = -14.0
 horizontal_scroll_mode = 0
-theme_type_variation = &"PageScroll"
+follow_focus = true
 
 [node name="VBoxContainer" type="VBoxContainer" parent="RoomMember"]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="CheckShopButton" type="Button" parent="."]
+[node name="Log" type="ScrollContainer" parent="."]
 layout_mode = 1
-anchors_preset = -1
-offset_left = 12.0
-offset_top = 24.0
-offset_right = 127.0
-offset_bottom = 68.0
-theme_override_font_sizes/font_size = 21
-text = "查看商店"
+anchor_left = 0.0
+anchor_right = 1.0
+anchor_top = 0.0
+anchor_bottom = 1.0
+offset_left = 374.0
+offset_top = 115.0
+offset_right = -269.0
+offset_bottom = -202.0
+horizontal_scroll_mode = 0
+theme_type_variation = &"PageScroll"
 
-[node name="DeckButton" type="Button" parent="."]
-layout_mode = 1
-offset_left = 136.0
-offset_top = 24.0
-offset_right = 241.0
-offset_bottom = 68.0
-theme_override_font_sizes/font_size = 21
-text = "牌堆"
-
-[node name="OwnButton" type="Button" parent="."]
-layout_mode = 1
-offset_left = 250.0
-offset_top = 24.0
-offset_right = 366.0
-offset_bottom = 68.0
-theme_override_font_sizes/font_size = 21
-text = "我的物品"
+[node name="VBoxContainer" type="VBoxContainer" parent="Log"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
 
 [node name="Menu" type="ScrollContainer" parent="."]
 layout_mode = 1
 anchor_left = 1.0
 anchor_right = 1.0
+anchor_top = 0.0
 anchor_bottom = 1.0
-offset_left = -290.0
-offset_top = 132.0
-offset_right = -12.0
-offset_bottom = -12.0
+offset_left = -255.0
+offset_top = 115.0
+offset_right = -16.0
+offset_bottom = -14.0
 horizontal_scroll_mode = 0
 follow_focus = true
+theme_type_variation = &"PageScroll"
 
 [node name="Options" type="VBoxContainer" parent="Menu"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 7
-
-[node name="RoundLabel" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -292.0
-offset_top = 19.0
-offset_right = -12.0
-offset_bottom = 53.0
-theme_type_variation = &"Heading"
-theme_override_font_sizes/font_size = 26
-horizontal_alignment = 1
-
-[node name="TurnLabel" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -292.0
-offset_top = 57.0
-offset_right = -12.0
-offset_bottom = 86.0
-clip_text = true
-theme_override_font_sizes/font_size = 22
-horizontal_alignment = 1
-text_overrun_behavior = 3
-
-[node name="ActionSummary" type="Label" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -292.0
-offset_top = 90.0
-offset_right = -12.0
-offset_bottom = 122.0
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
+theme_override_constants/separation = 8
 
 [node name="BaseEvents" type="PanelContainer" parent="."]
 layout_mode = 1
@@ -162,15 +211,15 @@ anchors_preset = -1
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = 382.0
+offset_left = 374.0
 offset_top = -188.0
-offset_right = -304.0
+offset_right = -269.0
 offset_bottom = -12.0
 theme_type_variation = &"Sheet"
 
 [node name="Content" type="VBoxContainer" parent="BaseEvents"]
 layout_mode = 2
-theme_override_constants/separation = 14
+theme_override_constants/separation = 6
 
 [node name="Header" type="Label" parent="BaseEvents/Content"]
 layout_mode = 2
@@ -195,4 +244,3 @@ visible = false
 
 [connection signal="pressed" from="CheckShopButton" to="." method="_on_check_shop_button_pressed"]
 [connection signal="pressed" from="DeckButton" to="." method="_on_deck_button_pressed"]
-[connection signal="pressed" from="OwnButton" to="." method="_on_own_button_pressed"]

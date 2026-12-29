@@ -100,9 +100,9 @@ func _refresh() -> void:
 			var row = MEMBER.instantiate()
 			rows[id] = row
 			$RoomMember/VBoxContainer.add_child(row)
-			row.setData(p)
+			row.set_player(p)
 			row.check_item_pressed.connect(_on_check_item_button_pressed)
-		rows[id].show_player(p, 0 if state.finished else state.turn, state.round)
+		rows[id].show_player(p, 0 if state.finished else state.turn, state.round, id == network.STEAM_ID, state.order.size() <= 2)
 	var start: int = state.log_size - state.log.size()
 	if last_log < start:
 		add_log("… 已同步最近的记录 …")
@@ -114,7 +114,8 @@ func _refresh() -> void:
 	$TurnLabel.text = "基地事件" if not state.turn else "%s 的回合" % state.players[state.turn].name
 	if state.finished:
 		$TurnLabel.text = ""
-	$ActionSummary.text = "" if state.finished else "主要动作 %d　次要动作 %d" % [state.main, state.sub]
+	$TurnLabel.tooltip_text = $TurnLabel.text
+	$ActionSummary.text = "计分明细" if state.finished else "主要动作 %d　次要动作 %d" % [state.main, state.sub]
 	_show_base()
 	_menu()
 
@@ -263,11 +264,8 @@ func _on_check_shop_button_pressed() -> void:
 
 func _on_check_item_button_pressed(id: int) -> void:
 	if not state.is_empty():
-		$Item.show_player(state, id, mine() and id == network.STEAM_ID)
-
-
-func _on_own_button_pressed() -> void:
-	_on_check_item_button_pressed(network.STEAM_ID)
+		$Item.row_avatar = rows[id].avatar
+		$Item.show_player(_browser_state(), id, mine() and id == network.STEAM_ID)
 
 
 func _on_deck_button_pressed() -> void:

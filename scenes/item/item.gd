@@ -2,6 +2,7 @@ extends "res://scenes/shop/shop.gd"
 
 
 var player_id := 0
+var row_avatar: TextureRect
 
 
 func refresh(v: Dictionary, self_id: int) -> void:
@@ -23,11 +24,31 @@ func show_player(v: Dictionary, id: int, can_use: bool, refreshing := false) -> 
 		status += "\n下回合变为绵羊"
 	if p.traits.get("borrowed",[]):
 		status += "\n已借用　" + "、".join(p.traits.borrowed.map(func(i): return v.players[i].name))
-	if p.rest_until >= v.round:
+	if p.rest_until > 0 and p.rest_until >= v.round:
 		status += "\n休整至第 %d 轮结束" % mini(6, p.rest_until)
-	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.GREEN)
+	var profile := UI.card(cards, p.role, p.name, role.skill if role.skill else "无额外技能", role.flavor, UI.GREEN)
+	profile.get_parent().set_meta("entity", -2)
+	if row_avatar and row_avatar.texture:
+		var portrait := TextureRect.new()
+		portrait.texture = row_avatar.texture
+		portrait.custom_minimum_size = Vector2(56, 56)
+		portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		profile.add_child(portrait)
+		profile.move_child(portrait, 0)
+	UI.caption(profile, status, 16, UI.MUTED)
+	var stats := []
+	for i in 3:
+		stats.append("%s %d/%d" % [C.STATS[i], p.stats[i], p.limits[i]])
+	var wallet := []
+	for i in range(1, 7, 2):
+		wallet.append("%s %d　%s %d" % [C.RESOURCES[i], p.wallet[i], C.RESOURCES[i+1], p.wallet[i+1]])
+	var values := UI.card(cards, "随身资源", "　".join(stats), "通货 %d\n%s" % [p.wallet[0], "\n".join(wallet)],
+		"指示物　" + (UI.token_text(p.tokens) if p.tokens else "无"))
+	values.get_parent().set_meta("entity", -3)
+	UI.caption(values, "持有物品 %d 件" % p.bag.size(), 17, UI.MUTED)
 	for c in p.bag:
-		var box := UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
+		var box := UI.card(cards, Actions.card_label(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
 		box.get_parent().set_meta("entity", c)
 		var flag: Dictionary = v.flags.get(c, {})
 		if flag.has("stat"):
@@ -40,6 +61,8 @@ func show_player(v: Dictionary, id: int, can_use: bool, refreshing := false) -> 
 			UI.caption(box, "已使用，等待魔女的委托", 17, UI.MUTED)
 		if flag.get("retained", false):
 			UI.caption(box, "已用过保留机会", 17, UI.MUTED)
+		if C.title(c) == "后悔药" and not flag.get("spent", false):
+			UI.caption(box, "可使用 1 次", 17, UI.GREEN)
 		if C.points(c):
 			UI.caption(box, "终局计 %d 分" % C.points(c), 17, UI.RED)
 		if can_use:
