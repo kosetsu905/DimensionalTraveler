@@ -64,7 +64,8 @@ static func smuggle(g, id: int) -> void:
 		g.say("商店牌堆已抽空")
 		return
 	var keep = await g.ask(id, "星际走私者", [
-		g.option("获得 " + C.title(card), true), g.option("弃置 " + C.title(card), false)], C.description(card))
+		g.card_option("获得 " + C.title(card), true, "draw", "take", card),
+		g.card_option("弃置 " + C.title(card), false, "draw", "discard", card)])
 	if keep:
 		await g.gain(id,card)
 	else:

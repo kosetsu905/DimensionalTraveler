@@ -231,10 +231,12 @@ layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 
-[node name="Effects" type="VBoxContainer" parent="BaseEvents/Content/Scroll"]
+[node name="Effects" type="GridContainer" parent="BaseEvents/Content/Scroll"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 6
+columns = 3
+theme_override_constants/h_separation = 7
+theme_override_constants/v_separation = 7
 
 [node name="Shop" parent="." instance=ExtResource("3_r8dn7")]
 visible = false

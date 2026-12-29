@@ -75,7 +75,10 @@ func show_shop(v: Dictionary, refreshing := false) -> void:
 	if gone:
 		title += "　·　已离架 " + "、".join(gone.map(Actions.card_label))
 	open(title, v, refreshing)
-	cards.display(v, "shelf", v.shelf, "货架")
+	# 弃置商品只通过相应的技能或事件进入。
+	var stock := v.duplicate()
+	stock.choices = v.choices.map(func(o): return o if o.get("action") == "buy" else {})
+	cards.display(stock, "shelf", v.shelf, "货架")
 	$BackToGameButton.text = "返回  ·  Esc"
 	if v.shelf.is_empty():
 		UI.card(cards, "已售罄", "", "商店牌堆已抽空。")

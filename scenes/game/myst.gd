@@ -58,7 +58,7 @@ static func special(g, id: int, code: String) -> void:
 static func select_drop(g, id: int, cards: Array, title: String) -> void:
 	var opts := []
 	for card in cards:
-		opts.append(g.option(g.Actions.card_label(card), card, C.description(card)))
+		opts.append(g.card_option(g.Actions.card_label(card), card, "bag", "discard", card))
 	if opts:
 		var choice: int = await g.ask(id, title, opts)
 		await g.drop(id, choice)
@@ -78,7 +78,7 @@ static func chaos(g, id: int) -> void:
 		if pool.size() > limit - i:
 			var options := []
 			for card in pool:
-				options.append(g.option(g.Actions.card_label(card), card, C.description(card)))
+				options.append(g.card_option(g.Actions.card_label(card), card, "discard", "stock", card))
 			selected = await g.ask(id, "混沌法阵 · 挑选第 %d 件" % (i+1), options, "先从道具弃牌堆恢复货架，再自动补足空位。")
 		pool.erase(selected)
 		g.shelf.append(selected)

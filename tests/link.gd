@@ -151,7 +151,7 @@ func card_click(id: int, index: int) -> void:
 	var game = games[id]
 	var revision: int = game.state.revision
 	var root = game.response
-	if game.state.mode == "turn":
+	if game.state.mode == "turn" and not game.response.visible:
 		root = game.get_node("Shop")
 		if not root.visible:
 			game.get_node("CheckShopButton").pressed.emit()
@@ -168,7 +168,14 @@ func click(id: int, path: Array) -> void:
 	var prev: int = games[A].state.revision
 	var v: Dictionary = games[id].state
 	var index: int = v.choices.find_custom(func(o): return o.path == path)
-	if v.mode == "shelf" or (index >= 0 and v.choices[index].get("action") == "buy"):
+	if v.mode in ["shelf", "cards"] or (index >= 0 and v.choices[index].get("action") == "buy"):
+		card_click(id, index)
+	elif index >= 0 and v.choices[index].get("action") in ["return", "salvage", "alchemy"]:
+		press(id, path[0])
+		card_click(id, index)
+	elif index >= 0 and v.choices[index].has("target"):
+		for key in path.slice(0, 2):
+			press(id, key)
 		card_click(id, index)
 	else:
 		for label in path:

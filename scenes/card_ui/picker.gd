@@ -4,7 +4,11 @@ extends HFlowContainer
 const UI = preload("res://scenes/game/display.gd")
 const C = preload("res://deck/catalog.gd")
 const Face = preload("res://scenes/card_ui/face.gd")
-const LABELS := {"buy": "购买", "discard": "弃置", "claim": "免费领取"}
+const ZONES := {"shelf":"货架", "draw":"本次翻开", "face":"明牌", "recycled":"刚洗回",
+	"active":"生效中", "discard":"弃牌堆", "bag":"持有中"}
+const LABELS := {"buy":"购买", "discard":"弃置", "claim":"免费领取", "activate":"重新生效",
+	"stock":"上架", "resolve":"结算", "keep":"保留明牌", "redraw":"弃置并重抽", "recover":"取回", "take":"获得",
+	"return":"弃置", "salvage":"回收", "alchemy":"分解"}
 
 signal selected(index: int, revision: int)
 signal navigated
@@ -44,6 +48,16 @@ func display(snapshot: Dictionary, zone: String, ids: Array, origin: String) -> 
 		box.add_child(actions)
 		_boxes[card] = actions
 	_controls()
+
+
+func candidates(snapshot: Dictionary) -> void:
+	var ids := []
+	var zone := ""
+	for o in snapshot.choices:
+		if o.has("entity") and o.entity not in ids:
+			ids.append(o.entity)
+			zone = o.zone
+	display(snapshot, zone, ids, ZONES[zone])
 
 
 func _controls() -> void:
@@ -127,13 +141,16 @@ func _confirm(box: Control, id: int) -> void:
 	for index in ids:
 		var cost: String = v.choices[index].get("cost", "")
 		var text := "确认" + label + (" · " + cost if cost else "")
+		if operation == "return":
+			var award: Array = v.choices[index].compensation
+			text += "\n" + ("获得 " + C.price_text(award) if award else "不取补偿")
 		var btn := _offer(box, text, [index], selected.emit.bind(index, v.revision), UI.RED)
 		btn.set_meta("choice", index)
 	_cancel_button(box)
 
 
 func _cancel_button(box: Control) -> void:
-	if v.mode != "turn":
+	if v.mode != "turn" or operation != "buy":
 		UI.button(box, "返回上一级", back, true, UI.MUTED)
 	_reveal(_serial)
 

@@ -9,6 +9,7 @@ func run() -> void:
 	outage()
 	action_effects()
 	election()
+	await card_views()
 	assert(failures == 0)
 	print("Base all 16 events, 62 tools, vote/expansion/outage, %d peer checks OK" % checks)
 	get_tree().quit()
@@ -159,3 +160,48 @@ func election() -> void:
 	assert(old in g.discards[4] and g.shelf.size() == 3)
 	g.close()
 	g.free()
+
+
+func card_views() -> void:
+	var g = desk()
+	g.active = [7280,7200]
+	g.players[A].plane = C.TECH
+	g.piles[0] = [7240]
+	top(g,2,3140)
+	open(g)
+	games[B].effects.get_child(0).pressed.emit()
+	var item = games[B].get_node("Item")
+	assert(item.base_id == 7280 and item.visible)
+	click_move(g,"explore")
+	click_value(g,"基地选举A")
+	assert(games[A].response.visible and not games[B].response.visible)
+	assert(games[A].chooser.area == "active" and not g.submit(B, g.revision, 1))
+	assert(item.visible)
+	games[B].hide()
+	await capture("election")
+	click_value(g,7280)
+	assert(g.active == [7200,7240] and item.visible and item.base_id == 7280)
+	assert(item.find_children("*","Label",true,false).any(func(c): return "已离开生效区" in c.text))
+	close_all()
+	g = desk(["贵族小姐",1])
+	g.shelf = [5620,5670,5720]
+	g.piles[4] = []
+	open(g)
+	click_move(g,"skill",["return",5620,C.quotes(5620,false)[0]])
+	assert(g.players[A].wallet[0] == 14 and g.discards[C.SHOP] == [5620])
+	close_all()
+	g = desk()
+	g.players[A].plane = C.MYST
+	g.shelf = [5620,5670,5720]
+	g.piles[4] = [5980,5981,5982]
+	g.active = [7360]
+	give(g,A,5210)
+	top(g,C.MYST,3780)
+	open(g)
+	click_move(g,"explore")
+	click_value(g,"混沌法阵B")
+	for card in [5210,5620,5720]:
+		assert(games[A].chooser.area == "discard")
+		click_value(g, card)
+	assert(g.shelf == [5210,5620,5720,5982,5981])
+	close_all()

@@ -182,7 +182,7 @@ static func browse(g, id: int, limit: int, allow_discard := false) -> void:
 static func recover(g, id: int) -> void:
 	var opts := []
 	for card in g.discards[C.SHOP]:
-		opts.append(g.option(g.Actions.card_label(card), card, C.description(card)))
+		opts.append(g.card_option(g.Actions.card_label(card), card, "discard", "recover", card))
 	if opts.is_empty():
 		g.say("道具弃牌堆已空")
 		return

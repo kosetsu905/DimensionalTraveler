@@ -5,17 +5,21 @@ var player_id := 0
 var deck_index := -1
 var deck_state := {}
 var deck_offset := 0
+var base_id := -1
 var row_avatar: TextureRect
 
 
 func refresh(v: Dictionary, self_id: int) -> void:
-	if player_id:
+	if base_id > 0:
+		show_base(v, base_id, true)
+	elif player_id:
 		show_player(v, player_id, player_id == self_id, true)
 	else:
 		show_decks(v, true)
 
 
 func show_player(v: Dictionary, id: int, can_use: bool, refreshing := false) -> void:
+	base_id = -1
 	player_id = id
 	deck_index = -1
 	var p: Dictionary = v.players[id]
@@ -71,7 +75,16 @@ func show_player(v: Dictionary, id: int, can_use: bool, refreshing := false) -> 
 				add_shortcut(v, box, c, action)
 
 
+func show_base(v: Dictionary, card: int, refreshing := false) -> void:
+	base_id = card
+	player_id = 0
+	deck_index = -1
+	open("基地事件", v, refreshing)
+	Face.show_card(cards, card, "生效中" if card in v.active else "已离开生效区")
+
+
 func show_decks(v: Dictionary, refreshing := false) -> void:
+	base_id = -1
 	player_id = 0
 	deck_state = v
 	if not refreshing:

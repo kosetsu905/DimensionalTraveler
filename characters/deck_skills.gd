@@ -99,7 +99,8 @@ static func redraw(g, id: int, deck: int, card: int) -> int:
 	var p = g.players[id]
 	if p.role == "预言家" and not p.used.has(p.role):
 		var replace = await g.ask(id, "预言家 · " + C.title(card), [
-			g.option("结算本事件", false), g.option("弃置并重抽", true)], C.description(card))
+			g.card_option("结算本事件", false, "draw", "resolve", card),
+			g.card_option("弃置并重抽", true, "draw", "redraw", card)])
 		if replace and not g.finished:
 			p.used[p.role] = true
 			g.discard(card)
@@ -115,7 +116,7 @@ static func reset(g, id: int, deck: int) -> void:
 	if p.role == "黑客" and not p.used.has(p.role) and original:
 		var opts := [g.option("跳过本次结算", -1)]
 		for c in original:
-			opts.append(g.option(g.Actions.card_label(c), c, C.description(c)))
+			opts.append(g.card_option(g.Actions.card_label(c), c, "recycled", "resolve", c))
 		var chosen: int = await g.ask(id, "黑客 · 结算一张刚洗回的牌", opts)
 		if chosen > 0 and not g.finished:
 			p.used[p.role] = true

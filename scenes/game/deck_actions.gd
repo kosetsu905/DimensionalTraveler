@@ -93,7 +93,7 @@ static func predict(g, id: int, deck: int) -> void:
 		if card < 0:
 			break
 		cards.append(card)
-		opts.append(g.option(g.Actions.card_label(card), card, C.description(card)))
+		opts.append(g.card_option(g.Actions.card_label(card), card, "draw", "resolve", card))
 	if cards.is_empty():
 		return
 	var chosen: int = await g.ask(id, "分支预测机", opts, "结算其中一张，其余弃置。")
@@ -130,6 +130,6 @@ static func reveal(g, deck: int) -> int:
 
 static func keep_top(g, id: int, deck: int) -> void:
 	var card: int = g.face_up[deck]
-	var options := [g.option("保留明牌", false), g.option("弃置此牌", true)]
-	if await g.ask(id, C.title(card), options, C.description(card)):
+	var options := [g.card_option("保留明牌", false, "face", "keep", card), g.card_option("弃置此牌", true, "face", "discard", card)]
+	if await g.ask(id, C.title(card), options):
 		mill(g, deck, 1)

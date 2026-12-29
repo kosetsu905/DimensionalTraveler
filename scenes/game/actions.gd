@@ -41,6 +41,8 @@ static func public_move(move: Dictionary) -> Dictionary:
 				info.action = arg[0]
 				info.zone = {"return":"shelf", "salvage":"discard", "alchemy":"bag"}[arg[0]]
 				info.entity = arg[1]
+				if arg[0] == "return":
+					info.compensation = arg[2]
 	return info
 
 

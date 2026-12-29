@@ -66,7 +66,7 @@ func ask(who: int, title: String, options: Array, description := "", kind := "ch
 	assert(options.any(func(o): return o.enabled), title)
 	actor = who
 	prompt = title
-	mode = kind
+	mode = "cards" if kind == "choice" and options.any(func(o): return o.has("display")) else kind
 	detail = description
 	choices = options
 	revision += 1

@@ -70,7 +70,7 @@ static func vote(g, id: int, selected: int) -> void:
 	remove(g, selected)
 	var opts := []
 	for card in g.discards[C.BASE]:
-		opts.append(g.option(g.Actions.card_label(card), card, C.description(card)))
+		opts.append(g.card_option(g.Actions.card_label(card), card, "discard", "activate", card))
 	var chosen: int = await g.ask(id, "关键选票", opts, "重新生效一张基地事件。刚弃置的牌也可选。")
 	if not g.finished:
 		g.discards[C.BASE].erase(chosen)
@@ -83,7 +83,7 @@ static func election(g, id: int) -> void:
 		return
 	var options := [g.option("保留现状", -1)]
 	for c in g.active:
-		options.append(g.option("弃置 " + C.title(c), c, C.description(c)))
+		options.append(g.card_option("弃置 " + C.title(c), c, "active", "discard", c))
 	var card: int = await g.ask(id, "基地选举", options, "可替换一张生效中的基地事件。")
 	if card > 0 and not g.finished:
 		remove(g, card)

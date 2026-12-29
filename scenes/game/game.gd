@@ -8,7 +8,7 @@ const MEMBER = preload("res://Item/CharacterStatsItem.tscn")
 
 @onready var log_container: VBoxContainer = $Log/VBoxContainer
 @onready var menu: VBoxContainer = $Menu/Options
-@onready var effects: VBoxContainer = $BaseEvents/Content/Scroll/Effects
+@onready var effects: GridContainer = $BaseEvents/Content/Scroll/Effects
 var trade := preload("res://scenes/game/trade_panel.gd").new()
 @onready var response := preload("res://scenes/card_ui/dialog.gd").new()
 var chooser: Picker
@@ -35,6 +35,7 @@ func _ready() -> void:
 	$Title.text = "位面穿越者"
 	$RoundLabel.text = "同步中"
 	$BaseEvents.hide()
+	effects.resized.connect(_adapt_effects)
 	var bar: VScrollBar = $Log.get_v_scroll_bar()
 	bar.changed.connect(_scroll_to_latest)
 	bar.value_changed.connect(_remember_scroll)
@@ -100,7 +101,7 @@ func _refresh() -> void:
 	chooser = null
 	for sheet in [$Shop, $Item]:
 		if sheet.reading:
-			if mine() and state.mode not in ["turn", "shelf"]:
+			if mine() and state.mode not in ["turn", "shelf", "cards"]:
 				sheet.hide()
 			else:
 				sheet.refresh(_browser_state(), network.STEAM_ID)
@@ -132,16 +133,36 @@ func _refresh() -> void:
 		_show_response()
 
 
+func _adapt_effects() -> void:
+	effects.columns = clampi(int(effects.size.x / 150), 3, 5)
+
+
 func _show_base() -> void:
 	UI.clear(effects)
+	$BaseEvents/Content/Header.text = "生效中的基地事件　·　%d" % state.active.size()
 	if state.outage == state.round:
-		UI.caption(effects, "本轮通讯器和额外联络器停用", 17, UI.RED)
+		UI.caption(effects, "本轮通讯器和额外联络器停用", 16, UI.RED)
 	for card in state.active:
 		var brief: String = C.card(card).asset.brief
-		var line := UI.caption(effects, C.title(card) + "　" + brief, 17)
-		line.tooltip_text = C.description(card)
+		var b := UI.button(effects, "", _read_base.bind(card))
+		b.add_theme_stylebox_override("normal", UI.style(UI.FAINT, 7, UI.RED))
+		b.accessibility_name = C.title(card)
+		b.custom_minimum_size.y = 106
+		var text := VBoxContainer.new()
+		b.add_child(text)
+		text.set_anchors_and_offsets_preset(PRESET_FULL_RECT, PRESET_MODE_MINSIZE, 8)
+		text.mouse_filter = MOUSE_FILTER_IGNORE
+		UI.caption(text, C.title(card), 17, UI.RED)
+		UI.caption(text, brief, 14)
+		b.set_meta("entity", card)
+		b.tooltip_text = C.description(card)
 	$BaseEvents.visible = effects.get_child_count() > 0
-	$Log.offset_bottom = -202 if $BaseEvents.visible else -12
+	$Log.offset_bottom = -202 if $BaseEvents.visible else -14
+
+
+func _read_base(card: int) -> void:
+	if card in state.active:
+		$Item.show_base(state, card)
 
 
 func _scroll_to_latest() -> void:
@@ -193,7 +214,7 @@ func _menu() -> void:
 		UI.button(menu, "返回上一级  ·  Esc", _back, true, UI.MUTED).name = "Back"
 	if state.detail:
 		UI.caption(menu, state.detail, 17, UI.MUTED)
-	if state.mode == "shelf":
+	if state.mode in ["shelf", "cards"]:
 		if mine():
 			UI.button(menu, "继续选择", _show_response, true, UI.RED)
 		return
@@ -232,6 +253,7 @@ func _select(key: String, index: int, revision: int) -> void:
 	if index < 0:
 		trail.append(key)
 		_menu()
+		_target_cards()
 	elif state.choices[index].has("partner"):
 		trade.open(state.players[network.STEAM_ID], state.players[state.choices[index].partner], key, index)
 	else:
@@ -258,7 +280,7 @@ func _card_selected(index: int, revision: int) -> void:
 
 
 func _card_response() -> bool:
-	return mine() and state.mode == "shelf"
+	return mine() and state.mode in ["shelf", "cards"]
 
 
 func _show_response() -> void:
@@ -272,7 +294,7 @@ func _show_response() -> void:
 	chooser = Picker.new()
 	response.body.add_child(chooser)
 	chooser.selected.connect(_card_selected)
-	chooser.display(state, "shelf", state.shelf, "货架")
+	chooser.candidates(state)
 	for i in state.choices.size():
 		var o: Dictionary = state.choices[i]
 		if not o.has("entity"):
@@ -281,16 +303,47 @@ func _show_response() -> void:
 	response.present()
 
 
+# 使用选票、后悔药、回溯立方时先在本地选牌，保留房主下发的原下标。
+func _target_cards() -> void:
+	if state.mode != "turn" or not trail.size() in [1, 2]:
+		return
+	var local := state.duplicate()
+	var routes := []
+	for o in state.choices:
+		var slot := {}
+		if trail.size() == 1 and o.get("action") in ["return", "salvage", "alchemy"] and o.path[0] == trail[0]:
+			slot = o.duplicate()
+		elif o.has("target") and o.path.slice(0, 2) == trail:
+			slot = o.duplicate()
+			slot.entity = o.target
+			slot.zone = "active" if o.action == "vote" else "discard"
+			slot.action = "discard" if o.action == "vote" else "resolve"
+		routes.append(slot)
+	if not routes.any(func(o): return o.has("entity")):
+		return
+	local.choices = routes
+	response.prepare(trail.back(), "返回", 1072)
+	chooser = Picker.new()
+	response.body.add_child(chooser)
+	chooser.selected.connect(_card_selected)
+	chooser.candidates(local)
+	response.present()
+
+
 func _fold_response() -> void:
 	if chooser and chooser.back():
 		return
 	response.close()
+	if state.mode == "turn" and trail:
+		trail.pop_back()
+		_menu()
 
 
 func _shortcut(path: Array) -> void:
 	if mine():
 		trail = path.duplicate()
 		_menu()
+		_target_cards()
 
 
 func _back() -> void:
