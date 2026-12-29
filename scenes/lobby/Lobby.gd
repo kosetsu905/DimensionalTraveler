@@ -10,7 +10,10 @@ var LOBBY_DATA = {
 
 
 func _ready() -> void:
-	# Steam.join_requested.connect(_on_lobby_join_requested)
+	Steam.join_requested.connect(_on_lobby_join_requested)
+	$Invite.confirmed.connect(_accept)
+	$Invite.canceled.connect(_dismiss)
+	$Invite.close_requested.connect(_dismiss)
 	Steam.lobby_chat_update.connect(_on_lobby_chat_update)
 	Steam.lobby_created.connect(_on_lobby_created)
 	# Steam.lobby_data_update.connect(_on_lobby_data_update)
@@ -20,6 +23,10 @@ func _ready() -> void:
 	# Steam.lobby_message.connect(_on_lobby_message)
 	# Steam.persona_state_change.connect(_on_persona_change)
 	loadFriends()
+	var args := OS.get_cmdline_args()
+	var connect_at := args.find("+connect_lobby")
+	if connect_at >= 0 and connect_at + 1 < args.size():
+		_on_lobby_join_requested(args[connect_at + 1].to_int(), 0)
 
 # 加载好友
 func loadFriends():
@@ -37,12 +44,19 @@ func _on_invite_button_clicked(_id):
 
 # 创建房间
 func _on_create_room_button_pressed() -> void:
-	if Steamworks.lobby_id == 0:
+	if _available():
+		_dismiss()
+		_creating = true
+		$CreateRoomButton.disabled = true
 		Steam.createLobby(Steam.LOBBY_TYPE_PUBLIC, lobby_members_max)
 
 
 func _on_lobby_created(connect_: int, this_lobby_id: int) -> void:
-	if connect_ == 1:
+	_creating = false
+	if connect_ != 1:
+		$CreateRoomButton.disabled = false
+		$Status.text = "创建失败，请稍后再试。"
+	else:
 		Steamworks.lobby_id = this_lobby_id
 		Steam.setLobbyJoinable(Steamworks.lobby_id, true)
 		Steam.setLobbyData(Steamworks.lobby_id, "data", JSON.stringify(LOBBY_DATA, "\\t"))
@@ -51,13 +65,19 @@ func _on_lobby_created(connect_: int, this_lobby_id: int) -> void:
 
 # 加入房间信号
 func _on_lobby_joined(this_lobby_id: int, _permissions: int, _locked: bool, response: int) -> void:
+	if _joining != this_lobby_id and Steamworks.lobby_id != this_lobby_id:
+		return
+	_joining = 0
 	if response == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
+		$Status.text = "已加入房间"
+		$CreateRoomButton.disabled = true
 		Steamworks.lobby_id = this_lobby_id
 		get_lobby_members()
 		Steamworks.make_p2p_handshake()
 		$StartGameButton.visible = Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID
 	else:
-		print("房间加入失败")
+		$CreateRoomButton.disabled = false
+		$Status.text = "房间已满。" if response == Steam.CHAT_ROOM_ENTER_RESPONSE_FULL else "无法加入，房间可能已关闭或已开局。"
 
 # 获取房间内成员
 func get_lobby_members() -> void:
@@ -81,17 +101,52 @@ func get_lobby_members() -> void:
 func _on_lobby_chat_update(_this_lobby_id: int, _change_id: int, _making_change_id: int, _chat_state: int) -> void:
 	get_lobby_members()
 
-# 玩家收到邀请
-func _on_lobby_invite(_inviter: int, lobby: int, _game: int):
+# 收到邀请只显示提示。Steam 好友面板的“接受”已经代表同意。
+var _pending := 0
+var _joining := 0
+var _creating := false
+
+
+func _available() -> bool:
+	return not _creating and _joining == 0 and Steamworks.lobby_id == 0
+
+
+func _on_lobby_invite(inviter: int, lobby: int, _game: int) -> void:
+	if lobby <= 0 or not _available() or _pending != 0:
+		return
+	_pending = lobby
+	var friend := Steam.getFriendPersonaName(inviter)
+	$Invite.dialog_text = "%s 邀请你加入房间。" % friend.left(32)
+	$Invite.popup_centered()
+
+
+func _dismiss() -> void:
+	_pending = 0
+	$Invite.hide()
+
+
+func _accept() -> void:
+	_on_lobby_join_requested(_pending, 0)
+
+
+func _on_lobby_join_requested(lobby: int, _friend: int) -> void:
+	if lobby <= 0 or not _available():
+		return
+	_dismiss()
+	_joining = lobby
+	$CreateRoomButton.disabled = true
+	$Status.text = "正在加入房间…"
 	_join_lobby(lobby)
 
 
-func _join_lobby(_lobby_id):
-	Steam.joinLobby(_lobby_id)
+func _join_lobby(lobby: int) -> void:
+	Steam.joinLobby(lobby)
+
 
 # 开始游戏
 func _on_start_game_button_pressed() -> void:
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
+		Steam.setLobbyJoinable(Steamworks.lobby_id, false)
 		Steamworks._node_rpc_sync(self, "start")
 
 
