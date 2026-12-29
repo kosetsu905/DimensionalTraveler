@@ -11,6 +11,8 @@ func show_player(v: Dictionary, id: int, can_use: bool) -> void:
 	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.AQUA)
 	for c in p.bag:
 		var box := UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
+		if v.flags.get(c, {}).get("retained", false):
+			UI.caption(box, "已用过保留机会", 17, UI.MUTED)
 		if C.points(c):
 			UI.caption(box, "终局计 %d 分" % C.points(c), 17, UI.GOLD)
 		if can_use:

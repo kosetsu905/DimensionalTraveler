@@ -4,6 +4,7 @@ extends "res://scenes/game/table.gd"
 signal changed
 signal answered(value)
 
+const Decks = preload("res://scenes/game/deck_actions.gd")
 const Market = preload("res://scenes/game/market.gd")
 const Inventory = preload("res://scenes/game/inventory.gd")
 const Actions = preload("res://scenes/game/actions.gd")
