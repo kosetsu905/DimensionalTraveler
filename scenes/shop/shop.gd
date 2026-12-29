@@ -30,6 +30,12 @@ func set_cards(card_stats: Array):
 		cards.append(card)
 	
 
+func refresh_prices(currency_divisor: int) -> void:
+	for card in cards:
+		card.currency_divisor = currency_divisor
+		card._init_from_shop_card()
+
+
 func _on_buy_button_pressed(card: ShopCard):
 	self.visible = false
 	purchase_done.emit(card)

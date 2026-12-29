@@ -11,19 +11,20 @@ enum Type {
 
 enum ResourceType {
 	CURRENCY, # 通货
-	RAW_STONE, # 原⽯
+	RAW_STONE, # 原石
 	WILD_CRYSTAL, # 荒野结晶
-	DATA_CHIP, # 芯⽚
-	ENERGY_CORE, # 能源核⼼
+	DATA_CHIP, # 芯片
+	ENERGY_CORE, # 能源核心
 	ARCANE_DUST, # 魔尘
-	ARCANE_CRYSTAL # 奥术⽔晶
+	ARCANE_CRYSTAL # 奥术水晶
 }
 # RESOURCE用
 @export var resource_type: ResourceType
 @export var amount: int
 
 # AND / OR用
-@export var children: Array[ShopCardCost]
+# Godot 4.6.1 中自引用的导出数组会在退出时保留本脚本。展开前检查子项。
+@export var children: Array[Resource]
 
 
 static func get_resource_name(this_resource_type: ResourceType) -> String:
@@ -31,38 +32,32 @@ static func get_resource_name(this_resource_type: ResourceType) -> String:
 		ResourceType.CURRENCY:
 			return "通货"
 		ResourceType.RAW_STONE:
-			return "原⽯"
+			return "原石"
 		ResourceType.WILD_CRYSTAL:
 			return "荒野结晶"
 		ResourceType.DATA_CHIP:
-			return "芯⽚"
+			return "芯片"
 		ResourceType.ENERGY_CORE:
-			return "能源核⼼"
+			return "能源核心"
 		ResourceType.ARCANE_DUST:
 			return "魔尘"
 		ResourceType.ARCANE_CRYSTAL:
-			return "奥术⽔晶"
+			return "奥术水晶"
 	return ""
 
 
-func cost_to_string() -> String:
-	match type:
-		Type.RESOURCE:
-			return "%s×%d" % [get_resource_name(resource_type), amount]
+static func format_payment(option: Dictionary) -> String:
+	var parts: PackedStringArray = []
+	for resource in option:
+		parts.append("%s×%d" % [get_resource_name(resource), option[resource]])
+	return " + ".join(parts)
 
-		Type.AND:
-			var parts := []
-			for child in children:
-				parts.append(child.cost_to_string())
-			return " + ".join(parts)
 
-		Type.OR:
-			var parts := []
-			for child in children:
-				parts.append(child.cost_to_string())
-			return "(" + " / ".join(parts) + ")"
-
-	return ""
+func cost_to_string(currency_divisor := 1) -> String:
+	var prices: PackedStringArray = []
+	for option in get_quotes(currency_divisor):
+		prices.append(format_payment(option))
+	return " / ".join(prices)
 
 
 func get_character_resource(stats: CharacterStats, rtype: ResourceType) -> int:
@@ -84,87 +79,52 @@ func get_character_resource(stats: CharacterStats, rtype: ResourceType) -> int:
 	return 0
 
 
-func can_afford(stats: CharacterStats) -> bool:
-	match type:
-		
-		Type.RESOURCE:
-			return get_character_resource(stats, resource_type) >= amount
-		
-		Type.AND:
-			for child in children:
-				if !child.can_afford(stats):
-					return false
-			return true
-		
-		Type.OR:
-			for child in children:
-				if child.can_afford(stats):
-					return true
-			return false
-	
-	return false
+func can_afford(stats: CharacterStats, currency_divisor := 1) -> bool:
+	return not get_affordable_options(stats, currency_divisor).is_empty()
 
 
 func get_payment_options() -> Array[Dictionary]:
-
-	match type:
-		
-		Type.RESOURCE:
-			return [{
-				resource_type: amount
-			}]
-		
-		
-		Type.OR:
-			var options: Array[Dictionary] = []
-			
-			for c in children:
-				options.append_array(c.get_payment_options())
-			
-			return options
-		
-		
-		Type.AND:
-			
-			var result: Array[Dictionary] = [{}]
-			
-			for c in children:
-				
-				var child_options = c.get_payment_options()
-				var new_result: Array[Dictionary] = []
-				
-				for r in result:
-					for opt in child_options:
-						
-						var merged: Dictionary = r.duplicate()
-						
-						for k in opt:
-							merged[k] = merged.get(k,0) + opt[k]
-						
-						new_result.append(merged)
-				
-				result = new_result
-			
-			return result
-	
-	return []
+	if type == Type.RESOURCE:
+		return [{resource_type: amount}]
+	if children.is_empty() or not children.all(func(child): return child is ShopCardCost):
+		return []
+	var options: Array[Dictionary] = []
+	if type == Type.OR:
+		for child: ShopCardCost in children:
+			options.append_array(child.get_payment_options())
+	elif type == Type.AND:
+		options.append({})
+		for child: ShopCardCost in children:
+			var alternatives := child.get_payment_options()
+			var combinations: Array[Dictionary] = []
+			for current in options:
+				for alternative in alternatives:
+					var merged := current.duplicate()
+					for resource in alternative:
+						merged[resource] = merged.get(resource, 0) + alternative[resource]
+					combinations.append(merged)
+			options = combinations
+	return options
 
 
-func get_affordable_options(stats: CharacterStats) -> Array[Dictionary]:
+# 每次展开都会得到新的字典，折扣只作用于每种组合的通货总额。
+func get_quotes(currency_divisor := 1) -> Array[Dictionary]:
+	var options := get_payment_options()
+	if currency_divisor > 1:
+		for option in options:
+			if option.has(ResourceType.CURRENCY):
+				option[ResourceType.CURRENCY] = floori(float(option[ResourceType.CURRENCY]) / currency_divisor)
+	return options
 
-	var options: Array[Dictionary] = get_payment_options()
+
+func get_affordable_options(stats: CharacterStats, currency_divisor := 1) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
-	
-	for opt in options:
-		
-		var ok := true
-		
-		for r in opt:
-			if get_character_resource(stats, r) < opt[r]:
-				ok = false
+	for option in get_quotes(currency_divisor):
+		var affordable := true
+		for resource in option:
+			if get_character_resource(stats, resource) < option[resource]:
+				affordable = false
 				break
-		
-		if ok:
-			result.append(opt)
-	
+		if affordable:
+			result.append(option)
 	return result

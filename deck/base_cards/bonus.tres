@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BaseEventStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/base_event/base_event_stats.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = 1001
+name = "奖金发放"
+description = "所有角色立即获得 20 通货。"
+effect = 0
+amount = 20

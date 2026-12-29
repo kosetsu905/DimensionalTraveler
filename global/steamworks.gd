@@ -1,5 +1,11 @@
 extends Node
 
+signal match_message(sender: int, data: Dictionary)
+
+var match_id := ""
+var match_host := 0
+var _early_messages: Array[Dictionary] = []
+
 var STEAM_ID: int = 0
 var lobby_id := 0
 var lobby_members := []
@@ -11,14 +17,17 @@ func _ready() -> void:
 
 
 func initialize_steam() -> void:
-	var initialize_response: Dictionary = Steam.steamInitEx()
+	var initialize_response: Dictionary = Steam.steamInitEx(
+		ProjectSettings.get_setting("steam/initialization/app_id"),
+		ProjectSettings.get_setting("steam/initialization/embed_callbacks")
+	)
 	print("Did Steam initialize?: %s " % initialize_response)
 	
 	if initialize_response['status'] > Steam.STEAM_API_INIT_RESULT_OK:
 		print("Failed to initialize Steam, shutting down: %s" % initialize_response)
 		get_tree().quit()
+		return
 	
-	var IS_ONLINE: bool = Steam.loggedOn() # 是否在线
 	STEAM_ID = Steam.getSteamID() # Steam ID
 	var IS_OWNED: bool = Steam.isSubscribed() # 是否拥有游戏
 	
@@ -39,6 +48,43 @@ func _node_rpc_sync(node:Node, func_name:String, args:Array = []):
 	_node_rpc(node, func_name, args)
 	node.callv(func_name, args)
 
+func begin_match(id: String, characters: Dictionary) -> void:
+	match_id = id
+	match_host = Steam.getLobbyOwner(lobby_id)
+	selected_characters = characters
+
+
+# 本地操作和远端消息经过同一个入口。
+func send_match_message(data: Dictionary) -> void:
+	var packet := {"type": "match", "match_id": match_id, "data": data}
+	send_p2p_packet(0, packet)
+	_receive_match_message(STEAM_ID, packet)
+
+
+func _receive_match_message(sender: int, packet: Dictionary) -> void:
+	if not packet.get("data") is Dictionary or not packet.get("match_id") is String:
+		return
+	if match_id.is_empty():
+		# 其他玩家的操作可能早于房主的开局 RPC 到达第三台电脑。
+		if lobby_members.any(func(member): return member.id == sender):
+			_early_messages.append({"sender": sender, "packet": packet})
+		return
+	if packet.match_id != match_id or not selected_characters.has(sender):
+		return
+	if match_message.get_connections().is_empty():
+		# 选角场景切换到对局场景期间，先保留已到达的消息。
+		_early_messages.append({"sender": sender, "packet": packet})
+	else:
+		match_message.emit(sender, packet.data)
+
+
+func flush_match_messages() -> void:
+	var buffered := _early_messages
+	_early_messages = []
+	for message in buffered:
+		_receive_match_message(message.sender, message.packet)
+
+
 # 发送数据包
 func send_p2p_packet(this_target: int, packet_data: Dictionary) -> void:
 	var send_type: int = Steam.P2P_SEND_RELIABLE
@@ -56,21 +102,35 @@ func send_p2p_packet(this_target: int, packet_data: Dictionary) -> void:
 # 读取数据包
 func read_p2p_packet() -> void:
 	var packet_size: int = Steam.getAvailableP2PPacketSize(0)
-	if packet_size > 0:
-		var this_packet: Dictionary = Steam.readP2PPacket(packet_size, 0)
-		if this_packet.is_empty() or this_packet == null:
-			print("WARNING: read an empty packet with non-zero size!")
-		
-		# 发送者steam id
-		var packet_sender: int = this_packet['remote_steam_id']
-		
-		# 数据包内容
-		var packet_code: PackedByteArray = this_packet['data']
-		var readable_data: Dictionary = bytes_to_var(packet_code)
-		print("Packet: %s" % readable_data)
-		if readable_data['type'] == "rpc":
-			var node := get_node(readable_data['node'])
-			node.callv(readable_data['func_name'], readable_data['args'])
+	if packet_size <= 0:
+		return
+	var packet: Dictionary = Steam.readP2PPacket(packet_size, 0)
+	if packet.is_empty():
+		return
+	var sender: int = packet["remote_steam_id"]
+	var data = bytes_to_var(packet["data"])
+	if not data is Dictionary:
+		return
+	match data.get("type"):
+		"match":
+			_receive_match_message(sender, data)
+		"rpc":
+			# 通用 RPC 只用于大厅和选角。对局操作必须经过轮次检查。
+			var scene := get_tree().current_scene
+			if not scene or data.get("node") != scene.get_path():
+				return
+			var method: String = data.get("func_name", "")
+			var args: Array = data.get("args", [])
+			if method == "select_character":
+				if args.size() != 2 or args[0] != sender:
+					return
+			elif method in ["start", "start_game"]:
+				if sender != Steam.getLobbyOwner(lobby_id):
+					return
+			else:
+				return
+			if scene.has_method(method):
+				scene.callv(method, args)
 
 
 func _process(_delta: float) -> void:

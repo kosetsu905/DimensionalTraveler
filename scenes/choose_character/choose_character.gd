@@ -100,9 +100,10 @@ func _on_start_game_button_pressed():
 		print("还有玩家未选择角色")
 		return
 
-	Steamworks._node_rpc_sync(self, "start_game", [player_character])
+	var match_id := "%s-%s-%s" % [Steamworks.lobby_id, Steamworks.STEAM_ID, Time.get_ticks_usec()]
+	Steamworks._node_rpc_sync(self, "start_game", [player_character, match_id])
 
 
-func start_game(char_map: Dictionary):
-	Steamworks.selected_characters = char_map
+func start_game(char_map: Dictionary, match_id: String):
+	Steamworks.begin_match(match_id, char_map)
 	get_tree().change_scene_to_file("res://scenes/game/game.tscn")

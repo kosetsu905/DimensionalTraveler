@@ -35,7 +35,8 @@ func _ready() -> void:
 func setData(_json):
 	Steam_id = _json["id"]
 	$VBoxContainer/HBoxContainer2/Name.text = _json["name"]
-	Steam.getPlayerAvatar(Steam.AVATAR_MEDIUM, Steam_id)
+	if Steamworks.lobby_id != 0:
+		Steam.getPlayerAvatar(Steam.AVATAR_MEDIUM, Steam_id)
 
 
 func _on_avatar_loaded(_id, _size, buffer):

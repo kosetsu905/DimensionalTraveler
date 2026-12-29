@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="CardPile" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="1_pile"]
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="2_card"]
+[ext_resource type="Resource" path="res://deck/base_cards/bonus.tres" id="3_bonus"]
+[ext_resource type="Resource" path="res://deck/base_cards/leisure.tres" id="4_leisure"]
+[ext_resource type="Resource" path="res://deck/base_cards/clearance.tres" id="5_clearance"]
+[ext_resource type="Resource" path="res://deck/base_cards/aroma.tres" id="6_aroma"]
+
+[resource]
+script = ExtResource("1_pile")
+cards = Array[ExtResource("2_card")]([ExtResource("3_bonus"), ExtResource("3_bonus"), ExtResource("4_leisure"), ExtResource("5_clearance"), ExtResource("6_aroma")])

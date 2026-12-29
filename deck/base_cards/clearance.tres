@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BaseEventStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/base_event/base_event_stats.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = 1003
+name = "清仓大甩卖"
+description = "道具的通货价格减半，向下取整。"
+effect = 2
+amount = 2

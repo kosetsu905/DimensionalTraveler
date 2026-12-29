@@ -1,0 +1,11 @@
+[gd_resource type="Resource" script_class="BaseEventStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/base_event/base_event_stats.gd" id="1_event"]
+
+[resource]
+script = ExtResource("1_event")
+id = 1002
+name = "休闲时光"
+description = "每回合多 1 个次要动作。"
+effect = 1
+amount = 1
