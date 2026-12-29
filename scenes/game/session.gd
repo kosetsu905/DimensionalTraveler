@@ -4,6 +4,8 @@ extends "res://scenes/game/table.gd"
 signal changed
 signal answered(value)
 
+const Interact = preload("res://characters/interaction_skills.gd")
+const Forms = preload("res://characters/forms.gd")
 const DeckSkills = preload("res://characters/deck_skills.gd")
 const Economy = preload("res://characters/economy_skills.gd")
 const Decks = preload("res://scenes/game/deck_actions.gd")
@@ -108,6 +110,10 @@ func take_turn(id: int) -> void:
 	var p: Dictionary = players[id]
 	start_actions(id)
 	say("%s · %s 的回合" % [p.name, p.role])
+	var act: bool = await Forms.begin(self,id)
+	if finished:
+		return
+	update_rage(id)
 	if p.plane == C.BASE:
 		aroma(id)
 	Economy.start(self, id)
@@ -115,7 +121,14 @@ func take_turn(id: int) -> void:
 	await DeckSkills.start(self, id)
 	if resting(id):
 		say("%s 正在休整，跳过行动" % p.name)
-	while not finished and not resting(id):
+	if not act and not finished:
+		var mystery := draw(C.MYST)
+		if mystery > 0:
+			await resolve(id,mystery)
+			discard(mystery)
+			if not finished:
+				await settle()
+	while act and not finished and not resting(id):
 		var move: Dictionary = await ask(id, "选择操作", Actions.moves(self), "", "turn")
 		if finished or move.kind == "end":
 			break
@@ -126,6 +139,10 @@ func take_turn(id: int) -> void:
 		DeckSkills.end(self,id)
 		await Inventory.end_turn(self, id)
 		say("%s 的回合结束" % p.name)
+	if forms.has(id):
+		Forms.return_form(self,id)
+		if not finished:
+			await settle()
 
 
 func finish() -> void:
@@ -186,10 +203,14 @@ func choose_stat(id: int, title: String, stats: Array, suffix := "") -> int:
 
 
 func hurt(id: int, stat: int, amount: int) -> void:
+	if players[id].role == "潜入者" and not has_token(id,"通讯器"):
+		amount += 1
 	var baton := find_card(players[id].bag, "乐团指挥棒")
 	if baton > 0 and flags.get(baton, {}).get("stat") == stat and amount > 1:
 		amount -= 1
 		say("乐团指挥棒 · 消耗降低 1 点")
+	if await Interact.prevent(self,id,stat,amount):
+		return
 	var charm := find_card(players[id].bag, "护身符")
 	if amount >= 2 and charm > 0:
 		var block = await ask(id, "护身符", [option("弃置护身符，防止这次减少", true), option("承受损失", false)],
@@ -229,12 +250,17 @@ func settle() -> void:
 
 func check_value(id: int, stat: int) -> int:
 	var boost: int = players[id].used.get("蓝牛功能饮料", 0) if id == turn else 0
-	if events and events.back().player == id and events.back().boost == stat:
-		boost += 2
+	if events and events.back().player == id:
+		if events.back().boost == stat:
+			boost += 2
+		if events.back().get("shift", -1) == stat:
+			boost += 3
 	return players[id].stats[stat] + boost
 
 
 func random_check(id: int, stat: int) -> bool:
+	if await Interact.replace_roll(self,id,stat):
+		return true
 	var reverse := false
 	if has_item(id, "象牙硬币"):
 		reverse = await ask(id, "象牙硬币 · " + C.STATS[stat] + "检定", [

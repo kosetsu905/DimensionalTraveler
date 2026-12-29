@@ -6,9 +6,13 @@ const EQUIPMENT := {"高强度外骨骼": 0, "智慧头饰": 1, "坚定项链": 
 
 static func stat_bonus(g, id: int, stat: int, delta: int) -> void:
 	var p = g.players[id]
-	p.limits[stat] += delta
+	var stats = g.Forms.original(g,id)
+	stats.limits[stat] += delta
 	g.say("%s　%s上限 %+d" % [p.name, C.STATS[stat], delta])
-	g.adjust(id, stat, delta)
+	if g.forms.has(id):
+		stats.stats[stat] = mini(stats.limits[stat], stats.stats[stat]+delta)
+	else:
+		g.adjust(id, stat, delta)
 
 
 static func take(g, id: int, card: int) -> void:
@@ -20,8 +24,9 @@ static func take(g, id: int, card: int) -> void:
 	if EQUIPMENT.has(name_):
 		stat_bonus(g, id, EQUIPMENT[name_], -3)
 	elif name_ == "贤者十字架":
-		p.limits[2] -= 1
-		p.stats[2] = mini(p.stats[2], p.limits[2])
+		var stats = g.Forms.original(g,id)
+		stats.limits[2] -= 1
+		stats.stats[2] = mini(stats.stats[2], stats.limits[2])
 
 
 static func receive(g, id: int, card: int, transferred := false) -> void:
@@ -29,7 +34,7 @@ static func receive(g, id: int, card: int, transferred := false) -> void:
 	if EQUIPMENT.has(name_):
 		stat_bonus(g, id, EQUIPMENT[name_], 3)
 	elif name_ == "贤者十字架":
-		g.players[id].limits[2] += 1
+		g.Forms.original(g,id).limits[2] += 1
 	elif name_ == "受诅咒的钱袋":
 		g.check_purse(id)
 	elif name_ == "乐团指挥棒":

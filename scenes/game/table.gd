@@ -22,6 +22,7 @@ var traps := {}
 var tea := {}
 var active := []
 var face_up := {}
+var forms := {}
 var flags := {}  # 每张实体牌的状态，独立于它所在的牌堆
 var round_no := 0
 var seat := 0
@@ -183,8 +184,27 @@ func adjust(id: int, stat: int, delta: int) -> void:
 	var p: Dictionary = players[id]
 	var old: int = p.stats[stat]
 	p.stats[stat] = mini(old + delta, p.limits[stat])
+	if p.role == "野营家" and p.stats[stat] < old:
+		var count: int = old - p.stats[stat]
+		for i in count:
+			p.tokens.append("电池")
+		say("%s 获得 %d 个电池" % [p.name,count])
+	if p.role == "狂战士" and id == turn and stat == 1:
+		update_rage(id)
 	if old != p.stats[stat]:
 		say("%s　%s %+d" % [p.name, C.STATS[stat], p.stats[stat] - old])
+
+
+func update_rage(id: int) -> void:
+	var p: Dictionary = players[id]
+	if p.role != "狂战士":
+		return
+	if p.stats[1] == 1 and not p.used.has("狂战"):
+		p.used["狂战"] = true
+		sub += 1
+	elif p.stats[1] != 1 and p.used.has("狂战") and sub > 0:
+		sub -= 1
+		p.used.erase("狂战")
 
 
 func pay(id: int, price: Array) -> void:

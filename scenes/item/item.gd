@@ -6,6 +6,12 @@ func show_player(v: Dictionary, id: int, can_use: bool) -> void:
 	open("%s　·　%s" % [p.name.left(10), p.role])
 	var role: Dictionary = C.ROLES[C.role_id(p.role)]
 	var status := "先手点数 %d　·　%s" % [v.initiative[id], C.PLANES[p.plane]]
+	if p.traits.has("form"):
+		status += "\n本回合属性　" + p.traits.form
+	if p.traits.get("sheep_next",false):
+		status += "\n下回合变为绵羊"
+	if p.traits.get("borrowed",[]):
+		status += "\n已借用　" + "、".join(p.traits.borrowed.map(func(i): return v.players[i].name))
 	if p.rest_until >= v.round:
 		status += "\n休整至第 %d 轮结束" % mini(6, p.rest_until)
 	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.AQUA)

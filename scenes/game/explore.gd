@@ -1,6 +1,7 @@
 extends RefCounted
 
 const C = preload("res://deck/catalog.gd")
+const Allocator = preload("res://characters/allocator.gd")
 const Myst = preload("res://scenes/game/myst.gd")
 const Tech = preload("res://scenes/game/tech.gd")
 const Wild = preload("res://scenes/game/wild.gd")
@@ -8,12 +9,12 @@ const Effect = EventCardEffect.Type
 const NONE = EventCardOption.StatType.NONE
 
 
-static func eligible(g, id: int, opt: EventCardOption) -> bool:
+static func eligible(g, id: int, opt: EventCardOption, delta := [0,0,0]) -> bool:
 	if not Myst.available(g,id,opt):
 		return false
 	var satisfied := 0
 	for test: EventCardCondition in opt.conditions:
-		var value: int = g.check_value(id, test.stat_type)
+		var value: int = g.check_value(id, test.stat_type) + delta[test.stat_type]
 		if test.operator == EventCardCondition.OperatorType.GE:
 			var skip: bool = g.has_item(id, "旅人的记忆") or g.has_item(id, ["旅人之歌","旅人之剑","旅人之花"][test.stat_type])
 			satisfied += int(value >= test.value or skip)
@@ -37,6 +38,8 @@ static func options(g, id: int, card: int, failed := []) -> Array:
 		var key: String = data.name + letter
 		var ok: bool = key not in failed and eligible(g, id, data.asset.options[i])
 		var label: String = letter + "　" + data.options[i]
+		if key not in failed:
+			out.append_array(Allocator.options(g,id,data.asset.options[i],key,label))
 		if not ok:
 			label = ("已失败 · " if key in failed else "条件不符 · ") + label
 		out.append(g.option(label, key, "", ok))
@@ -51,7 +54,12 @@ static func run(g, id: int, card: int) -> void:
 		if not opts.any(func(o): return o.enabled):
 			g.say("没有可执行的选项")
 			return
-		var key: String = await g.ask(id, data.name, opts, data.flavor, "event")
+		var selection = await g.ask(id, data.name, opts, data.flavor, "event")
+		if g.finished:
+			return
+		var key: String = selection.key if selection is Dictionary else selection
+		if selection is Dictionary:
+			await Allocator.shift(g,id,selection)
 		if g.finished:
 			return
 		var opt: EventCardOption = data.asset.options[key.unicode_at(key.length() - 1) - 65]
@@ -63,6 +71,7 @@ static func run(g, id: int, card: int) -> void:
 			if stat != NONE and not await g.random_check(id, stat):
 				passed = false
 				break
+		await Allocator.recover(g,id)
 		while not passed and opt.retry_with_will and not g.finished and g.players[id].stats.min() > 0:
 			var retry = await g.ask(id, "哭泣的少女", [
 				g.option("意志 -1，再检定一次", true),g.option("改选其他选项",false)])

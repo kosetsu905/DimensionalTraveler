@@ -46,7 +46,8 @@ static func moves(g) -> Array:
 	else:
 		if g.has_token(id, "通讯器") and g.outage != g.round_no:
 			add(g, out, ["传送", "返回休息位面"], "travel", C.BASE, BOTH, "消耗通讯器")
-		add(g, out, ["探索"], "explore", null, [MAIN], "公开并结算当前位面的事件")
+		var can_sub: bool = p.role == "潜入者" and not g.has_token(id, "通讯器")
+		add(g, out, ["探索"], "explore", null, BOTH if can_sub else [MAIN], "公开并结算当前位面的事件")
 	if not g.has_token(id, "通讯器"):
 		if base:
 			add(g, out, ["充能"], "charge")
@@ -62,6 +63,7 @@ static func moves(g) -> Array:
 		g.Inventory.options(g, out, id, card)
 	if g.Explore.Myst.craftable(g,id):
 		add(g, out, ["合成旅人的记忆"], "craft", null, BOTH, "弃置旅人之花、旅人之歌和旅人之剑，换取计 300 分的旅人的记忆。")
+	g.Interact.options(g,out,id)
 	g.DeckSkills.options(g, out, id)
 	g.Economy.options(g, out, id)
 	g.Base.options(g, out, id)
@@ -117,6 +119,8 @@ static func apply_move(g, move: Dictionary) -> void:
 				await g.Market.browse(g, id, 2)
 		"vote", "sail", "shuttle", "emergency":
 			await g.Base.use(g, id, move)
+		"interact":
+			await g.Interact.use(g,id,arg)
 		"deck_skill":
 			await g.DeckSkills.use(g,id,arg)
 		"skill":

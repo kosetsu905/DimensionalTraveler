@@ -90,7 +90,7 @@ func _on_check_item_button_pressed() -> void:
 
 
 func show_player(p: Dictionary, current: int, round_no: int) -> void:
-	character_name_label.text = p.role
+	character_name_label.text = "绵羊" if p.traits.get("form") == "绵羊" else p.role
 	character_name_label.tooltip_text = C.ROLES[C.role_id(p.role)].skill
 	plane_label.text = "休整中" if p.rest_until >= round_no and p.rest_until else C.PLANES[p.plane]
 	currency_label.text = "通货 %d" % p.wallet[0]
@@ -102,6 +102,10 @@ func show_player(p: Dictionary, current: int, round_no: int) -> void:
 	for i in resources.size():
 		resources[i].text = "%s %d" % [C.RESOURCES[i+1], p.wallet[i+1]]
 	var tokens: Array = p.tokens.filter(func(n): return n != "电池")
+	if p.traits.get("sheep_next",false):
+		tokens.append("下回合变羊")
+	if p.traits.has("form"):
+		tokens.append(p.traits.form)
 	if "电池" in p.tokens:
 		tokens.append("电池×%d" % p.tokens.count("电池"))
 	token_label.text = "指示物　" + "、".join(tokens)

@@ -121,7 +121,7 @@ static func options(g, out: Array, id: int) -> void:
 		for stat in 3:
 			g.Actions.add(g, out, ["紧急传送", C.STATS[stat] + " -1"], "emergency", stat, [g.FREE], "直接返航，保留通讯器")
 	if g.enabled("穿梭机普及化") and p.wallet[0] >= 8:
-		g.Actions.add(g, out, ["探索"], "shuttle", null, [g.SUB], "支付 8 通货进行探索")
+		g.Actions.add(g, out, ["穿梭机普及化","付 8 通货探索"], "shuttle", null, [g.SUB], "支付 8 通货进行探索")
 
 
 static func use(g, id: int, move: Dictionary) -> void:
