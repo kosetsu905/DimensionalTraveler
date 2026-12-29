@@ -9,7 +9,7 @@ var _early_messages: Array[Dictionary] = []
 var STEAM_ID: int = 0
 var lobby_id := 0
 var lobby_members := []
-var selected_characters := {} # steam_id : character_stats_dict
+var selected_characters := {} # steam_id -> six/catalog.gd 角色序号
 
 
 func _ready() -> void:
@@ -59,6 +59,14 @@ func send_match_message(data: Dictionary) -> void:
 	var packet := {"type": "match", "match_id": match_id, "data": data}
 	send_p2p_packet(0, packet)
 	_receive_match_message(STEAM_ID, packet)
+
+
+func send_to_host(data: Dictionary) -> void:
+	var packet := {"type": "match", "match_id": match_id, "data": data}
+	if match_host == STEAM_ID:
+		_receive_match_message(STEAM_ID, packet)
+	else:
+		send_p2p_packet(match_host, packet)
 
 
 func _receive_match_message(sender: int, packet: Dictionary) -> void:
@@ -119,13 +127,23 @@ func read_p2p_packet() -> void:
 			var scene := get_tree().current_scene
 			if not scene or data.get("node") != scene.get_path():
 				return
-			var method: String = data.get("func_name", "")
-			var args: Array = data.get("args", [])
+			if not lobby_members.any(func(member): return member.id == sender):
+				return
+			var method = data.get("func_name")
+			var args = data.get("args")
+			if not method is String or not args is Array:
+				return
 			if method == "select_character":
-				if args.size() != 2 or args[0] != sender:
+				if args.size() != 2 or args[0] != sender or not args[1] is int:
 					return
-			elif method in ["start", "start_game"]:
+			elif method in ["start", "start_game", "update_selection"]:
 				if sender != Steam.getLobbyOwner(lobby_id):
+					return
+				if method == "start" and not args.is_empty():
+					return
+				if method == "update_selection" and (args.size() != 2 or not args[0] is int or not args[1] is Dictionary):
+					return
+				if method == "start_game" and (args.size() != 2 or not args[0] is Dictionary or not args[1] is String):
 					return
 			else:
 				return

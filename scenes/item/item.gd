@@ -1,42 +1,32 @@
-extends Control
-
-@onready var h_box_container: HFlowContainer = $ScrollContainer/Cards
-@onready var back_to_game_button: Button = $BackToGameButton
-
-const SHOP_CARD = preload("res://scenes/shop_card/shop_card.tscn")
-
-signal use_item_done(card: ShopCard)
-
-var cards: Array[ShopCard] = []
-
-func set_cards(card_stats: Array):
-	$ScrollContainer.scroll_vertical = 0
-
-	for c in cards:
-		h_box_container.remove_child(c)
-		c.queue_free()
-
-	cards.clear()
-
-	for stat in card_stats:
-
-		var card: ShopCard = SHOP_CARD.instantiate()
-		h_box_container.add_child(card)
-		
-		card.shop_card = stat
-		card._init_from_shop_card()
-		card.action_button.text = "使用"
-		card.cost_label.visible = false
-		
-		card.action_pressed.connect(_on_use_button_pressed)
-
-		cards.append(card)
+extends "res://scenes/shop/shop.gd"
 
 
-func _on_use_button_pressed(card: ShopCard):
-	self.visible = false
-	use_item_done.emit(card)
+func show_player(v: Dictionary, id: int, can_use: bool) -> void:
+	var p: Dictionary = v.players[id]
+	open("%s　·　%s" % [p.name.left(10), p.role])
+	var role: Dictionary = C.ROLES[C.role_id(p.role)]
+	var status := "先手点数 %d　·　%s" % [v.initiative[id], C.PLANES[p.plane]]
+	if p.rest_until >= v.round:
+		status += "\n休整至第 %d 轮结束" % mini(6, p.rest_until)
+	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.AQUA)
+	for c in p.bag:
+		var box := UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
+		if can_use:
+			for action in ["使用道具", "使用宝物"]:
+				add_shortcut(v, box, c, action)
 
 
-func _on_back_to_game_button_pressed() -> void:
-	self.visible = false
+func show_decks(v: Dictionary) -> void:
+	open("公共牌堆　·　牌顶与弃牌")
+	for deck in C.DECKS.size():
+		var top: String = C.title(v.face_up[deck]) if v.face_up.has(deck) else "未公开"
+		var pile: Array = v.discards[deck].duplicate()
+		pile.reverse()
+		var body := "牌顶　" + top
+		if deck == C.COLLECTION:
+			body = "库存　" + "、".join(v.collections.map(func(c): return C.title(c)))
+		var subtitle := "剩余 %d　·　弃置 %d" % [v.counts[deck], pile.size()]
+		var discarded := "、".join(pile.map(func(c): return C.title(c)))
+		UI.card(cards, C.DECKS[deck], subtitle, body, discarded)
+	for c in v.active + v.face_up.values():
+		UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c))

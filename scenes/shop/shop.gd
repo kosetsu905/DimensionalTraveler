@@ -1,47 +1,40 @@
 extends Control
 
-@onready var h_box_container: HFlowContainer = $ScrollContainer/Cards
-@onready var back_to_game_button: Button = $BackToGameButton
+const UI = preload("res://scenes/game/display.gd")
+const C = preload("res://six/catalog.gd")
+const Actions = preload("res://six/actions.gd")
 
-const SHOP_CARD = preload("res://scenes/shop_card/shop_card.tscn")
+signal shortcut(path: Array)
+@onready var cards: HFlowContainer = $ScrollContainer/Cards
 
-signal purchase_done(card: ShopCard)
 
-var cards: Array[ShopCard] = []
-
-func set_cards(card_stats: Array):
+func open(title: String) -> void:
+	$Title.text = title
+	UI.clear(cards)
 	$ScrollContainer.scroll_vertical = 0
-
-	for c in cards:
-		h_box_container.remove_child(c)
-		c.queue_free()
-
-	cards.clear()
-
-	for stat in card_stats:
-
-		var card: ShopCard = SHOP_CARD.instantiate()
-		h_box_container.add_child(card)
-		
-		card.shop_card = stat
-		card._init_from_shop_card()
-		card.action_button.text = "购买"
-
-		card.action_pressed.connect(_on_buy_button_pressed)
-
-		cards.append(card)
-	
-
-func refresh_prices(currency_divisor: int) -> void:
-	for card in cards:
-		card.currency_divisor = currency_divisor
-		card._init_from_shop_card()
+	show()
 
 
-func _on_buy_button_pressed(card: ShopCard):
-	self.visible = false
-	purchase_done.emit(card)
+func show_shop(v: Dictionary) -> void:
+	open("商店　·　余 %d 张" % v.counts[C.SHOP])
+	var sale: bool = v.active.any(func(c): return C.title(c) == "清仓大甩卖")
+	for c in v.shelf:
+		var foot := ("折后　" if sale else "售价　") + C.prices(c, sale)
+		var box := UI.card(cards, C.title(c), C.card(c).flavor, C.description(c), foot)
+		add_shortcut(v, box, c, "购买")
+	if v.shelf.is_empty():
+		UI.card(cards, "已售罄", "", "商店牌堆已抽空。")
+
+
+func add_shortcut(v: Dictionary, box: Control, c: int, category: String) -> void:
+	var path := [category, Actions.card_label(c)]
+	for o in v.choices:
+		if o.path.slice(0, 2) == path and o.enabled:
+			UI.button(box, category, func():
+				hide()
+				shortcut.emit(path))
+			return
 
 
 func _on_back_to_game_button_pressed() -> void:
-	self.visible = false
+	hide()

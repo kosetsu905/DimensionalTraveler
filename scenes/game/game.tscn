@@ -1,17 +1,11 @@
-[gd_scene load_steps=14 format=3 uid="uid://doxsug46hr3qo"]
+[gd_scene load_steps=8 format=3 uid="uid://doxsug46hr3qo"]
 
 [ext_resource type="Script" path="res://scenes/game/game.gd" id="1_eqhl5"]
-[ext_resource type="PackedScene" uid="uid://bw64ximihyck3" path="res://Item/CharacterStatsItem.tscn" id="2_72p2q"]
-[ext_resource type="Resource" uid="uid://yh3kd1hewfxi" path="res://deck/shop_deck.tres" id="2_hx3wj"]
-[ext_resource type="Resource" uid="uid://djobv5mrgv2gg" path="res://deck/wild_deck.tres" id="3_qjkrn"]
 [ext_resource type="PackedScene" uid="uid://cs67ay7cpsr0d" path="res://scenes/shop/shop.tscn" id="3_r8dn7"]
-[ext_resource type="Resource" uid="uid://cnipkykgtej6t" path="res://deck/tech_deck.tres" id="4_hdvph"]
 [ext_resource type="PackedScene" uid="uid://dvrsx1gjjbq8h" path="res://scenes/item/item.tscn" id="5_qmme4"]
-[ext_resource type="Resource" uid="uid://dp854numu6scj" path="res://deck/myst_deck.tres" id="5_r3owh"]
-[ext_resource type="Resource" path="res://deck/base_deck.tres" id="6_base"]
 
 [sub_resource type="LabelSettings" id="LabelSettings_e323q"]
-font_size = 44
+font_size = 38
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_hbbkg"]
 bg_color = Color(0.165, 0.188, 0.218, 1)
@@ -44,13 +38,16 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_eqhl5")
-shop_deck = ExtResource("2_hx3wj")
-wild_deck = ExtResource("3_qjkrn")
-tech_deck = ExtResource("4_hdvph")
-myst_deck = ExtResource("5_r3owh")
-base_deck = ExtResource("6_base")
+
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0.081, 0.108, 0.15, 1)
+mouse_filter = 2
 
 [node name="Title" type="Label" parent="."]
+clip_text = true
 layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
@@ -95,201 +92,50 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
-[node name="CharacterStatsItem" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
-layout_mode = 2
-
-[node name="CharacterStatsItem2" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
-layout_mode = 2
-
-[node name="CharacterStatsItem3" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
-layout_mode = 2
-
-[node name="CharacterStatsItem4" parent="RoomMember/VBoxContainer" instance=ExtResource("2_72p2q")]
-layout_mode = 2
-
 [node name="CheckShopButton" type="Button" parent="."]
 layout_mode = 1
 anchors_preset = -1
-offset_left = 99.0
-offset_top = 27.0
-offset_right = 277.0
-offset_bottom = 65.0
-theme_override_font_sizes/font_size = 22
+offset_left = 12.0
+offset_top = 24.0
+offset_right = 127.0
+offset_bottom = 68.0
+theme_override_font_sizes/font_size = 21
 text = "查看商店"
 
-[node name="ActionMenu" type="VBoxContainer" parent="."]
+[node name="DeckButton" type="Button" parent="."]
 layout_mode = 1
-anchors_preset = -1
+offset_left = 136.0
+offset_top = 24.0
+offset_right = 241.0
+offset_bottom = 68.0
+theme_override_font_sizes/font_size = 21
+text = "牌堆"
+
+[node name="OwnButton" type="Button" parent="."]
+layout_mode = 1
+offset_left = 250.0
+offset_top = 24.0
+offset_right = 366.0
+offset_bottom = 68.0
+theme_override_font_sizes/font_size = 21
+text = "我的物品"
+
+[node name="Menu" type="ScrollContainer" parent="."]
+layout_mode = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -264.0
-offset_top = 145.0
-offset_right = -40.0
-offset_bottom = 163.0
-theme_override_constants/separation = 9
-metadata/_edit_lock_ = true
+anchor_bottom = 1.0
+offset_left = -290.0
+offset_top = 132.0
+offset_right = -12.0
+offset_bottom = -12.0
+horizontal_scroll_mode = 0
+follow_focus = true
 
-[node name="TeleportButton" type="Button" parent="ActionMenu"]
+[node name="Options" type="VBoxContainer" parent="Menu"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "传送"
-metadata/_edit_lock_ = true
-
-[node name="ShoppingButton" type="Button" parent="ActionMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "购买"
-metadata/_edit_lock_ = true
-
-[node name="RestButton" type="Button" parent="ActionMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "休息"
-metadata/_edit_lock_ = true
-
-[node name="RechargeButton" type="Button" parent="ActionMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "充能"
-metadata/_edit_lock_ = true
-
-[node name="ExploreButton" type="Button" parent="ActionMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "探索"
-metadata/_edit_lock_ = true
-
-[node name="UseItemButton" type="Button" parent="ActionMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "使用道具"
-metadata/_edit_lock_ = true
-
-[node name="EndTurnButton" type="Button" parent="ActionMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "回合结束"
-metadata/_edit_lock_ = true
-
-[node name="TeleportMenu" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -264.0
-offset_top = 145.0
-offset_right = -40.0
-offset_bottom = 163.0
-theme_override_constants/separation = 9
-visible = false
-metadata/_edit_lock_ = true
-
-[node name="TeleportWildButton" type="Button" parent="TeleportMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "自然位面"
-metadata/_edit_lock_ = true
-
-[node name="TeleportTechButton" type="Button" parent="TeleportMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "科技位面"
-metadata/_edit_lock_ = true
-
-[node name="TeleportMystButton" type="Button" parent="TeleportMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "神秘位面"
-metadata/_edit_lock_ = true
-
-[node name="ShoppingMenu" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -264.0
-offset_top = 145.0
-offset_right = -40.0
-offset_bottom = 163.0
-theme_override_constants/separation = 9
-visible = false
-metadata/_edit_lock_ = true
-
-[node name="RestMenu" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -264.0
-offset_top = 145.0
-offset_right = -40.0
-offset_bottom = 163.0
-theme_override_constants/separation = 9
-visible = false
-metadata/_edit_lock_ = true
-
-[node name="RestStrButton" type="Button" parent="RestMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "体能"
-metadata/_edit_lock_ = true
-
-[node name="RestIntButton" type="Button" parent="RestMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "脑力"
-metadata/_edit_lock_ = true
-
-[node name="RestWilButton" type="Button" parent="RestMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "意志"
-metadata/_edit_lock_ = true
-
-[node name="CostMenu" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -264.0
-offset_top = 145.0
-offset_right = -40.0
-offset_bottom = 163.0
-theme_override_constants/separation = 9
-visible = false
-metadata/_edit_lock_ = true
-
-[node name="Caption" type="Label" parent="CostMenu"]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.96, 0.8, 0.48, 1)
-theme_override_font_sizes/font_size = 20
-horizontal_alignment = 1
-autowrap_mode = 1
-
-[node name="MainActionButton" type="Button" parent="CostMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "主要动作 2/2"
-metadata/_edit_lock_ = true
-
-[node name="SubActionButton" type="Button" parent="CostMenu"]
-layout_mode = 2
-theme_override_font_sizes/font_size = 22
-text = "次要动作 3/3"
-metadata/_edit_lock_ = true
-
-[node name="ExploreMenu" type="VBoxContainer" parent="."]
-layout_mode = 1
-anchors_preset = -1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -264.0
-offset_top = 145.0
-offset_right = -40.0
-offset_bottom = 163.0
-theme_override_constants/separation = 9
-visible = false
-metadata/_edit_lock_ = true
+size_flags_horizontal = 3
+theme_override_constants/separation = 7
 
 [node name="RoundLabel" type="Label" parent="."]
 layout_mode = 1
@@ -351,11 +197,15 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 21
 text = "生效中的基地事件"
 
-[node name="Effects" type="GridContainer" parent="BaseEvents/Content"]
+[node name="Scroll" type="ScrollContainer" parent="BaseEvents/Content"]
 layout_mode = 2
-theme_override_constants/h_separation = 14
-theme_override_constants/v_separation = 10
-columns = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="Effects" type="VBoxContainer" parent="BaseEvents/Content/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
 
 [node name="Shop" parent="." instance=ExtResource("3_r8dn7")]
 visible = false
@@ -364,18 +214,5 @@ visible = false
 visible = false
 
 [connection signal="pressed" from="CheckShopButton" to="." method="_on_check_shop_button_pressed"]
-[connection signal="pressed" from="ActionMenu/TeleportButton" to="." method="_on_teleport_button_pressed"]
-[connection signal="pressed" from="ActionMenu/ShoppingButton" to="." method="_on_shopping_button_pressed"]
-[connection signal="pressed" from="ActionMenu/RestButton" to="." method="_on_rest_button_pressed"]
-[connection signal="pressed" from="ActionMenu/RechargeButton" to="." method="_on_recharge_button_pressed"]
-[connection signal="pressed" from="ActionMenu/ExploreButton" to="." method="_on_explore_button_pressed"]
-[connection signal="pressed" from="ActionMenu/UseItemButton" to="." method="_on_use_item_button_pressed"]
-[connection signal="pressed" from="ActionMenu/EndTurnButton" to="." method="_on_end_turn_button_pressed"]
-[connection signal="pressed" from="TeleportMenu/TeleportWildButton" to="." method="_on_teleport_wild_button_pressed"]
-[connection signal="pressed" from="TeleportMenu/TeleportTechButton" to="." method="_on_teleport_tech_button_pressed"]
-[connection signal="pressed" from="TeleportMenu/TeleportMystButton" to="." method="_on_teleport_myst_button_pressed"]
-[connection signal="pressed" from="RestMenu/RestStrButton" to="." method="_on_rest_str_button_pressed"]
-[connection signal="pressed" from="RestMenu/RestIntButton" to="." method="_on_rest_int_button_pressed"]
-[connection signal="pressed" from="RestMenu/RestWilButton" to="." method="_on_rest_wil_button_pressed"]
-[connection signal="pressed" from="CostMenu/MainActionButton" to="." method="_on_main_action_button_pressed"]
-[connection signal="pressed" from="CostMenu/SubActionButton" to="." method="_on_sub_action_button_pressed"]
+[connection signal="pressed" from="DeckButton" to="." method="_on_deck_button_pressed"]
+[connection signal="pressed" from="OwnButton" to="." method="_on_own_button_pressed"]

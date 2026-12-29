@@ -1,5 +1,7 @@
 extends Control
 
+const C = preload("res://six/catalog.gd")
+
 var Steam_id := 0 # steam id
 var avatar: Image = null # 头像
 
@@ -85,3 +87,24 @@ func update_from_character():
 
 func _on_check_item_button_pressed() -> void:
 	check_item_pressed.emit(Steam_id)
+
+
+func show_player(p: Dictionary, current: int, round_no: int) -> void:
+	character_name_label.text = p.role
+	character_name_label.tooltip_text = C.ROLES[C.role_id(p.role)].skill
+	plane_label.text = "休整中" if p.rest_until >= round_no and p.rest_until else C.PLANES[p.plane]
+	currency_label.text = "通货 %d" % p.wallet[0]
+	for i in 3:
+		var stat: Label = [str_label, int_label, wil_label][i]
+		stat.text = "%s %d/%d" % [C.STATS[i], p.stats[i], p.limits[i]]
+		stat.modulate = Color("ff9d84") if p.stats[i] <= 2 else Color.WHITE
+	var resources := [raw_stone_label, wild_crystal_label, data_chip_label, energy_core_label, arcane_dust_label, arcane_crystal_label]
+	for i in resources.size():
+		resources[i].text = "%s %d" % [C.RESOURCES[i+1], p.wallet[i+1]]
+	var tokens: Array = p.tokens.filter(func(n): return n != "电池")
+	if "电池" in p.tokens:
+		tokens.append("电池×%d" % p.tokens.count("电池"))
+	token_label.text = "指示物　" + "、".join(tokens)
+	item_label.text = "物品　" + "、".join(p.bag.map(func(card): return C.title(card)))
+	check_item_button.text = "详情"
+	modulate = Color.WHITE if current in [0, Steam_id] else Color("b1c5d6")
