@@ -169,6 +169,14 @@ func resource(id: int, kind: int, delta: int) -> void:
 		return
 	p.wallet[kind] += amount
 	say("%s　%s %+d" % [p.name, C.RESOURCES[kind], amount])
+	if kind == C.MONEY:
+		check_purse(id)
+
+
+func check_purse(id: int) -> void:
+	if players[id].wallet[0] > 50 and has_item(id, "受诅咒的钱袋"):
+		players[id].wallet[0] = 0
+		say("%s 的通货超过 50，受诅咒的钱袋清空通货" % players[id].name)
 
 
 func adjust(id: int, stat: int, delta: int) -> void:

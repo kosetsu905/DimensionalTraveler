@@ -30,6 +30,8 @@ static func receive(g, id: int, card: int, transferred := false) -> void:
 		stat_bonus(g, id, EQUIPMENT[name_], 3)
 	elif name_ == "贤者十字架":
 		g.players[id].limits[2] += 1
+	elif name_ == "受诅咒的钱袋":
+		g.check_purse(id)
 	elif name_ == "乐团指挥棒":
 		var stat: int = await g.choose_stat(id, name_, [0,1,2], "消耗 -1")
 		g.flags[card] = {"stat": stat}
@@ -48,6 +50,8 @@ static func receive(g, id: int, card: int, transferred := false) -> void:
 
 static func start_turn(g, id: int) -> void:
 	var p = g.players[id]
+	if g.has_item(id, "受诅咒的钱袋"):
+		g.resource(id,C.MONEY,5)
 	if g.has_item(id, "贤者十字架"):
 		g.adjust(id, 2, 1)
 	if g.has_item(id, "微型刷石机") and p.plane == C.WILD:
@@ -96,6 +100,8 @@ static func loss(g, id: int, stat: int) -> void:
 		var cross: int = g.find_card(g.players[id].bag, "贤者十字架")
 		if cross > 0:
 			await g.drop(id, cross)
+	if stat == 2 and g.has_item(id, "受诅咒的佩刀"):
+		await g.Explore.Myst.saber(g,id)
 
 
 static func options(g, out: Array, id: int, card: int) -> void:

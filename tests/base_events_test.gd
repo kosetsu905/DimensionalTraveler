@@ -13,6 +13,7 @@ func run() -> void:
 	await get_tree().process_frame
 	four_players()
 	select_roles()
+	craft_cancel()
 	print("Base events: %d checks, %d failures" % [checks, failures])
 	get_tree().quit(0 if failures == 0 else 1)
 
@@ -250,3 +251,16 @@ func select_roles() -> void:
 	verify(screen.get_node("StartGameButton").disabled,false)
 	screen.free()
 	peer.free()
+
+
+func craft_cancel() -> void:
+	var g = desk([0,1,2],14)
+	for c in [8070,8080,8090]:
+		give(g,A,c)
+	open(g)
+	press(A,"合成旅人的记忆")
+	press(A,"返回上一级  ·  Esc")
+	verify([g.players[A].bag,g.revision,g.main,g.sub],[[8070,8080,8090],1,2,3])
+	click_move(g,"craft",null,"主要动作")
+	verify([g.players[A].bag,g.main,g.sub],[[8100],1,3])
+	close_all()

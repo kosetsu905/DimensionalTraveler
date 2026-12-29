@@ -1,6 +1,7 @@
 extends RefCounted
 
 const C = preload("res://deck/catalog.gd")
+const Myst = preload("res://scenes/game/myst.gd")
 const Tech = preload("res://scenes/game/tech.gd")
 const Wild = preload("res://scenes/game/wild.gd")
 const Effect = EventCardEffect.Type
@@ -8,6 +9,8 @@ const NONE = EventCardOption.StatType.NONE
 
 
 static func eligible(g, id: int, opt: EventCardOption) -> bool:
+	if not Myst.available(g,id,opt):
+		return false
 	var satisfied := 0
 	for test: EventCardCondition in opt.conditions:
 		var value: int = g.check_value(id, test.stat_type)
@@ -53,12 +56,25 @@ static func run(g, id: int, card: int) -> void:
 			return
 		var opt: EventCardOption = data.asset.options[key.unicode_at(key.length() - 1) - 65]
 		g.say("%s 选择 %s" % [g.players[id].name, key])
+		g.events.back().erase("double")
+		g.events.back().erase("no_advanced")
 		var passed := true
 		for stat in [opt.stat_check, opt.second_check]:
 			if stat != NONE and not await g.random_check(id, stat):
 				passed = false
 				break
+		while not passed and opt.retry_with_will and not g.finished and g.players[id].stats.min() > 0:
+			var retry = await g.ask(id, "哭泣的少女", [
+				g.option("意志 -1，再检定一次", true),g.option("改选其他选项",false)])
+			if not retry:
+				break
+			await g.hurt(id, 2, 1)
+			if g.players[id].stats.min() <= 0:
+				return
+			passed = await g.random_check(id, opt.stat_check)
 		if not passed and opt.fail_effects.is_empty():
+			if g.players[id].stats.min() <= 0 or g.finished:
+				return
 			failed.append(key)
 			continue
 		if passed:
@@ -120,4 +136,4 @@ static func apply_effect(g, id: int, effect: EventCardEffect) -> void:
 				"base_message": await g.Base.message(g, id)
 				"election": await g.Base.election(g, id)
 				"rest_shop": await g.Market.browse(g, id, 1, true)
-				_: assert(false, "缺少特殊结算 " + effect.target)
+				_: await Myst.special(g,id,effect.target)

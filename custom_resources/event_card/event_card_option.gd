@@ -13,6 +13,7 @@ enum StatType{STR_CURRENT, INT_CURRENT, WIL_CURRENT, NONE}
 @export var keep_token := false
 @export var currency_cost := 0
 @export var dust_cost := 0
+@export var retry_with_will := false
 
 @export var success_effects: Array[EventCardEffect]
 @export var fail_effects: Array[EventCardEffect]

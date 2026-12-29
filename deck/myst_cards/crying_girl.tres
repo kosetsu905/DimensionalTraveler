@@ -30,6 +30,7 @@ script = ExtResource("choice")
 text = "（意志※，可以使意志-1重复进行检定1次，不限次数）帮助她寻找，却找到了已经变成雪怪的男友。体能-2，奥术水晶+1d2，魔尘+6."
 text_includes_effects = true
 stat_check = 2
+retry_with_will = true
 success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1"), SubResource("A_eff_2"), SubResource("A_eff_3")])
 
 [sub_resource type="Resource" id="B_eff_1"]

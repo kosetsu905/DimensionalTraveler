@@ -234,16 +234,36 @@ func random_check(id: int, stat: int) -> bool:
 			option("正常检定", false), option("反转这次结果", true)], "掷骰之前决定。反转时，原本失败会通过，原本通过会失败。")
 	var value := check_value(id, stat)
 	var result := roll(1, 10)
+	var original := (value >= result) != reverse
+	if has_item(id, "受诅咒的透镜"):
+		var again = await ask(id, "受诅咒的透镜", [
+			option("保留当前骰点", false), option("额外掷一次，取较小值", true)],
+			"当前骰点 %d，检定值 %d。若靠额外骰点通过，本事件不发高级资源。" % [result,value])
+		if again:
+			result = mini(result, roll(1,10))
 	var passed := (value >= result) != reverse
+	if passed and not original and events:
+		events.back().no_advanced = true
+		say("透镜帮助通过，本次事件不获得高级资源")
 	if reverse:
 		say("象牙硬币 · 反转")
 	say("%s　%s %d 对 %d　%s" % [players[id].name, C.STATS[stat], value, result, "通过" if passed else "失败"])
+	if stat == 2 and has_item(id, "受诅咒的黄金手环"):
+		if passed and events:
+			events.back().double = true
+		elif not passed:
+			await hurt(id, await choose_stat(id,"受诅咒的黄金手环",[0,1,2]," -1"), 1)
 	return passed
 
 
 func award(id: int, kind: int, count: int) -> void:
 	if kind == 3 and has_item(id, "安卓之心"):
 		count += 1
+	if events and events.back().player == id:
+		if kind in C.ADVANCED and events.back().get("no_advanced", false):
+			return
+		if kind != C.MONEY and events.back().get("double", false):
+			count *= 2
 	resource(id, kind, count)
 
 
