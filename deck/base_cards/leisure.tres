@@ -9,3 +9,5 @@ name = "休闲时光"
 description = "每回合多 1 个次要动作。"
 effect = 1
 amount = 1
+source = 724
+details = "现在你每回合拥有1个额外的次要动作。"

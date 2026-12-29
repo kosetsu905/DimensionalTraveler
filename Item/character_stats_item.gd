@@ -1,6 +1,6 @@
 extends Control
 
-const C = preload("res://six/catalog.gd")
+const C = preload("res://deck/catalog.gd")
 
 var Steam_id := 0 # steam id
 var avatar: Image = null # 头像

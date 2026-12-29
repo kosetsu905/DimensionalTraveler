@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 5
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("price_0_0")
+effect = "当你不在休息位面时，你可以通过1个次要动作，进行1次额外的探索。仅1次，可以通过支付1个基础资源，让这张牌使用后不弃置。"
+id = 27
+source = 629
+name = "穿梭加速机"
+description = "为你的探索加速！"

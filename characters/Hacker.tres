@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 79
+id = 16
+name = "黑客"
+description = "坐在漆黑的屏幕背后就能运筹帷幄，伸出数据的触手便能在网络中通行无阻——千万不能让她碰到任何一个终端。"
+Str = 3
+Int = 10
+Wil = 3
+skill = "你使用“重置U盘”后不需要将其弃置，并且每回合1次可以在“重置U盘”将牌洗回牌堆时从那些弃牌堆的牌中选1张结算。"

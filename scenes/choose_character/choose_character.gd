@@ -1,6 +1,6 @@
 extends Control
 
-const C = preload("res://six/catalog.gd")
+const C = preload("res://deck/catalog.gd")
 const CHARACTER_DETAIL = preload("res://scenes/character_detail/character_detail.tscn")
 
 @onready var container: HFlowContainer = $ScrollContainer/Cards

@@ -1,7 +1,7 @@
 extends Node
 
-const C = preload("res://six/catalog.gd")
-const Table = preload("res://six/table.gd")
+const C = preload("res://deck/catalog.gd")
+const Table = preload("res://scenes/game/table.gd")
 const MEMBERS = [{"id": 41, "name": "一"}, {"id": 72, "name": "二"}, {"id": 83, "name": "三"}, {"id": 96, "name": "四"}]
 
 

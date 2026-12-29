@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 6
+
+[sub_resource type="Resource" id="price_1_5"]
+script = ExtResource("cost")
+resource_type = 5
+amount = 2
+
+[sub_resource type="Resource" id="payment"]
+script = ExtResource("cost")
+type = 2
+children = Array[ExtResource("cost")]([SubResource("price_0_0"), SubResource("price_1_5")])
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("payment")
+effect = "选择一项：a) 通过1个次要动作，把任意1个探索位面牌堆最上面的1张牌变成明牌，然后可以把那张牌弃置；b) 通过1个主要动作，结算1张任意探索位面牌堆中的明牌，然后可以把那张牌弃置。仅1次，可以通过支付1个基础资源，让这张牌使用后不弃置。"
+id = 23
+source = 608
+name = "万花筒"
+description = "在万花筒中可以看到你从未见过的神奇景象，不得不说至少视野非常漂亮。"

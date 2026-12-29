@@ -1,0 +1,84 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -1
+dice_count = 1
+dice_sides = 2
+
+[sub_resource type="Resource" id="A_eff_2"]
+script = ExtResource("effect")
+type = 4
+target = "象牙硬币"
+
+[sub_resource type="Resource" id="A_fail_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -1
+
+[sub_resource type="Resource" id="A_fail_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 0
+value = 3
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "（体能※）宰了它们，取他们的牙。成功则体能-1d2，获得藏品“象牙硬币”；失败则体能-1，通货+3."
+text_includes_effects = true
+stat_check = 0
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1"), SubResource("A_eff_2")])
+fail_effects = Array[ExtResource("effect")]([SubResource("A_fail_1"), SubResource("A_fail_2")])
+
+[sub_resource type="Resource" id="B_condition_1"]
+script = ExtResource("condition")
+stat_type = 0
+value = 3
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -1
+
+[sub_resource type="Resource" id="B_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 2
+value = 1
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "（体能≥3且脑力※）你与猛犸象使用肢体语言进行了简单的交流。它们把你带到了一片荒地，这里满是洁白的象牙，原来这里是它们的墓场。体能-1，荒野结晶+1."
+text_includes_effects = true
+conditions = Array[ExtResource("condition")]([SubResource("B_condition_1")])
+stat_check = 1
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1"), SubResource("B_eff_2")])
+
+[sub_resource type="Resource" id="C_eff_1"]
+script = ExtResource("effect")
+type = 1
+resource_type = 1
+value = 1
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "还是不要伤害无辜的动物了。原石+1."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("C_eff_1")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C")])
+id = 9
+source = 172
+name = "猛犸象墓场"
+description = "你遇到了一群猛犸象，感觉他们的牙十分漂亮，或许很有价值。"

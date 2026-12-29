@@ -9,7 +9,7 @@ var _early_messages: Array[Dictionary] = []
 var STEAM_ID: int = 0
 var lobby_id := 0
 var lobby_members := []
-var selected_characters := {} # steam_id -> six/catalog.gd 角色序号
+var selected_characters := {} # steam_id -> deck/catalog.gd 角色序号
 
 
 func _ready() -> void:

@@ -1,7 +1,7 @@
 extends Control
 
-const Session = preload("res://six/session.gd")
-const C = preload("res://six/catalog.gd")
+const Session = preload("res://scenes/game/session.gd")
+const C = preload("res://deck/catalog.gd")
 const UI = preload("res://scenes/game/display.gd")
 const MEMBER = preload("res://Item/CharacterStatsItem.tscn")
 
@@ -106,11 +106,7 @@ func _refresh() -> void:
 func _show_base() -> void:
 	UI.clear(effects)
 	for card in state.active:
-		var brief: String = {
-			"休闲时光": "每回合多 1 个次要动作。",
-			"放松香氛": "返航或在基地开始回合时，三项属性各 +2。",
-			"清仓大甩卖": "道具的通货价格减半，向下取整。",
-		}.get(C.title(card), C.description(card))
+		var brief: String = C.card(card).asset.description
 		var line := UI.caption(effects, C.title(card) + "　" + brief, 17)
 		line.tooltip_text = C.description(card)
 	$BaseEvents.visible = effects.get_child_count() > 0

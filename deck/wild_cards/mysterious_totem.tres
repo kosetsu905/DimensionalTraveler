@@ -97,3 +97,4 @@ options = Array[ExtResource("1_70msg")]([SubResource("Resource_mkiin"), SubResou
 id = 0
 name = "神秘图腾"
 description = "你在荒野之中找到了一根刻满符号的图腾柱， 周围散发着神秘的气息。"
+source = 132

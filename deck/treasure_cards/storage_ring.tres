@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "你的资源和道具不会被其他人夺取。"
+id = 13
+source = 694
+name = "储物戒指"
+description = "可以把东西藏在这个戒指里面，谁都不会发现。"
+points = 80

@@ -1,0 +1,83 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 1
+value = -1
+
+[sub_resource type="Resource" id="A_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 4
+value = 2
+
+[sub_resource type="Resource" id="A_fail_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -2
+
+[sub_resource type="Resource" id="A_fail_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 3
+value = 1
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "（脑力※）破坏舰船动力源，让他们动弹不得。成功则脑力-1，能源核心+2；失败则体能-2，芯片+1."
+text_includes_effects = true
+stat_check = 1
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1"), SubResource("A_eff_2")])
+fail_effects = Array[ExtResource("effect")]([SubResource("A_fail_1"), SubResource("A_fail_2")])
+
+[sub_resource type="Resource" id="B_condition_1"]
+script = ExtResource("condition")
+stat_type = 1
+value = 6
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 2
+value = -1
+
+[sub_resource type="Resource" id="B_eff_2"]
+script = ExtResource("effect")
+type = 6
+target = "smuggle"
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "（脑力≥6）偷偷顺走他们走私的物品。意志-1，从商店牌堆中抽1张并获得或弃置。"
+text_includes_effects = true
+conditions = Array[ExtResource("condition")]([SubResource("B_condition_1")])
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1"), SubResource("B_eff_2")])
+
+[sub_resource type="Resource" id="C_eff_1"]
+script = ExtResource("effect")
+type = 1
+resource_type = 0
+value = 1
+dice_count = 1
+dice_sides = 6
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "捡到他们落下的袋子，先收起来，赶紧走吧。通货+1d6."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("C_eff_1")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C")])
+id = 14
+source = 336
+name = "星际走私者"
+description = "你发现了一个走私违禁品的舰队。你悄悄溜了进去，观察他们的行踪。"

@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "你可以通过1个主要动作或1个次要动作，消耗1个基础资源，穿梭至任意位面。用这个方法传送至休息位面不消耗通讯器。"
+id = 11
+source = 685
+name = "任意门"
+description = "通过这扇门可以到达任何你想去的地方。"
+points = 80

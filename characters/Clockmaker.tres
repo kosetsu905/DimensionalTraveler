@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 49
+id = 10
+name = "钟表匠"
+description = "作为钟表匠来说，她的能力是不合格。不过，她经手的钟表倒是自有妙用……"
+Str = 4
+Int = 7
+Wil = 7
+skill = "你可以通过1个次要动作，弃置任意1个探索牌堆顶的1张牌；或者，你在任何位面通过1个次要动作，弃置商店中1个“迟刻怀表”，结算其效果。"

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 29
+id = 6
+name = "徒步者"
+description = "他的精力好像永远也用不完。"
+Str = 8
+Int = 3
+Wil = 5
+skill = "每次你的回合开始，你恢复1点体能。每回合1次，你可以通过1个次要动作，再恢复1d2点。"

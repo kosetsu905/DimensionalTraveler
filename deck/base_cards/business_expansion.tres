@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BaseEventStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/base_event/base_event_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = 9
+details = "现在商店中最多可以存在5件道具。"
+id = 1010
+source = 736
+name = "商业区扩建"
+description = "现在商店中最多可以存在5件道具。"

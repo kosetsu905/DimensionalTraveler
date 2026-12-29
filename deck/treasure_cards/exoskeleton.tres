@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "你的体能上限提高3点。此外，获得此宝物时增加3点体能。"
+id = 1
+source = 645
+name = "高强度外骨骼"
+description = "穿戴在身上增强你的身体能力。"
+points = 80

@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 104
+id = 21
+name = "野营家"
+description = "野营家的背包里总是备好了各式野营装备，而其中必不可少的便是这款一节更比六节强的电池——是的，她接了这款电池的广告。"
+Str = 8
+Int = 6
+Wil = 5
+skill = "你每失去1点属性便获得1个电池指示物（可叠加）。你可以使用1个次要动作并支付6个电池指示物，原地进行1次休息，或进行1次额外的探索。"

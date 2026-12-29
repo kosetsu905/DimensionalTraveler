@@ -4,7 +4,12 @@ extends Resource
 enum Type {
 	STAT, # 属性
 	RESOURCE, # 单一资源
-	PLANE # 位面
+	PLANE, # 位面
+	TOKEN, # 获得指示物
+	COLLECT, # 领取指定藏品
+	TREASURE, # 抽取一件宝物
+	SPECIAL, # 需要交互的特殊结算
+	CLEAR_TOKEN, # 移除指示物
 }
 @export var type: Type
 
@@ -26,6 +31,11 @@ enum ResourceType {
 
 # STAT和RESOURCE用
 @export var value: int
+## 填写骰数和面数时，value 是对骰点之和的倍率，可为负。
+@export_range(0, 20) var dice_count: int
+@export_range(0, 100) var dice_sides: int
+## 指示物名、藏品名或特殊结算标识。
+@export var target: String
 
 # PLANE用
 enum PlaneType {SANCTUARY, WILDLANDS, TECHNO, MYSTIC}

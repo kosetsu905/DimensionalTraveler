@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 89
+id = 18
+name = "炼金术士"
+description = "通过炼金术把奇怪的东西变成另一些奇怪的东西，这就是炼金术士的工作。"
+Str = 4
+Int = 6
+Wil = 8
+skill = "每回合1次，你可以通过1个次要动作，弃置你的1件道具，从商店牌堆抽1d2张。"

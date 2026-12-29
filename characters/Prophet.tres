@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 44
+id = 9
+name = "预言家"
+description = "她常常能预知即将到来的危机从而做出应对——不过也总有倒霉的时候。"
+Str = 1
+Int = 9
+Wil = 8
+skill = "每回合1次，探索时可以不结算抽到的事件，而是弃置那张事件并重抽1张。"

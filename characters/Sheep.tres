@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 119
+id = 24
+name = "绵羊"
+description = "“咩——看我干嘛？我只是一只人畜无害的小绵羊。”"
+Str = 4
+Int = 2
+Wil = 3
+skill = "※这张卡不用于角色选择。"

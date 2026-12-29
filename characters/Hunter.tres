@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 39
+id = 8
+name = "猎人"
+description = "在荒野的生活让她习得了生存的技巧，她知道去哪里能抓到兔子。"
+Str = 6
+Int = 6
+Wil = 3
+skill = "在自然位面中，你可以通过1个次要动作，选择一项：A. 体能+1d2；B. 体能-1，原石+1."

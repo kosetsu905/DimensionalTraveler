@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 109
+id = 22
+name = "镜中人"
+description = "你所遇到的最大的困难，便是打败你自己。"
+Str = 3
+Int = 3
+Wil = 3
+skill = "你的回合开始时，你需要临时夺取1个其他角色的属性指示器，使用其属性来完成这回合。该角色的属性指示器有属性降低至0或以下时，你倒下，并将那个属性回复至满并归还属性指示器。你不能夺取你已经夺取过的角色的属性。当你没有可夺取的角色时，从神秘牌堆抽1张并结算，然后结束这回合，所有角色重新变成可夺取状态。"

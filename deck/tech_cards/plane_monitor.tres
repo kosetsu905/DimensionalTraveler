@@ -1,0 +1,51 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 6
+target = "monitor"
+
+[sub_resource type="Resource" id="A_fail_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -3
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "（脑力※）尝试破解机器。成功则可以选一名其他位面的角色互换位面，被你互换的那名角色体能-2；失败或不进行互换则你的体能-3."
+text_includes_effects = true
+stat_check = 1
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1")])
+fail_effects = Array[ExtResource("effect")]([SubResource("A_fail_1")])
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -2
+
+[sub_resource type="Resource" id="B_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 3
+value = 2
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "试图溜走，但还是受了点伤。体能-2，芯片+2."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1"), SubResource("B_eff_2")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B")])
+id = 2
+source = 244
+name = "位面监视器"
+description = "你潜入了一家科技公司，一番周折后找到了一家神秘房间。你偷偷记下密码，趁没人的时候潜入了进去。你发现这是一台监视器，显示着不同位面的影像，甚至能看到你的同行。你发现这台机器还能解锁位面传送功能。正在你研究的时候，突然警报响起，你被发现了。"

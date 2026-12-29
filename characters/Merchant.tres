@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 34
+id = 7
+name = "商人"
+description = "“每一分钱都得精打细算！”"
+Str = 5
+Int = 8
+Wil = 5
+skill = "你可以通过1个次要动作，把1个基础资源换成6通货，或是反之。"

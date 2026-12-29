@@ -1,0 +1,19 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_5"]
+script = ExtResource("cost")
+resource_type = 5
+amount = 10
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("price_0_5")
+effect = "这件道具计40分。你可以通过1个次要动作使用这件道具，魔尘+10."
+id = 8
+source = 532
+name = "魔法宝石"
+description = "蕴含魔力的宝石，可以卖个好价钱。"
+points = 40

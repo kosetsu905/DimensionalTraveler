@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 64
+id = 13
+name = "拾荒者"
+description = "她坚信垃圾桶里能出宝贝，所以她住进了垃圾桶里。"
+Str = 9
+Int = 6
+Wil = 5
+skill = "1回合1次，你可以通过1个次要动作，从弃牌堆中获得1件道具。"

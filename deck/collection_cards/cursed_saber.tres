@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "意志减少后，选择同位面的另一名角色体能 −2。没有其他目标时自己体能 −1。"
+id = 3
+source = 804
+name = "受诅咒的佩刀"
+description = ""
+points = 50

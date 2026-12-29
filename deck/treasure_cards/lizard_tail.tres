@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "属性归零时，可以弃置这件宝物，令你不会倒下，归零的属性恢复至上限。"
+id = 8
+source = 673
+name = "蜥蜴尾巴"
+description = "盛放在盐晶小瓶中的断尾，准备好替持有者抵挡一次危机。"
+points = 80

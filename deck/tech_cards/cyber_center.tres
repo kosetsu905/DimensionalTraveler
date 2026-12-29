@@ -1,0 +1,72 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "这里看起来不像能随便进的地方。离开这里。"
+text_includes_effects = true
+
+[sub_resource type="Resource" id="B_condition_1"]
+script = ExtResource("condition")
+stat_type = 1
+value = 5
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 1
+value = -2
+
+[sub_resource type="Resource" id="B_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 3
+value = 3
+
+[sub_resource type="Resource" id="B_eff_3"]
+script = ExtResource("effect")
+type = 1
+resource_type = 0
+value = 4
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "（脑力≥5）和门口的管理员交流，被打发走了。脑力-2，芯片+3，通货+4."
+text_includes_effects = true
+conditions = Array[ExtResource("condition")]([SubResource("B_condition_1")])
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1"), SubResource("B_eff_2"), SubResource("B_eff_3")])
+
+[sub_resource type="Resource" id="C_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -2
+
+[sub_resource type="Resource" id="C_eff_2"]
+script = ExtResource("effect")
+type = 5
+
+[sub_resource type="Resource" id="C_eff_3"]
+script = ExtResource("effect")
+type = 1
+resource_type = 0
+value = 25
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "（需要交出叛乱指示物）在AI的指挥下，你们攻破了这里。体能-2，抽1件宝物，通货+25."
+text_includes_effects = true
+required_token = "叛乱"
+success_effects = Array[ExtResource("effect")]([SubResource("C_eff_1"), SubResource("C_eff_2"), SubResource("C_eff_3")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C")])
+id = 7
+source = 276
+name = "赛博管理中心"
+description = "你来到一栋高大的建筑面前，与周围充满了电子屏信息流的墙壁不同，这栋建筑的外墙没有光芒，浑身散发出严肃的气息。"

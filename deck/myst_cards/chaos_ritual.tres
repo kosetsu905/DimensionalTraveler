@@ -1,0 +1,81 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 2
+value = -1
+
+[sub_resource type="Resource" id="A_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 6
+value = 1
+dice_count = 1
+dice_sides = 2
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "（意志※）摧毁这邪恶的法阵！意志-1，奥术水晶+1d2。"
+text_includes_effects = true
+stat_check = 2
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1"), SubResource("A_eff_2")])
+
+[sub_resource type="Resource" id="B_condition_1"]
+script = ExtResource("condition")
+stat_type = 2
+value = 4
+
+[sub_resource type="Resource" id="B_condition_2"]
+script = ExtResource("condition")
+stat_type = 1
+value = 3
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 6
+target = "chaos"
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "（意志≥4且脑力≥3）研究法阵，尝试借用法阵部分的力量。将此位面中所有角色的道具，以及商店中的道具全部弃置，然后从弃牌堆选择3张加入商店。"
+text_includes_effects = true
+conditions = Array[ExtResource("condition")]([SubResource("B_condition_1"), SubResource("B_condition_2")])
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1")])
+
+[sub_resource type="Resource" id="C_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -2
+
+[sub_resource type="Resource" id="C_eff_2"]
+script = ExtResource("effect")
+type = 0
+stat_type = 2
+value = -1
+
+[sub_resource type="Resource" id="C_eff_3"]
+script = ExtResource("effect")
+type = 1
+resource_type = 5
+value = 10
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "那些觊觎者的尸骸才是你的目标。体能-2，意志-1，魔尘+10."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("C_eff_1"), SubResource("C_eff_2"), SubResource("C_eff_3")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C")])
+id = 4
+source = 378
+name = "混沌法阵"
+description = "你在一处废弃祭坛的中央，发现了一个扩张的扭曲法阵。你能感觉到，这无主法阵已经引来无数觊觎者，但无一人能将其占为己有。"

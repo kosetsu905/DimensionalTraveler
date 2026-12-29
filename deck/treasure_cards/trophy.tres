@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "第4轮及以后，获得此宝物时，你需要选择一项：让游戏立即结束，结算分数；或者，你弃置这件宝物，重新抽1张。"
+id = 7
+source = 669
+name = "胜利者奖杯"
+description = "金色的奖杯，闪耀的光芒令人不禁挺起胸膛。"
+points = 80

@@ -75,3 +75,4 @@ options = Array[ExtResource("1_jf8uj")]([SubResource("Resource_opymu"), SubResou
 id = 2
 name = "与恐龙相遇"
 description = "你穿越到一片密林， 见到巨大的恐龙种群正在啃食植物。 这时， 一只凶猛的肉食恐龙袭击了这些食草恐龙的集群， 看起来是准备饱餐一顿。"
+source = 210

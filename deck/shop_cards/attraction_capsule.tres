@@ -1,0 +1,33 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_6"]
+script = ExtResource("cost")
+resource_type = 6
+amount = 1
+
+[sub_resource type="Resource" id="price_1_4"]
+script = ExtResource("cost")
+resource_type = 4
+amount = 1
+
+[sub_resource type="Resource" id="price_2_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 10
+
+[sub_resource type="Resource" id="payment"]
+script = ExtResource("cost")
+type = 2
+children = Array[ExtResource("cost")]([SubResource("price_0_6"), SubResource("price_1_4"), SubResource("price_2_0")])
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("payment")
+effect = "你可以通过1个次要动作，指定1个其他位面的角色穿梭到你所在的位面。"
+id = 12
+source = 552
+name = "位面吸引胶囊"
+description = "轻轻捏碎就能让一名同行过来陪你，居家旅行必备。"

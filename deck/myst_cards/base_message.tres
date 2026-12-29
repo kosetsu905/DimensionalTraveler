@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 6
+target = "base_message"
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "哦不！这一轮的剩余时间内，所有角色的通讯器和所有型号的额外联络器均不可使用。商店中的牌全部弃置。"
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A")])
+id = 12
+source = 433
+name = "来自基地的讯息"
+description = "正在你专心探索时，突然从通讯器中传来噩耗：基地受到风暴影响，将会断开和你们的联络。"

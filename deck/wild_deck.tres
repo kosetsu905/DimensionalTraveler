@@ -1,12 +1,26 @@
-[gd_resource type="Resource" script_class="CardPile" load_steps=7 format=3 uid="uid://djobv5mrgv2gg"]
+[gd_resource type="Resource" script_class="CardPile" load_steps=21 format=3 uid="uid://djobv5mrgv2gg"]
 
-[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="1_qdtpf"]
-[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="2_uhlvu"]
-[ext_resource type="Resource" uid="uid://bt7ef2vej57cx" path="res://deck/wild_cards/mysterious_totem.tres" id="2_vfsaa"]
-[ext_resource type="Resource" uid="uid://100d0xjt3ovq" path="res://deck/wild_cards/fallen_meteor.tres" id="3_mvujx"]
-[ext_resource type="Resource" uid="uid://3bfnec2i3ybl" path="res://deck/wild_cards/encounter_with_dinosaurs.tres" id="4_hw7ps"]
-[ext_resource type="Resource" uid="uid://behoqygsfahg4" path="res://deck/wild_cards/sea_storm.tres" id="5_ddorq"]
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="pile"]
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="card"]
+[ext_resource type="Resource" path="res://deck/wild_cards/ruins_of_civilization.tres" id="card_126"]
+[ext_resource type="Resource" path="res://deck/wild_cards/mysterious_totem.tres" id="card_132"]
+[ext_resource type="Resource" path="res://deck/wild_cards/fallen_meteor.tres" id="card_139"]
+[ext_resource type="Resource" path="res://deck/wild_cards/deep_sea_pearl.tres" id="card_145"]
+[ext_resource type="Resource" path="res://deck/wild_cards/mole_gift.tres" id="card_151"]
+[ext_resource type="Resource" path="res://deck/wild_cards/engraved_pottery.tres" id="card_158"]
+[ext_resource type="Resource" path="res://deck/wild_cards/black_tide.tres" id="card_165"]
+[ext_resource type="Resource" path="res://deck/wild_cards/mammoth_graveyard.tres" id="card_172"]
+[ext_resource type="Resource" path="res://deck/wild_cards/spirit_of_light.tres" id="card_179"]
+[ext_resource type="Resource" path="res://deck/wild_cards/traveler.tres" id="card_186"]
+[ext_resource type="Resource" path="res://deck/wild_cards/base_message.tres" id="card_191"]
+[ext_resource type="Resource" path="res://deck/wild_cards/election.tres" id="card_196"]
+[ext_resource type="Resource" path="res://deck/wild_cards/dark_cave.tres" id="card_204"]
+[ext_resource type="Resource" path="res://deck/wild_cards/encounter_with_dinosaurs.tres" id="card_210"]
+[ext_resource type="Resource" path="res://deck/wild_cards/safe_camp.tres" id="card_216"]
+[ext_resource type="Resource" path="res://deck/wild_cards/sea_storm.tres" id="card_222"]
+[ext_resource type="Resource" path="res://deck/wild_cards/tree_hollow.tres" id="card_228"]
+[ext_resource type="Resource" path="res://deck/wild_cards/rest_stop.tres" id="card_235"]
 
 [resource]
-script = ExtResource("2_uhlvu")
-cards = Array[ExtResource("1_qdtpf")]([ExtResource("2_vfsaa"), ExtResource("3_mvujx"), ExtResource("4_hw7ps"), ExtResource("4_hw7ps"), ExtResource("5_ddorq"), ExtResource("5_ddorq")])
+script = ExtResource("pile")
+cards = Array[ExtResource("card")]([ExtResource("card_126"), ExtResource("card_132"), ExtResource("card_139"), ExtResource("card_145"), ExtResource("card_151"), ExtResource("card_158"), ExtResource("card_165"), ExtResource("card_172"), ExtResource("card_179"), ExtResource("card_186"), ExtResource("card_191"), ExtResource("card_196"), ExtResource("card_204"), ExtResource("card_204"), ExtResource("card_210"), ExtResource("card_210"), ExtResource("card_216"), ExtResource("card_216"), ExtResource("card_222"), ExtResource("card_222"), ExtResource("card_228"), ExtResource("card_228"), ExtResource("card_235"), ExtResource("card_235")])

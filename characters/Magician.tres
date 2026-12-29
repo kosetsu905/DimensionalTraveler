@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 114
+id = 23
+name = "魔术师"
+description = "“来，看我变个魔术。”"
+Str = 5
+Int = 8
+Wil = 7
+skill = "每回合1次，你可以弃置1个道具，通过1个主要动作或次要动作，让1名角色在其下个回合把属性指示器换成一只新的绵羊。"

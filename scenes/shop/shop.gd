@@ -1,8 +1,8 @@
 extends Control
 
 const UI = preload("res://scenes/game/display.gd")
-const C = preload("res://six/catalog.gd")
-const Actions = preload("res://six/actions.gd")
+const C = preload("res://deck/catalog.gd")
+const Actions = preload("res://scenes/game/actions.gd")
 
 signal shortcut(path: Array)
 @onready var cards: HFlowContainer = $ScrollContainer/Cards

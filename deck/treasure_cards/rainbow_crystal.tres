@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "这件宝物计120分。"
+id = 12
+source = 690
+name = "七色水晶"
+description = "闪烁着彩虹色光芒的神奇水晶，显然是十分珍贵的奢侈品。"
+points = 120

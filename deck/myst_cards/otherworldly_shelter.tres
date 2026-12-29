@@ -57,3 +57,4 @@ options = Array[ExtResource("1_yrh4j")]([SubResource("Resource_y2v13"), SubResou
 id = 0
 name = "异界避难所"
 description = "你被一扇神秘传送门拉进了一座富丽堂皇的城堡， 城堡外阴云密布， 雷声阵阵。"
+source = 446

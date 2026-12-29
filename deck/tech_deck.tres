@@ -1,10 +1,26 @@
-[gd_resource type="Resource" script_class="CardPile" load_steps=5 format=3 uid="uid://cnipkykgtej6t"]
+[gd_resource type="Resource" script_class="CardPile" load_steps=21 format=3 uid="uid://cnipkykgtej6t"]
 
-[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="1_oqegh"]
-[ext_resource type="Resource" uid="uid://dsgor7hj763f0" path="res://deck/tech_cards/hacker_attack.tres" id="2_co7a2"]
-[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="2_ip6ir"]
-[ext_resource type="Resource" uid="uid://djo5x4vi3jpry" path="res://deck/tech_cards/salvage_in_the_mechanical_ruins.tres" id="3_b3hsh"]
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="pile"]
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="card"]
+[ext_resource type="Resource" path="res://deck/tech_cards/plane_monitor.tres" id="card_244"]
+[ext_resource type="Resource" path="res://deck/tech_cards/wormhole.tres" id="card_250"]
+[ext_resource type="Resource" path="res://deck/tech_cards/time_turbulence.tres" id="card_256"]
+[ext_resource type="Resource" path="res://deck/tech_cards/alien_obelisk.tres" id="card_263"]
+[ext_resource type="Resource" path="res://deck/tech_cards/dark_web.tres" id="card_269"]
+[ext_resource type="Resource" path="res://deck/tech_cards/cyber_center.tres" id="card_276"]
+[ext_resource type="Resource" path="res://deck/tech_cards/alien_junkyard.tres" id="card_283"]
+[ext_resource type="Resource" path="res://deck/tech_cards/cosmic_orchestra.tres" id="card_290"]
+[ext_resource type="Resource" path="res://deck/tech_cards/antique_shop.tres" id="card_297"]
+[ext_resource type="Resource" path="res://deck/tech_cards/traveler.tres" id="card_304"]
+[ext_resource type="Resource" path="res://deck/tech_cards/base_message.tres" id="card_309"]
+[ext_resource type="Resource" path="res://deck/tech_cards/election.tres" id="card_314"]
+[ext_resource type="Resource" path="res://deck/tech_cards/hacker_attack.tres" id="card_322"]
+[ext_resource type="Resource" path="res://deck/tech_cards/salvage_in_the_mechanical_ruins.tres" id="card_329"]
+[ext_resource type="Resource" path="res://deck/tech_cards/smugglers.tres" id="card_336"]
+[ext_resource type="Resource" path="res://deck/tech_cards/gravity_race.tres" id="card_343"]
+[ext_resource type="Resource" path="res://deck/tech_cards/secret_meeting.tres" id="card_350"]
+[ext_resource type="Resource" path="res://deck/tech_cards/rest_stop.tres" id="card_357"]
 
 [resource]
-script = ExtResource("2_ip6ir")
-cards = Array[ExtResource("1_oqegh")]([ExtResource("2_co7a2"), ExtResource("2_co7a2"), ExtResource("3_b3hsh"), ExtResource("3_b3hsh")])
+script = ExtResource("pile")
+cards = Array[ExtResource("card")]([ExtResource("card_244"), ExtResource("card_250"), ExtResource("card_256"), ExtResource("card_263"), ExtResource("card_269"), ExtResource("card_276"), ExtResource("card_283"), ExtResource("card_290"), ExtResource("card_297"), ExtResource("card_304"), ExtResource("card_309"), ExtResource("card_314"), ExtResource("card_322"), ExtResource("card_322"), ExtResource("card_329"), ExtResource("card_329"), ExtResource("card_336"), ExtResource("card_336"), ExtResource("card_343"), ExtResource("card_343"), ExtResource("card_350"), ExtResource("card_350"), ExtResource("card_357"), ExtResource("card_357")])

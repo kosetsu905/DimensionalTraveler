@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 54
+id = 11
+name = "窥视者"
+description = "她窥视着这个世界的一切……她需要强大的心理素质，否则很快就会崩溃。"
+Str = 5
+Int = 4
+Wil = 9
+skill = "你的回合开始时，可以把所有探索位面的牌堆最上面的1张牌变成明牌，那些明牌在你的回合结束时弃置。此外，你可以通过1个次要动作，选一个可以获得指示物的明牌事件，获得那个指示物。"

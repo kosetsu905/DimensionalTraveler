@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "获取时指定一项属性，该属性每次消耗减少 1，最低消耗 1。"
+id = 4
+source = 805
+name = "乐团指挥棒"
+description = ""
+points = 50

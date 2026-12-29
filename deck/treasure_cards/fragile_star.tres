@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "这件宝物计300分。但体能减少时需要弃置这件宝物。"
+id = 6
+source = 665
+name = "易碎星星"
+description = "薄如蝉翼的星辉晶体，美丽而脆弱。"
+points = 300

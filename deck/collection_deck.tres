@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="CardPile" load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="pile"]
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="card"]
+[ext_resource type="Resource" path="res://deck/collection_cards/cursed_bracelet.tres" id="card_801"]
+[ext_resource type="Resource" path="res://deck/collection_cards/cursed_purse.tres" id="card_802"]
+[ext_resource type="Resource" path="res://deck/collection_cards/cursed_lens.tres" id="card_803"]
+[ext_resource type="Resource" path="res://deck/collection_cards/cursed_saber.tres" id="card_804"]
+[ext_resource type="Resource" path="res://deck/collection_cards/baton.tres" id="card_805"]
+[ext_resource type="Resource" path="res://deck/collection_cards/ivory_coin.tres" id="card_806"]
+[ext_resource type="Resource" path="res://deck/collection_cards/travelers_flower.tres" id="card_807"]
+[ext_resource type="Resource" path="res://deck/collection_cards/travelers_song.tres" id="card_808"]
+[ext_resource type="Resource" path="res://deck/collection_cards/travelers_sword.tres" id="card_809"]
+[ext_resource type="Resource" path="res://deck/collection_cards/travelers_memory.tres" id="card_810"]
+
+[resource]
+script = ExtResource("pile")
+cards = Array[ExtResource("card")]([ExtResource("card_801"), ExtResource("card_802"), ExtResource("card_803"), ExtResource("card_804"), ExtResource("card_805"), ExtResource("card_806"), ExtResource("card_807"), ExtResource("card_808"), ExtResource("card_809"), ExtResource("card_810")])

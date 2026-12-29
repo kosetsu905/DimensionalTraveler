@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 69
+id = 14
+name = "狂战士"
+description = "战斗！战斗！不战斗，毋宁死！！！"
+Str = 8
+Int = 4
+Wil = 4
+skill = "你可以不进行体能※或意志※而改为使脑力-1；当你的脑力为1时，你拥有1个额外的次要动作，并且自己回合内有1次，可以抵消体能或意志下降。"

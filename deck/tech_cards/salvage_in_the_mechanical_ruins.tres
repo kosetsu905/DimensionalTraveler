@@ -95,3 +95,4 @@ options = Array[ExtResource("1_3dukg")]([SubResource("Resource_rfrxy"), SubResou
 id = 1
 name = "机械废墟回收"
 description = "你来到了一座废弃的自动化工厂， 大部分的设施都已经如同死去般寂静。 这时， 你注意到一台机器仍然在运转， 并且好像被什么东西卡住了。"
+source = 329

@@ -1,0 +1,79 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=16 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 6
+target = "draw_curse"
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "（需要支付10通货）使用通货交换受诅咒的藏品。抽1张“受诅咒的”藏品。"
+text_includes_effects = true
+currency_cost = 10
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1")])
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 6
+target = "draw_curse"
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "（需要交出诅咒指示物）你有对方感兴趣的物品。抽1张“受诅咒的”藏品。"
+text_includes_effects = true
+required_token = "诅咒"
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1")])
+
+[sub_resource type="Resource" id="C_eff_1"]
+script = ExtResource("effect")
+type = 6
+target = "sell_curse"
+
+[sub_resource type="Resource" id="C_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 0
+value = 15
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "处理受诅咒的藏品。弃置一件受诅咒的藏品，通货+15."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("C_eff_1"), SubResource("C_eff_2")])
+
+[sub_resource type="Resource" id="D_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 2
+value = -1
+
+[sub_resource type="Resource" id="D_eff_2"]
+script = ExtResource("effect")
+type = 0
+stat_type = 1
+value = -1
+
+[sub_resource type="Resource" id="D_eff_3"]
+script = ExtResource("effect")
+type = 1
+resource_type = 6
+value = 1
+
+[sub_resource type="Resource" id="D"]
+script = ExtResource("choice")
+text = "这个巫师的水晶球看起来不同凡响，收缴了。意志-1，脑力-1，奥术水晶+1."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("D_eff_1"), SubResource("D_eff_2"), SubResource("D_eff_3")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C"), SubResource("D")])
+id = 8
+source = 406
+name = "黑袍巫师的商店"
+description = "她声称店里都是好东西，定价合理，童叟无欺——都一样要付出代价。"

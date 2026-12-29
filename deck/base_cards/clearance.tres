@@ -9,3 +9,5 @@ name = "清仓大甩卖"
 description = "道具的通货价格减半，向下取整。"
 effect = 2
 amount = 2
+source = 720
+details = "现在商店中的所有道具所需的通货减半（向下取整）。"

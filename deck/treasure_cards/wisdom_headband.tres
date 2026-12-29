@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "你的脑力上限提高3点。此外，获得此宝物时增加3点脑力。"
+id = 0
+source = 641
+name = "智慧头饰"
+description = "可以戴在头上，增加你的智力，应该吧。至少戴上它的人都露出了智慧的眼神。"
+points = 80

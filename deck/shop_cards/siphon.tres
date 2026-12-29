@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 5
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("price_0_0")
+effect = "当你不在休息位面时，你可以通过1个主要动作，从休息位面的1名角色身上夺取1个高级资源，或5个基础资源。"
+id = 19
+source = 588
+name = "资源虹吸器"
+description = "偷偷吸走同行的工作成果？在这里这不是完全禁止的事项，只要你别被发现……"

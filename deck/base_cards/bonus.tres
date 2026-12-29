@@ -9,3 +9,5 @@ name = "奖金发放"
 description = "所有角色立即获得 20 通货。"
 effect = 0
 amount = 20
+source = 745
+details = "生效时立即结算，所有角色通货+20."

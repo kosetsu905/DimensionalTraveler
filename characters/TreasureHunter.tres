@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 19
+id = 4
+name = "盗宝者"
+description = "“这家伙老是把位面弄得乱七八糟的，得找个人把她看住才行。”"
+Str = 5
+Int = 5
+Wil = 4
+skill = "当你所在的位面只有你一名角色时，可以通过1个主要动作，在相应探索位面的牌堆中抽牌，直到可以获取宝物的事件出现，或者牌堆被抽空。如果抽到宝物事件，结算之。"

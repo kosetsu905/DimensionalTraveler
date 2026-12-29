@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "每次你的回合开始，若你在自然位面，则可以使你的原石+1."
+id = 3
+source = 653
+name = "微型刷石机"
+description = "微缩的模型，里面有水和岩浆，并且永远也不会用完。"
+points = 80

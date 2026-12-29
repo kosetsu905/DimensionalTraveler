@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 6
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("price_0_0")
+effect = "你可以通过1个主要动作或次要动作，使1名角色失去通讯器指示物。这件道具从商店或商店牌堆中弃置时，所有角色失去通讯器指示物。"
+id = 5
+source = 516
+name = "信号干扰器"
+description = "可以发出干扰信号的电波，一些任务中有奇效。不过，使用的时候可不要离得太近，否则基地的信号也会被干扰……"

@@ -1,0 +1,105 @@
+extends RefCounted
+
+const C = preload("res://deck/catalog.gd")
+const Effect = EventCardEffect.Type
+const NONE = EventCardOption.StatType.NONE
+
+
+static func eligible(g, id: int, opt: EventCardOption) -> bool:
+	var satisfied := 0
+	for test: EventCardCondition in opt.conditions:
+		var value: int = g.check_value(id, test.stat_type)
+		if test.operator == EventCardCondition.OperatorType.GE:
+			satisfied += int(value >= test.value)
+		else:
+			satisfied += int(value <= test.value)
+	if satisfied < (1 if opt.any_condition else opt.conditions.size()):
+		return false
+	if opt.required_token and not g.has_token(id, opt.required_token):
+		return false
+	var money: Array = g.players[id].wallet
+	if opt.currency_cost or opt.dust_cost:
+		return (opt.currency_cost > 0 and money[0] >= opt.currency_cost) or (opt.dust_cost > 0 and money[5] >= opt.dust_cost)
+	return true
+
+
+static func options(g, id: int, card: int, failed := []) -> Array:
+	var out := []
+	var data := C.card(card)
+	for i in data.options.size():
+		var letter := char(65 + i)
+		var key: String = data.name + letter
+		var ok: bool = key not in failed and eligible(g, id, data.asset.options[i])
+		var label: String = letter + "　" + data.options[i]
+		if not ok:
+			label = ("已失败 · " if key in failed else "条件不符 · ") + label
+		out.append(g.option(label, key, "", ok))
+	return out
+
+
+static func run(g, id: int, card: int) -> void:
+	var failed := []
+	var data := C.card(card)
+	while true:
+		var opts := options(g, id, card, failed)
+		if not opts.any(func(o): return o.enabled):
+			g.say("没有可执行的选项")
+			return
+		var key: String = await g.ask(id, data.name, opts, data.flavor, "event")
+		if g.finished:
+			return
+		var opt: EventCardOption = data.asset.options[key.unicode_at(key.length() - 1) - 65]
+		g.say("%s 选择 %s" % [g.players[id].name, key])
+		var passed := true
+		for stat in [opt.stat_check, opt.second_check]:
+			if stat != NONE and not await g.random_check(id, stat):
+				passed = false
+				break
+		if not passed and opt.fail_effects.is_empty():
+			failed.append(key)
+			continue
+		if passed:
+			await pay(g, id, opt)
+		for effect in opt.success_effects if passed else opt.fail_effects:
+			if g.finished:
+				return
+			await apply_effect(g, id, effect)
+		return
+
+
+static func pay(g, id: int, opt: EventCardOption) -> void:
+	if opt.required_token and not opt.keep_token:
+		g.clear_token(id, opt.required_token)
+	if opt.currency_cost or opt.dust_cost:
+		var costs := []
+		for pair in [[0, opt.currency_cost], [5, opt.dust_cost]]:
+			if pair[1] and g.players[id].wallet[pair[0]] >= pair[1]:
+				costs.append(g.option("%s ×%d" % [C.RESOURCES[pair[0]], pair[1]], pair))
+		var paid = await g.ask(id, "支付费用", costs) if costs.size() > 1 else costs[0].value
+		g.resource(id, paid[0], -paid[1])
+
+
+static func apply_effect(g, id: int, effect: EventCardEffect) -> void:
+	var value: int = effect.value
+	if effect.dice_count:
+		value *= g.roll(effect.dice_count, effect.dice_sides)
+	match effect.type:
+		Effect.STAT:
+			if value < 0:
+				await g.hurt(id, effect.stat_type, -value)
+			else:
+				g.adjust(id, effect.stat_type, value)
+		Effect.RESOURCE:
+			g.award(id, effect.resource_type, value)
+		Effect.PLANE:
+			await g.travel(id, effect.plane)
+		Effect.TOKEN:
+			g.give_token(id, effect.target)
+		Effect.CLEAR_TOKEN:
+			g.clear_token(id, effect.target)
+		Effect.COLLECT:
+			await g.collect(id, effect.target)
+		Effect.TREASURE:
+			await g.reward(id, C.TREASURE)
+		Effect.SPECIAL:
+			assert(false, "缺少特殊结算 " + effect.target)

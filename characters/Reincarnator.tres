@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 94
+id = 19
+name = "轮回者"
+description = "如果失败了，就再推演一次，直到成功为止。"
+Str = 3
+Int = 5
+Wil = 7
+skill = "每回合1次，你探索的事件结算后，你可以通过一个主要动作，或弃置1个任意基础资源并通过1个次要动作，再结算1次该事件。在这次结算中，你可以指定1个属性在检定时临时提高2点。"

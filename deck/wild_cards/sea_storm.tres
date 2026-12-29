@@ -59,3 +59,4 @@ options = Array[ExtResource("1_h6rua")]([SubResource("Resource_a2evs"), SubResou
 id = 3
 name = "海上风暴"
 description = "你乘上一叶小船， 航行在海面上。 忽然海上狂风大作， 雷鸣电闪， 看来大事不妙了……"
+source = 222

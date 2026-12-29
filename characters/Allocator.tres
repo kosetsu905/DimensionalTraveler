@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 59
+id = 12
+name = "分配师"
+description = "“嗯……这个往这边挪一点，那个也稍稍拿过来一点……”是的，她有强迫症。"
+Str = 5
+Int = 7
+Wil = 6
+skill = "每个事件中有1次，进行属性检定时，你可以使一个属性临时提高3点，其余属性合计减少相应数值，检定后其余属性合计恢复1d3."

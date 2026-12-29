@@ -1,10 +1,26 @@
-[gd_resource type="Resource" script_class="CardPile" load_steps=5 format=3 uid="uid://dp854numu6scj"]
+[gd_resource type="Resource" script_class="CardPile" load_steps=21 format=3 uid="uid://dp854numu6scj"]
 
-[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="1_vfbla"]
-[ext_resource type="Resource" uid="uid://7ij5tn1h1miw" path="res://deck/myst_cards/otherworldly_shelter.tres" id="2_3puwg"]
-[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="2_ubq4w"]
-[ext_resource type="Resource" uid="uid://b4j1wi3neryvi" path="res://deck/myst_cards/the_temptation_of_the_grimoire.tres" id="3_ces74"]
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="pile"]
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="card"]
+[ext_resource type="Resource" path="res://deck/myst_cards/elder_god.tres" id="card_366"]
+[ext_resource type="Resource" path="res://deck/myst_cards/empty_room.tres" id="card_372"]
+[ext_resource type="Resource" path="res://deck/myst_cards/chaos_ritual.tres" id="card_378"]
+[ext_resource type="Resource" path="res://deck/myst_cards/ghost_market.tres" id="card_385"]
+[ext_resource type="Resource" path="res://deck/myst_cards/crying_girl.tres" id="card_392"]
+[ext_resource type="Resource" path="res://deck/myst_cards/witch_hunter.tres" id="card_399"]
+[ext_resource type="Resource" path="res://deck/myst_cards/wizard_shop.tres" id="card_406"]
+[ext_resource type="Resource" path="res://deck/myst_cards/black_lake.tres" id="card_414"]
+[ext_resource type="Resource" path="res://deck/myst_cards/angels_blessing.tres" id="card_421"]
+[ext_resource type="Resource" path="res://deck/myst_cards/traveler.tres" id="card_428"]
+[ext_resource type="Resource" path="res://deck/myst_cards/base_message.tres" id="card_433"]
+[ext_resource type="Resource" path="res://deck/myst_cards/election.tres" id="card_438"]
+[ext_resource type="Resource" path="res://deck/myst_cards/otherworldly_shelter.tres" id="card_446"]
+[ext_resource type="Resource" path="res://deck/myst_cards/divination.tres" id="card_452"]
+[ext_resource type="Resource" path="res://deck/myst_cards/the_temptation_of_the_grimoire.tres" id="card_458"]
+[ext_resource type="Resource" path="res://deck/myst_cards/blood_altar.tres" id="card_466"]
+[ext_resource type="Resource" path="res://deck/myst_cards/witch_request.tres" id="card_473"]
+[ext_resource type="Resource" path="res://deck/myst_cards/rest_stop.tres" id="card_481"]
 
 [resource]
-script = ExtResource("2_ubq4w")
-cards = Array[ExtResource("1_vfbla")]([ExtResource("2_3puwg"), ExtResource("2_3puwg"), ExtResource("3_ces74"), ExtResource("3_ces74")])
+script = ExtResource("pile")
+cards = Array[ExtResource("card")]([ExtResource("card_366"), ExtResource("card_372"), ExtResource("card_378"), ExtResource("card_385"), ExtResource("card_392"), ExtResource("card_399"), ExtResource("card_406"), ExtResource("card_414"), ExtResource("card_421"), ExtResource("card_428"), ExtResource("card_433"), ExtResource("card_438"), ExtResource("card_446"), ExtResource("card_446"), ExtResource("card_452"), ExtResource("card_452"), ExtResource("card_458"), ExtResource("card_458"), ExtResource("card_466"), ExtResource("card_466"), ExtResource("card_473"), ExtResource("card_473"), ExtResource("card_481"), ExtResource("card_481")])

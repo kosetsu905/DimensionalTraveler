@@ -20,7 +20,7 @@ func _ready() -> void:
 
 func _init_from_character():
 	name_label.text = character.name
-	description_label.text = character.description
+	description_label.text = character.skill if character.skill else character.description
 	str_label.text = "体能： %d" % character.Str
 	int_label.text = "脑力： %d" % character.Int
 	wil_label.text = "意志： %d" % character.Wil

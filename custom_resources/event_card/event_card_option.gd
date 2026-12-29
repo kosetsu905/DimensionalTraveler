@@ -1,11 +1,18 @@
 class_name EventCardOption
 extends Resource
 
-@export var text: String
+@export_multiline var text: String
+@export var text_includes_effects := false
 @export var conditions: Array[EventCardCondition]
 
 enum StatType{STR_CURRENT, INT_CURRENT, WIL_CURRENT, NONE}
-@export var stat_check: StatType
+@export var stat_check: StatType = StatType.NONE
+@export var second_check: StatType = StatType.NONE
+@export var any_condition := false
+@export var required_token := ""
+@export var keep_token := false
+@export var currency_cost := 0
+@export var dust_cost := 0
 
 @export var success_effects: Array[EventCardEffect]
 @export var fail_effects: Array[EventCardEffect]
@@ -23,6 +30,8 @@ func get_stat_check_name() -> String:
 
 
 func _to_string() -> String:
+	if text_includes_effects:
+		return text
 	var _text := ""
 	var _strings: PackedStringArray = []
 	if stat_check != StatType.NONE:

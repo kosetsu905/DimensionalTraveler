@@ -1,0 +1,70 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 4
+target = "旅人之花"
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "（需要交出旅人指示物且脑力※）文明在日升日落中诞生又覆灭，唯有时间永恒不变。她交给你一朵花，随后微笑着消失在阳光之中。获得藏品“旅人之花”。"
+text_includes_effects = true
+required_token = "旅人"
+stat_check = 1
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1")])
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = 4
+
+[sub_resource type="Resource" id="B_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 2
+value = 1
+
+[sub_resource type="Resource" id="B_eff_3"]
+script = ExtResource("effect")
+type = 1
+resource_type = 0
+value = 10
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "（需要交出旅人指示物）我想休息一会，附近有歇脚的地方吗？她带你来到一间小屋，看起来像是她的住所。体能+4，荒野结晶+1，通货+10."
+text_includes_effects = true
+required_token = "旅人"
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1"), SubResource("B_eff_2"), SubResource("B_eff_3")])
+
+[sub_resource type="Resource" id="C_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -1
+
+[sub_resource type="Resource" id="C_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 1
+value = 3
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "问她这里的路该怎么走。体能-1，原石+3."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("C_eff_1"), SubResource("C_eff_2")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C")])
+id = 10
+source = 179
+name = "光中的精灵"
+description = "你遇到了一位沐浴在阳光中的精灵，她头戴花环，似乎在虔诚地祈祷着什么。"

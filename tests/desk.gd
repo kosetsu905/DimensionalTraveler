@@ -1,8 +1,8 @@
 extends Node
 
 # 自动化测试在房主桌上驱动同一套选择。只替换座次、牌序和随机种子。
-const C = preload("res://six/catalog.gd")
-const Session = preload("res://six/session.gd")
+const C = preload("res://deck/catalog.gd")
+const Session = preload("res://scenes/game/session.gd")
 const A := 101
 const B := 202
 const D := 303

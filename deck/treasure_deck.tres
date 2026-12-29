@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="CardPile" load_steps=18 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="pile"]
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="card"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/wisdom_headband.tres" id="card_641"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/exoskeleton.tres" id="card_645"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/necklace.tres" id="card_649"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/stone_generator.tres" id="card_653"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/android_heart.tres" id="card_657"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/comet_tail.tres" id="card_661"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/fragile_star.tres" id="card_665"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/trophy.tres" id="card_669"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/lizard_tail.tres" id="card_673"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/cross.tres" id="card_677"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/regret_pill.tres" id="card_681"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/portal.tres" id="card_685"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/rainbow_crystal.tres" id="card_690"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/storage_ring.tres" id="card_694"]
+[ext_resource type="Resource" path="res://deck/treasure_cards/loan.tres" id="card_698"]
+
+[resource]
+script = ExtResource("pile")
+cards = Array[ExtResource("card")]([ExtResource("card_641"), ExtResource("card_645"), ExtResource("card_649"), ExtResource("card_653"), ExtResource("card_657"), ExtResource("card_661"), ExtResource("card_665"), ExtResource("card_669"), ExtResource("card_673"), ExtResource("card_677"), ExtResource("card_681"), ExtResource("card_685"), ExtResource("card_690"), ExtResource("card_690"), ExtResource("card_694"), ExtResource("card_694"), ExtResource("card_698"), ExtResource("card_698")])

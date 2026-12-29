@@ -1,0 +1,42 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 6
+target = "election"
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "趁此机会建言献策。如果有生效中的基地事件，可以弃置其中1张，抽1张新的基地事件。"
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1")])
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 1
+resource_type = 0
+value = 15
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "先把鸡蛋领了再走。通货+15."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1")])
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "不感兴趣。"
+text_includes_effects = true
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C")])
+id = 13
+source = 438
+name = "基地选举"
+description = "你收到基地即将选举全新领导人的消息，可以远程参与一下，据说还有鸡蛋领。"

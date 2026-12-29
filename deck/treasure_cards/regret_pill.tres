@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "仅1次，可以通过1个主要动作或次要动作，结算任意探索位面弃牌堆中的1个事件。结算“魔女的委托”后，重新变成可用状态。"
+id = 10
+source = 681
+name = "后悔药"
+description = "只能喝一次，有传说称，制作后悔药的材料包含少女的眼泪。"
+points = 80

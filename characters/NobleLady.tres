@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 24
+id = 5
+name = "贵族小姐"
+description = "贵族家的大小姐奢侈惯了，看不上眼的东西都得换掉。这种时候，她的仆人一般会帮她办理退货……"
+Str = 4
+Int = 8
+Wil = 7
+skill = "你可以在任何位面通过1个次要动作，弃置商店里的1张牌。然后，若你在休息位面，则可以得到购买那件道具所需的资源（有多种付费方式时选择其中1种）。"

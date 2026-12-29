@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 74
+id = 15
+name = "熊孩子"
+description = "她总是弄坏一些东西，像这样的小鬼总得有人来教训一下她。"
+Str = 6
+Int = 5
+Wil = 7
+skill = "你可以通过1个次要动作，弃置相同位面的角色的1件道具。被弃置道具的角色可以使你的体能-1，然后再夺取你最多5通货。"

@@ -59,3 +59,4 @@ options = Array[ExtResource("1_jkgjh")]([SubResource("Resource_e7xkr"), SubResou
 id = 1
 name = "坠落的陨石"
 description = "草原之中， 一颗陨石坠落， 引发了大火， 但你知道陨石可能带来稀有的矿藏。"
+source = 139

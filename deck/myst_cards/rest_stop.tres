@@ -1,0 +1,47 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 2
+plane = 0
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "当然。回到休息位面。"
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1")])
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 3
+target = "通讯器"
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "我现在状态很好，暂时不需要了，不过帮我充下电吧。将已使用的通讯器充能。"
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1")])
+
+[sub_resource type="Resource" id="C_eff_1"]
+script = ExtResource("effect")
+type = 6
+target = "rest_shop"
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "我想看看最近有没有什么好货。购买或弃置商店里的一张牌。"
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("C_eff_1")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C")])
+id = 17
+source = 481
+name = "位面休息站"
+description = "你来到了基地在各个位面设置的休息站，这里的工作人员问你需不需要休息。"

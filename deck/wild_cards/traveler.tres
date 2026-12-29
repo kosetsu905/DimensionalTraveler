@@ -1,0 +1,25 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 3
+target = "旅人"
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "这是……？获得1个旅人指示物。"
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A")])
+id = 11
+source = 186
+name = "穿越时空的旅人"
+description = "你在穿梭中遇到了一名传说级的前辈，她交给你一枚信物，告诉你迷茫的时候可以带着这枚信物寻找她的朋友，随后她便消失在无尽的时空之中。"

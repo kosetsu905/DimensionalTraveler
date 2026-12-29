@@ -3,6 +3,8 @@ class_name CharacterStats
 
 signal stats_changed
 
+@export var source: int
+@export_multiline var skill: String
 @export var id: int
 @export var name: String
 @export var description: String

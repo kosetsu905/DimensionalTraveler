@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "获得时立刻+25通货，3个回合后-40通货（最低为0）。"
+id = 14
+source = 698
+name = "高利贷款单"
+description = "混在各色文件中的贷款单，当你意识到签下什么时，为时已晚。"
+points = 80

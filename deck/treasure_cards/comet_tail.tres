@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="ItemStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/item_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = "你可以通过1个次要动作使魔尘+2，之后若你在神秘位面，还可以使意志-2，进行1次额外的探索。"
+id = 5
+source = 661
+name = "彗星的拖尾"
+description = "许多人认为彗星是不祥的征兆，不过从来没有实证，倒是散落的星尘值得好好收集一番。"
+points = 80

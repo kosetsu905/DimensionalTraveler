@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BaseEventStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/base_event/base_event_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = 7
+details = "现在在休息位面以外的位面，每回合有1次，传送可以不占用动作，也不消耗通讯器，但需要使自己的任意属性-1."
+id = 1008
+source = 716
+name = "紧急传送"
+description = "现在在休息位面以外的位面，每回合有1次，传送可以不占用动作，也不消耗通讯器，但需要使自己的任意属性-1."

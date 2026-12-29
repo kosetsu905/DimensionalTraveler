@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_5"]
+script = ExtResource("cost")
+resource_type = 5
+amount = 4
+
+[sub_resource type="Resource" id="price_1_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 8
+
+[sub_resource type="Resource" id="payment"]
+script = ExtResource("cost")
+type = 2
+children = Array[ExtResource("cost")]([SubResource("price_0_5"), SubResource("price_1_0")])
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("payment")
+effect = "通过1个主要动作或1个次要动作，夺取相同位面的角色的1件道具。"
+id = 20
+source = 593
+name = "空间口袋"
+description = "深不见底的口袋，据说能从里面掏出来好东西？"

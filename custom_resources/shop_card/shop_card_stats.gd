@@ -1,8 +1,7 @@
-extends CardStats
+extends ItemStats
 class_name ShopCardStats
 
 @export var cost: ShopCardCost
-@export var effect: String
 
 
 func get_cost_string(currency_divisor := 1) -> String:

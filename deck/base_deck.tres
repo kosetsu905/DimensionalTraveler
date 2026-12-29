@@ -1,12 +1,21 @@
-[gd_resource type="Resource" script_class="CardPile" load_steps=7 format=3]
+[gd_resource type="Resource" script_class="CardPile" load_steps=16 format=3]
 
-[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="1_pile"]
-[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="2_card"]
-[ext_resource type="Resource" path="res://deck/base_cards/bonus.tres" id="3_bonus"]
-[ext_resource type="Resource" path="res://deck/base_cards/leisure.tres" id="4_leisure"]
-[ext_resource type="Resource" path="res://deck/base_cards/clearance.tres" id="5_clearance"]
-[ext_resource type="Resource" path="res://deck/base_cards/aroma.tres" id="6_aroma"]
+[ext_resource type="Script" path="res://custom_resources/card_pile.gd" id="pile"]
+[ext_resource type="Script" path="res://custom_resources/card_stats.gd" id="card"]
+[ext_resource type="Resource" path="res://deck/base_cards/logistics.tres" id="card_704"]
+[ext_resource type="Resource" path="res://deck/base_cards/age_of_sail.tres" id="card_708"]
+[ext_resource type="Resource" path="res://deck/base_cards/popular_shuttles.tres" id="card_712"]
+[ext_resource type="Resource" path="res://deck/base_cards/emergency_return.tres" id="card_716"]
+[ext_resource type="Resource" path="res://deck/base_cards/clearance.tres" id="card_720"]
+[ext_resource type="Resource" path="res://deck/base_cards/leisure.tres" id="card_724"]
+[ext_resource type="Resource" path="res://deck/base_cards/aroma.tres" id="card_728"]
+[ext_resource type="Resource" path="res://deck/base_cards/tight_schedule.tres" id="card_732"]
+[ext_resource type="Resource" path="res://deck/base_cards/business_expansion.tres" id="card_736"]
+[ext_resource type="Resource" path="res://deck/base_cards/disaster_tracking.tres" id="card_740"]
+[ext_resource type="Resource" path="res://deck/base_cards/bonus.tres" id="card_745"]
+[ext_resource type="Resource" path="res://deck/base_cards/treasure_box.tres" id="card_749"]
+[ext_resource type="Resource" path="res://deck/base_cards/giveaway.tres" id="card_753"]
 
 [resource]
-script = ExtResource("1_pile")
-cards = Array[ExtResource("2_card")]([ExtResource("3_bonus"), ExtResource("3_bonus"), ExtResource("4_leisure"), ExtResource("5_clearance"), ExtResource("6_aroma")])
+script = ExtResource("pile")
+cards = Array[ExtResource("card")]([ExtResource("card_704"), ExtResource("card_708"), ExtResource("card_712"), ExtResource("card_716"), ExtResource("card_720"), ExtResource("card_724"), ExtResource("card_728"), ExtResource("card_732"), ExtResource("card_736"), ExtResource("card_740"), ExtResource("card_745"), ExtResource("card_745"), ExtResource("card_749"), ExtResource("card_749"), ExtResource("card_753"), ExtResource("card_753")])

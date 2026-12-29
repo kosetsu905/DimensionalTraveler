@@ -1,0 +1,12 @@
+[gd_resource type="Resource" script_class="BaseEventStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/base_event/base_event_stats.gd" id="card"]
+
+[resource]
+script = ExtResource("card")
+effect = 4
+details = "现在1次购买可以最多购买3件道具，并且，交易可以在任意位面进行，还可以指定任意位面的角色作为交易对象。"
+id = 1005
+source = 704
+name = "物流网络优化"
+description = "现在1次购买可以最多购买3件道具，并且，交易可以在任意位面进行，还可以指定任意位面的角色作为交易对象。"

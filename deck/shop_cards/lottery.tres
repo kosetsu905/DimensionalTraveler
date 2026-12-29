@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 10
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("price_0_0")
+effect = "你的回合结束时弃置这张牌。当这张牌被弃置时，弃置这张牌的角色通货+2d10."
+id = 28
+source = 634
+name = "彩票超级大奖"
+description = "人人都觉得自己能中大奖，不过中大奖的人终究还是少数。比起直接购买，或许从地上捡的彩票更具性价比……"

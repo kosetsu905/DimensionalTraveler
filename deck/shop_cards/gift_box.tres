@@ -1,0 +1,18 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=4 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 4
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("price_0_0")
+effect = "获得时立即使用，获得商店里的另一件物品。"
+id = 26
+source = 623
+name = "礼物包装盒"
+description = "贵重的礼物适合装在这个里面。"

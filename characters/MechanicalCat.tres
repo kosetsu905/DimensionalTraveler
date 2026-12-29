@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 99
+id = 20
+name = "机械猫娘"
+description = "喵～谁不喜欢一只可爱的猫咪呢？如果她还有一个能掏出各种道具的口袋就更好了！"
+Str = 6
+Int = 9
+Wil = 7
+skill = "你可以在任何位面通过1个次要动作进行购买。"

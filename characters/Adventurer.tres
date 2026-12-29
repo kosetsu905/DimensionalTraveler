@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 14
+id = 3
+name = "冒险家"
+description = "真正的冒险家总是做好了任何准备！"
+Str = 8
+Int = 8
+Wil = 8
+skill = "你在探索位面也同样可以用1个主要动作或次要动作进行充能。"

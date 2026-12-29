@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 8
+
+[sub_resource type="Resource" id="price_1_1"]
+script = ExtResource("cost")
+resource_type = 1
+amount = 1
+
+[sub_resource type="Resource" id="payment"]
+script = ExtResource("cost")
+type = 2
+children = Array[ExtResource("cost")]([SubResource("price_0_0"), SubResource("price_1_1")])
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("payment")
+effect = "可以通过1个主要动作或次要动作，设置在你指定的位面。当有角色进入该位面或离开该位面时触发，该角色体能-2，这张牌弃置。"
+id = 18
+source = 582
+name = "捕兽陷阱"
+description = "用来抓捕猛兽的陷阱工具，不过抓住的也不一定是猛兽。"

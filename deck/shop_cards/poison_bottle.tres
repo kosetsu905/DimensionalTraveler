@@ -1,0 +1,28 @@
+[gd_resource type="Resource" script_class="ShopCardStats" load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/shop_card/shop_card_cost.gd" id="cost"]
+
+[sub_resource type="Resource" id="price_0_0"]
+script = ExtResource("cost")
+resource_type = 0
+amount = 5
+
+[sub_resource type="Resource" id="price_1_5"]
+script = ExtResource("cost")
+resource_type = 5
+amount = 1
+
+[sub_resource type="Resource" id="payment"]
+script = ExtResource("cost")
+type = 2
+children = Array[ExtResource("cost")]([SubResource("price_0_0"), SubResource("price_1_5")])
+
+[resource]
+script = ExtResource("card")
+cost = SubResource("payment")
+effect = "通过1个主要动作或1个次要动作，使相同位面的1名角色体能-3，意志-3. 这件道具从商店或商店牌堆中弃置时，所有角色体能-1，意志-1."
+id = 6
+source = 521
+name = "绿色毒气瓶"
+description = "危险化学品，务必要好好保管，一旦泄露，后果不可估量……"

@@ -1,0 +1,74 @@
+[gd_resource type="Resource" script_class="EventCardStats" load_steps=15 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_stats.gd" id="card"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_option.gd" id="choice"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_effect.gd" id="effect"]
+[ext_resource type="Script" path="res://custom_resources/event_card/event_card_condition.gd" id="condition"]
+
+[sub_resource type="Resource" id="A_eff_1"]
+script = ExtResource("effect")
+type = 3
+target = "诅咒"
+
+[sub_resource type="Resource" id="A_eff_2"]
+script = ExtResource("effect")
+type = 2
+plane = 3
+
+[sub_resource type="Resource" id="A"]
+script = ExtResource("choice")
+text = "让风雨来的更猛烈些吧！你被卷入了漩涡。获得诅咒指示物，穿梭到神秘位面。"
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("A_eff_1"), SubResource("A_eff_2")])
+
+[sub_resource type="Resource" id="B_condition_1"]
+script = ExtResource("condition")
+stat_type = 0
+value = 6
+
+[sub_resource type="Resource" id="B_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -2
+
+[sub_resource type="Resource" id="B_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 2
+value = 1
+dice_count = 1
+dice_sides = 2
+
+[sub_resource type="Resource" id="B"]
+script = ExtResource("choice")
+text = "（体能≥6）赶快渡河，否则就没机会了。体能-2，荒野结晶+1d2."
+text_includes_effects = true
+conditions = Array[ExtResource("condition")]([SubResource("B_condition_1")])
+success_effects = Array[ExtResource("effect")]([SubResource("B_eff_1"), SubResource("B_eff_2")])
+
+[sub_resource type="Resource" id="C_eff_1"]
+script = ExtResource("effect")
+type = 0
+stat_type = 0
+value = -1
+
+[sub_resource type="Resource" id="C_eff_2"]
+script = ExtResource("effect")
+type = 1
+resource_type = 1
+value = 1
+
+[sub_resource type="Resource" id="C"]
+script = ExtResource("choice")
+text = "在河边捡几颗好看的鹅卵石，然后赶紧跑吧。体能-1，原石+1."
+text_includes_effects = true
+success_effects = Array[ExtResource("effect")]([SubResource("C_eff_1"), SubResource("C_eff_2")])
+
+[resource]
+script = ExtResource("card")
+options = Array[ExtResource("choice")]([SubResource("A"), SubResource("B"), SubResource("C")])
+id = 8
+source = 165
+name = "黑潮"
+description = "你来到了一条河边。此时已是乌云密布，河水猛烈地拍打着河岸，大自然正向你展示着祂的伟力。"

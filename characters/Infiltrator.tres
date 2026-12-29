@@ -1,0 +1,14 @@
+[gd_resource type="Resource" script_class="CharacterStats" load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://custom_resources/character_stats.gd" id="role"]
+
+[resource]
+script = ExtResource("role")
+source = 84
+id = 17
+name = "潜入者"
+description = "优秀的潜入任务执行者，常常需要断绝所有的退路。"
+Str = 5
+Int = 6
+Wil = 5
+skill = "你可以弃置1个通讯器指示物，不消耗动作进行1次额外的探索。不持有通讯器时，每次你的属性减少，需要减少的值额外上升1，并且你可以使用次要动作进行探索。"

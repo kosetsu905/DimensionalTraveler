@@ -9,3 +9,5 @@ name = "放松香氛"
 description = "返航或在基地开始回合时，三项属性各 +2。"
 effect = 3
 amount = 2
+source = 728
+details = "当你回到休息位面时，或是你在休息位面开始你的回合时，你的所有属性恢复2点。"

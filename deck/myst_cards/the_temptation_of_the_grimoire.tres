@@ -97,3 +97,4 @@ options = Array[ExtResource("1_q8imj")]([SubResource("Resource_nlm1c"), SubResou
 id = 1
 name = "魔典的诱惑"
 description = "一本漂浮的魔典正在向你低语， 它说它能给你无尽的知识， 只要你将它打开……"
+source = 458

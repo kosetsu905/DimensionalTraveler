@@ -1,0 +1,112 @@
+extends RefCounted
+
+const C = preload("res://deck/catalog.gd")
+const MAIN := "主要动作"
+const SUB := "次要动作"
+const BOTH := [SUB, MAIN]
+
+
+# 路径的每一级都只影响本地导航。最后一级明确列出动作，哪怕只剩一个选项。
+static func add(g, out: Array, path: Array, kind: String, arg = null, costs := BOTH, hint := "", ok := true) -> void:
+	for cost in costs:
+		if (cost == MAIN and g.main == 0) or (cost == SUB and g.sub == 0):
+			continue
+		out.append(g.option(path + [cost], {"kind": kind, "arg": arg, "cost": cost}, hint, ok))
+
+
+static func label(g, id: int) -> String:
+	var p = g.players[id]
+	return "%s · %s" % [p.name, p.role]
+
+
+static func card_label(id: int) -> String:
+	return "%s  #%d" % [C.title(id), id]
+
+
+static func moves(g) -> Array:
+	var out := []
+	var id: int = g.turn
+	var p = g.players[id]
+	var base: bool = p.plane == C.BASE
+	if base:
+		for plane in [C.WILD, C.TECH, C.MYST]:
+			add(g, out, ["传送", C.PLANES[plane]], "travel", plane)
+		purchase_options(g, out, id)
+		for stat in 3:
+			add(g, out, ["休息", C.STATS[stat] + " +5"], "rest", stat, BOTH, "恢复至多 5 点，不超过上限")
+	else:
+		if g.has_token(id, "通讯器"):
+			add(g, out, ["传送", "返回休息位面"], "travel", C.BASE, BOTH, "消耗通讯器")
+		add(g, out, ["探索"], "explore", null, [MAIN], "公开并结算当前位面的事件")
+	if not g.has_token(id, "通讯器"):
+		if base:
+			add(g, out, ["充能"], "charge")
+		elif p.role == "冒险家":
+			add(g, out, ["技能", "异地充能"], "charge")
+	for card in p.bag:
+		item_options(g, out, id, card)
+	out.append(g.option("回合结束", {"kind": "end"}))
+	return out
+
+
+static func purchase_options(g, out: Array, id: int) -> void:
+	for card in g.shelf:
+		for price in C.quotes(card, g.enabled("清仓大甩卖")):
+			var ok := C.afford(g.players[id].wallet, price)
+			add(g, out, ["购买", card_label(card), C.price_text(price)], "buy", [card, price],
+				BOTH, C.description(card) if ok else "资源不足", ok)
+
+
+static func item_options(g, out: Array, id: int, card: int) -> void:
+	var path := ["使用道具", card_label(card)]
+	var hint := C.description(card)
+	match C.title(card):
+		"额外联络器-α", "额外联络器-β", "额外联络器-γ", "额外联络器-ζ":
+			if g.players[id].plane != C.BASE:
+				add(g, out, path, "item", card, BOTH, hint)
+		"魔法宝石":
+			add(g, out, path, "item", card, [SUB], hint)
+		"运动饮料", "十个胡桃", "速溶咖啡", "蓝牛功能饮料":
+			add(g, out, path, "item", card, BOTH, hint)
+
+
+static func apply_move(g, move: Dictionary) -> void:
+	var id: int = g.turn
+	var p = g.players[id]
+	var arg = move.arg
+	g.spend(move.cost)
+	say_move(g, id, move)
+	match move.kind:
+		"travel":
+			if arg == C.BASE:
+				g.clear_token(id, "通讯器")
+			await g.travel(id, arg)
+		"rest":
+			g.adjust(id, arg, 5)
+		"charge":
+			g.give_token(id, "通讯器")
+		"explore":
+			await g.explore(id)
+		"buy":
+			g.pay(id, arg[1])
+			g.shelf.erase(arg[0])
+			g.refill()
+			await g.gain(id, arg[0])
+		"item":
+			await g.drop(id, arg)
+			var stat := ["运动饮料", "十个胡桃", "速溶咖啡"].find(C.title(arg))
+			if stat >= 0:
+				g.adjust(id, stat, g.roll(2, 2))
+			elif C.title(arg) == "魔法宝石":
+				g.resource(id, 5, 10)
+			elif C.title(arg) == "蓝牛功能饮料":
+				p.used["蓝牛功能饮料"] = p.used.get("蓝牛功能饮料", 0) + 3
+				g.say("本回合三项检定值 +3")
+			else:
+				await g.travel(id, C.BASE)
+		_:
+			assert(false, "未知操作")
+
+
+static func say_move(g, id: int, move: Dictionary) -> void:
+	g.say("%s · %s" % [g.players[id].name, move.cost])
