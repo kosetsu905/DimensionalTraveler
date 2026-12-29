@@ -17,12 +17,12 @@ var Int_current: int
 var Wil_current: int
 
 var currency: int = 10 # 通货
-var raw_stone: int = 0 # 原⽯
+var raw_stone: int = 0 # 原石
 var wild_crystal: int = 0 # 荒野结晶
-var data_chip: int = 0 # 芯⽚
-var energy_core: int = 0 # 能源核⼼
+var data_chip: int = 0 # 芯片
+var energy_core: int = 0 # 能源核心
 var arcane_dust: int = 0 # 魔尘
-var arcane_crystal: int = 0 # 奥术⽔晶
+var arcane_crystal: int = 0 # 奥术水晶
 
 enum PlaneType {SANCTUARY, WILDLANDS, TECHNO, MYSTIC}
 var plane_names = {

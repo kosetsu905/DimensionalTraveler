@@ -20,9 +20,9 @@ func _to_string() -> String:
 	var operator_string := ""
 	match operator:
 		OperatorType.GE:
-			operator_string = ">="
+			operator_string = "≥"
 		OperatorType.LE:
-			operator_string = "<="
+			operator_string = "≤"
 	return stat_type_string + operator_string + str(value)
 
 

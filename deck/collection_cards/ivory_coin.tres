@@ -8,5 +8,5 @@ effect = "每次随机检定前可决定是否反转检定结果。"
 id = 5
 source = 806
 name = "象牙硬币"
-description = ""
+description = "一枚洁白的硬币，质感有些粗糙，或许能给你带来幸运。"
 points = 50

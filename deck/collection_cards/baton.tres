@@ -8,5 +8,5 @@ effect = "获取时指定一项属性，该属性每次消耗减少 1，最低�
 id = 4
 source = 805
 name = "乐团指挥棒"
-description = ""
+description = "现在，你随时随地都可以指挥交响乐团，让你放松一下了。"
 points = 50

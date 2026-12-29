@@ -6,7 +6,8 @@
 script = ExtResource("1_event")
 id = 1004
 name = "放松香氛"
-description = "返航或在基地开始回合时，三项属性各 +2。"
+description = "基地里充满了令人放松的气体，最新的蜂蜜水科技，让你的身体随时保持在最好的状态。"
+brief = "返航或在基地开始回合时，三项属性各 +2。"
 effect = 3
 amount = 2
 source = 728

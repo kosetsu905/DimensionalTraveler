@@ -50,7 +50,7 @@ func show_decks(v: Dictionary) -> void:
 	for trap in v.traps:
 		UI.card(cards, "捕兽陷阱", C.PLANES[v.traps[trap]], C.description(trap))
 	for c in v.active + v.face_up.values():
-		UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c))
+		UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
 
 	for c in C.cards_in(C.COLLECTION):
 		var left := 1 if c in v.collections else 0

@@ -6,7 +6,8 @@
 script = ExtResource("1_event")
 id = 1001
 name = "奖金发放"
-description = "所有角色立即获得 20 通货。"
+description = "为了奖励你们辛苦穿梭，基地为你们准备了现金奖励。"
+brief = "所有角色立即获得 20 通货。"
 effect = 0
 amount = 20
 source = 745

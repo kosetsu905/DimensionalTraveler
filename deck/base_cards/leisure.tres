@@ -6,7 +6,8 @@
 script = ExtResource("1_event")
 id = 1002
 name = "休闲时光"
-description = "每回合多 1 个次要动作。"
+description = "谁不喜欢更多的假期呢？现在你有更多的时间做自己想做的事情了！"
+brief = "每回合多 1 个次要动作。"
 effect = 1
 amount = 1
 source = 724

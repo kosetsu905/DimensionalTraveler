@@ -6,7 +6,8 @@
 script = ExtResource("1_event")
 id = 1003
 name = "清仓大甩卖"
-description = "道具的通货价格减半，向下取整。"
+description = "清仓大甩卖咯——！全场所有商品5折起，走过路过不要错过——"
+brief = "道具的通货价格减半，向下取整。"
 effect = 2
 amount = 2
 source = 720

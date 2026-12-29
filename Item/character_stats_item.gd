@@ -80,7 +80,7 @@ func update_from_character():
 	data_chip_label.text = "芯片： %d" % character.data_chip
 	energy_core_label.text = "能源核心： %d" % character.energy_core
 	arcane_dust_label.text = "魔尘： %d" % character.arcane_dust
-	arcane_crystal_label.text = "奥术⽔晶： %d" % character.arcane_crystal
+	arcane_crystal_label.text = "奥术水晶： %d" % character.arcane_crystal
 	token_label.text = "指示物： %s" % character.get_token_string()
 	item_label.text = "道具： %s" % character.get_item_string()
 

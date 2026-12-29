@@ -120,7 +120,7 @@ func _show_base() -> void:
 	if state.outage == state.round:
 		UI.caption(effects, "本轮通讯器和额外联络器停用", 17, UI.GOLD)
 	for card in state.active:
-		var brief: String = C.card(card).asset.description
+		var brief: String = C.card(card).asset.brief
 		var line := UI.caption(effects, C.title(card) + "　" + brief, 17)
 		line.tooltip_text = C.description(card)
 	$BaseEvents.visible = effects.get_child_count() > 0

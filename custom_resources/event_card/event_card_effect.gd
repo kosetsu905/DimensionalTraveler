@@ -20,12 +20,12 @@ enum StatType{STR_CURRENT, INT_CURRENT, WIL_CURRENT}
 # RESOURCE用
 enum ResourceType {
 	CURRENCY, # 通货
-	RAW_STONE, # 原⽯
+	RAW_STONE, # 原石
 	WILD_CRYSTAL, # 荒野结晶
-	DATA_CHIP, # 芯⽚
-	ENERGY_CORE, # 能源核⼼
+	DATA_CHIP, # 芯片
+	ENERGY_CORE, # 能源核心
 	ARCANE_DUST, # 魔尘
-	ARCANE_CRYSTAL # 奥术⽔晶
+	ARCANE_CRYSTAL # 奥术水晶
 }
 @export var resource_type: ResourceType
 
@@ -53,17 +53,17 @@ func get_resource_name() -> String:
 		ResourceType.CURRENCY:
 			return "通货"
 		ResourceType.RAW_STONE:
-			return "原⽯"
+			return "原石"
 		ResourceType.WILD_CRYSTAL:
 			return "荒野结晶"
 		ResourceType.DATA_CHIP:
-			return "芯⽚"
+			return "芯片"
 		ResourceType.ENERGY_CORE:
-			return "能源核⼼"
+			return "能源核心"
 		ResourceType.ARCANE_DUST:
 			return "魔尘"
 		ResourceType.ARCANE_CRYSTAL:
-			return "奥术⽔晶"
+			return "奥术水晶"
 	return ""
 
 
