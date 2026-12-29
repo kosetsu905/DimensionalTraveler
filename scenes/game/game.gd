@@ -45,9 +45,49 @@ var event_now: EventCardStats
 var selected_action := ""
 var pay_option: Dictionary = {}
 var _shop_slot := -1
+var _pages: Array[Dictionary] = []
+
+
+func _back_button(menu: Control) -> void:
+	var button := Button.new()
+	button.name = "Back"
+	button.text = "返回  ·  Esc"
+	button.add_theme_font_size_override("font_size", 22)
+	button.pressed.connect(_back)
+	menu.add_child(button)
+
+
+func _remember(page: Callable) -> void:
+	_pages.append({"show": page, "action": selected_action, "slot": _shop_slot, "payment": pay_option})
+
+
+func _back() -> void:
+	for overlay in [$Item, $Shop]:
+		if overlay.visible:
+			overlay.hide()
+			return
+	if phase != Phase.ACTION or not is_my_turn():
+		return
+	if _pages.is_empty():
+		show_action_menu()
+		return
+	var last := _pages.pop_back() as Dictionary
+	_hide_menus()
+	selected_action = last.action
+	_shop_slot = last.slot
+	pay_option = last.payment
+	last.show.call()
+
+
+func _unhandled_input(event: InputEvent) -> void:
+	if event.is_action_pressed("ui_cancel"):
+		_back()
+		get_viewport().set_input_as_handled()
 
 
 func _ready() -> void:
+	for menu in [$CostMenu, $RestMenu, $TeleportMenu]:
+		_back_button(menu)
 	_hide_menus()
 	$BaseEvents.visible = false
 	$RoundLabel.text = "准备对局"
@@ -444,6 +484,10 @@ func is_my_turn() -> bool:
 
 
 func show_action_menu() -> void:
+	_pages.clear()
+	selected_action = ""
+	pay_option = {}
+	_shop_slot = -1
 	_update_actions()
 	for menu in [$TeleportMenu, $ShoppingMenu, $RestMenu, $CostMenu, $ExploreMenu]:
 		menu.hide()
@@ -491,7 +535,7 @@ func _on_recharge_button_pressed() -> void:
 
 func _on_explore_button_pressed() -> void:
 	selected_action = "探索"
-	_commit_action(MAIN)
+	show_cost_menu()
 
 
 func _on_use_item_button_pressed() -> void:
@@ -509,21 +553,25 @@ func show_teleport_menu():
 
 
 func _on_teleport_wild_button_pressed() -> void:
+	_remember(show_teleport_menu)
 	selected_action += "自然位面"
 	show_cost_menu()
 
 
 func _on_teleport_tech_button_pressed() -> void:
+	_remember(show_teleport_menu)
 	selected_action += "科技位面"
 	show_cost_menu()
 
 
 func _on_teleport_myst_button_pressed() -> void:
+	_remember(show_teleport_menu)
 	selected_action += "神秘位面"
 	show_cost_menu()
 
 
 func show_shop():
+	$ActionMenu.show()
 	$Shop.refresh_prices(base_events.currency_divisor())
 
 	$Shop.visible = true
@@ -533,13 +581,14 @@ func show_shop():
 		card.action_button.visible = true
 		card.action_button.disabled = not card.can_afford(player_characters[network.STEAM_ID])
 
-	$Shop.back_to_game_button.visible = false
+	$Shop.back_to_game_button.visible = true
 
 
 func _on_shop_purchase_done(card: ShopCard) -> void:
 
 	var item: ShopCardStats = card.shop_card
 
+	_remember(show_shop)
 	_shop_slot = $Shop.cards.find(card)
 	selected_action = "购买" + item.name
 
@@ -550,6 +599,7 @@ func show_shopping_menu(card: ShopCardStats):
 	$ActionMenu.visible = false
 	$TeleportMenu.visible = false
 	for item in $ShoppingMenu.get_children():
+		$ShoppingMenu.remove_child(item)
 		item.queue_free()
 
 	var options := card.get_affordable_options(player_characters[current_player], base_events.currency_divisor())
@@ -572,12 +622,14 @@ func show_shopping_menu(card: ShopCardStats):
 		button.pressed.connect(_on_pay_option.bind(opt))
 
 		$ShoppingMenu.add_child(button)
+	_back_button($ShoppingMenu)
 	$ShoppingMenu.visible = true
 	$RestMenu.visible = false
 	$CostMenu.visible = false
 	$ExploreMenu.visible = false
 
 func _on_pay_option(option: Dictionary):
+	_remember(show_shopping_menu.bind($Shop.cards[_shop_slot].shop_card))
 	pay_option = option
 	show_cost_menu()
 
@@ -610,21 +662,25 @@ func show_rest_menu():
 
 
 func _on_rest_str_button_pressed() -> void:
+	_remember(show_rest_menu)
 	selected_action = "体能" + selected_action
 	show_cost_menu()
 
 
 func _on_rest_int_button_pressed() -> void:
+	_remember(show_rest_menu)
 	selected_action = "脑力" + selected_action
 	show_cost_menu()
 
 
 func _on_rest_wil_button_pressed() -> void:
+	_remember(show_rest_menu)
 	selected_action = "意志" + selected_action
 	show_cost_menu()
 
 
 func show_item():
+	$ActionMenu.show()
 	$Item.set_cards(player_items[network.STEAM_ID])
 	$Item.visible = true
 
@@ -632,27 +688,27 @@ func show_item():
 
 		card.action_button.visible = true
 
-	$Item.back_to_game_button.visible = false
+	$Item.back_to_game_button.visible = true
 
 
 func _on_use_item_done(card: ShopCard) -> void:
 
 	var item: ShopCardStats = card.shop_card
 
+	_remember(show_item)
 	selected_action += item.name
 
 	show_cost_menu()
 
 
 func show_cost_menu() -> void:
-	if sub_action_cnt <= 0:
-		_commit_action(MAIN)
-		return
-	if main_action_cnt <= 0:
-		_commit_action(SUB)
-		return
 	_hide_menus()
 	$CostMenu.show()
+	$CostMenu/MainActionButton.visible = main_action_cnt > 0
+	$CostMenu/SubActionButton.visible = sub_action_cnt > 0 and selected_action != "探索"
+	$CostMenu/Caption.text = selected_action
+	if not pay_option.is_empty():
+		$CostMenu/Caption.text += "\n" + ShopCardCost.format_payment(pay_option)
 	$CostMenu/MainActionButton.text = "主要动作 %d/2" % main_action_cnt
 	$CostMenu/SubActionButton.text = "次要动作 %d/%d" % [sub_action_cnt, base_events.sub_action_limit()]
 
@@ -671,7 +727,7 @@ func _on_sub_action_button_pressed() -> void:
 
 
 func _commit_action(cost: String) -> void:
-	if not is_my_turn() or phase != Phase.ACTION:
+	if not is_my_turn() or phase != Phase.ACTION or not $CostMenu.visible:
 		return
 	var args := {"action": selected_action, "cost": cost}
 	if selected_action.begins_with("购买"):

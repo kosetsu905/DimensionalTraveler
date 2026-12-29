@@ -220,6 +220,13 @@ offset_right = 1074.0
 offset_bottom = 302.0
 metadata/_edit_lock_ = true
 
+[node name="Caption" type="Label" parent="CostMenu"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.96, 0.8, 0.48, 1)
+theme_override_font_sizes/font_size = 20
+horizontal_alignment = 1
+autowrap_mode = 1
+
 [node name="MainActionButton" type="Button" parent="CostMenu"]
 layout_mode = 2
 theme_override_font_sizes/font_size = 22

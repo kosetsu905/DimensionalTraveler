@@ -141,6 +141,7 @@ func _end() -> void:
 
 func _explore(card_name: String, option: int) -> void:
 	_press(host, "ActionMenu/ExploreButton")
+	_press(host, "CostMenu/MainActionButton")
 	_check("探索牌", host.event_now.name, card_name)
 	var button: Button = host.get_node("ExploreMenu").get_child(option)
 	_check("选项可选", not button.disabled, true)
@@ -152,6 +153,14 @@ func _fixed_game() -> void:
 	_open_pair()
 	var blue: CharacterStats = host.player_characters[BLUE]
 	var red: CharacterStats = guest.player_characters[RED]
+	_press(host, "ActionMenu/TeleportButton")
+	_press(host, "TeleportMenu/TeleportTechButton")
+	_press(host, "CheckShopButton")
+	host._back()
+	_check("查看后保留选择", host.get_node("CostMenu").visible, true)
+	_press(host, "CostMenu/Back")
+	_press(host, "TeleportMenu/Back")
+	_check("取消传送", [host._next_step, blue.plane], [0, 0])
 	_check("第一轮不翻牌", host.base_events.history.size(), 0)
 	_check("初始动作", [host.main_action_cnt, host.sub_action_cnt], [2, 3])
 	_check("初始货架原价", host.get_node("Shop").cards[0].cost_label.text, "花费： 通货×15")
@@ -208,6 +217,9 @@ func _fixed_game() -> void:
 	_press(guest, "ActionMenu/ShoppingButton")
 	var zeta: ShopCard = guest.get_node("Shop").cards[0]
 	_check("折后可以购买", zeta.action_button.disabled, false)
+	zeta.action_button.pressed.emit()
+	_press(guest, "CostMenu/Back")
+	_check("跳过唯一付款方式返回商店", guest.get_node("Shop").visible, true)
 	zeta.action_button.pressed.emit()
 	_check("显示次要动作上限", guest.get_node("CostMenu/SubActionButton").text, "次要动作 4/4")
 	_press(guest, "CostMenu/SubActionButton")
@@ -314,6 +326,7 @@ func _late_aroma() -> void:
 	_end()
 	_weaken_red()
 	_press(guest, "ActionMenu/ExploreButton")
+	_press(guest, "CostMenu/MainActionButton")
 	var red: CharacterStats = guest.player_characters[RED]
 	# 模拟观察端先收到第三轮的翻牌和先手动作，后收到第二轮末位的选项。
 	b._receive_match_message(BLUE, _reveal(3, AROMA))
@@ -344,6 +357,7 @@ func _skips_and_finish() -> void:
 		_end()
 	_weaken_red()
 	_press(guest, "ActionMenu/ExploreButton")
+	_press(guest, "CostMenu/MainActionButton")
 	guest._submit_step("choice", {"index": 0, "roll": 0})
 	_sync()
 	var logs := host.log_container.get_child_count()
@@ -377,7 +391,16 @@ func _return_paths() -> void:
 	_press(host, "ActionMenu/UseItemButton")
 	host.get_node("Item").cards[0].action_button.pressed.emit()
 	_sync()
-	_check("联络器返航且自动扣主动作", [blue.Str_current, blue.item.size(), host.main_action_cnt], [7, 0, 1])
+	_check("唯一动作仍需确认", [host.get_node("CostMenu").visible, blue.item.size(), host.main_action_cnt], [true, 1, 2])
+	var seq := host._next_step
+	_press(host, "CostMenu/Back")
+	_check("返回使用列表", host.get_node("Item").visible, true)
+	_press(host, "Item/BackToGameButton")
+	_check("取消不发消息不扣动作", [host._next_step, blue.item.size(), host.main_action_cnt], [seq, 1, 2])
+	_press(host, "ActionMenu/UseItemButton")
+	host.get_node("Item").cards[0].action_button.pressed.emit()
+	_press(host, "CostMenu/MainActionButton")
+	_check("联络器确认返航", [blue.Str_current, blue.item.size(), host.main_action_cnt], [7, 0, 1])
 	_action(host, "传送神秘位面", Game.MAIN)
 	var teleport := EventCardEffect.new()
 	teleport.type = EventCardEffect.Type.PLANE
@@ -446,6 +469,7 @@ func _retry_choice() -> void:
 	for game in [host, guest]:
 		game.player_characters[BLUE].set_int_current(4)
 	_press(host, "ActionMenu/ExploreButton")
+	_press(host, "CostMenu/MainActionButton")
 	host._submit_step("choice", {"index": 0, "roll": 10})
 	_sync()
 	_check("检定失败允许改选", host.phase, Game.Phase.CHOICE)
