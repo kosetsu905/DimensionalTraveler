@@ -28,8 +28,12 @@ func view() -> Dictionary:
 	var options := []
 	for o in choices:
 		var shown := {"path": o.path, "enabled": o.enabled, "hint": o.hint}
-		if mode == "turn" and o.value.kind == "trade":
-			shown.partner = o.value.arg
+		if mode == "turn":
+			shown.merge(Actions.public_move(o.value))
+		elif o.has("display"):
+			shown.merge(o.display)
+		if not o.enabled:
+			shown.reason = o.hint if o.hint else "未满足牌面条件"
 		options.append(shown)
 	var counts := []
 	for deck in C.DECKS.size():
@@ -47,6 +51,12 @@ func view() -> Dictionary:
 
 func option(path, value, hint := "", available := true) -> Dictionary:
 	return {"path": path if path is Array else [path], "value": value, "hint": hint, "enabled": available}
+
+
+func card_option(path, value, zone: String, action: String, entity: int, price := []) -> Dictionary:
+	var o := option(path, value, C.description(entity))
+	o.display = {"zone": zone, "action": action, "entity": entity, "price": price}
+	return o
 
 
 func ask(who: int, title: String, options: Array, description := "", kind := "choice"):

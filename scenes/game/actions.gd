@@ -18,6 +18,32 @@ static func add(g, out: Array, path: Array, kind: String, arg = null, costs := B
 		out.append(g.option(path + [cost], {"kind": kind, "arg": arg, "cost": cost}, hint, ok))
 
 
+# 只公开界面需要的字段。目标下标与费用属于房主的这一次选择。
+static func public_move(move: Dictionary) -> Dictionary:
+	var info := {"action": move.kind, "cost": move.get("cost", "")}
+	var arg = move.get("arg")
+	match move.kind:
+		"trade":
+			info.partner = arg
+		"buy":
+			info.merge({"zone": "shelf", "entity": arg[0], "price": arg[1]})
+		"item", "treasure", "tool", "deck", "vote":
+			info.zone = "bag"
+			info.entity = arg if arg is int else arg[0]
+			if move.kind == "vote":
+				info.target = arg[1]
+			elif move.kind == "treasure" and C.title(arg[0]) == "后悔药":
+				info.target = arg[1]
+			elif move.kind == "deck" and C.title(arg[0]) == "回溯立方":
+				info.target = arg[1]
+		"skill":
+			if arg[0] in ["return", "salvage", "alchemy"]:
+				info.action = arg[0]
+				info.zone = {"return":"shelf", "salvage":"discard", "alchemy":"bag"}[arg[0]]
+				info.entity = arg[1]
+	return info
+
+
 static func label(g, id: int) -> String:
 	var p = g.players[id]
 	return "%s · %s" % [p.name, p.role]
@@ -79,7 +105,7 @@ static func purchase_options(g, out: Array, id: int, costs := BOTH) -> void:
 			if prices.size() > 1:
 				path.append(C.price_text(price))
 			var ok := C.afford(g.players[id].wallet, price)
-			var hint := "支付 " + C.price_text(price) + "\n" + C.description(card) if ok else "资源不足"
+			var hint := "支付 " + C.price_text(price) + "\n" + C.description(card) if ok else C.shortfall(g.players[id].wallet, price)
 			add(g, out, path, "buy", [card, price], costs, hint, ok)
 
 

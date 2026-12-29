@@ -1,6 +1,7 @@
 extends Control
 
 const UI = preload("res://scenes/game/display.gd")
+const Face = preload("res://scenes/card_ui/face.gd")
 const C = preload("res://deck/catalog.gd")
 const Actions = preload("res://scenes/game/actions.gd")
 
@@ -51,6 +52,7 @@ func open(title: String, v: Dictionary, refreshing := false) -> void:
 	revision = v.revision
 	reading = true
 	$Title.text = title
+	$Title.tooltip_text = title
 	UI.clear(cards)
 	show()
 
@@ -73,18 +75,17 @@ func show_shop(v: Dictionary, refreshing := false) -> void:
 	open(title, v, refreshing)
 	var sale: bool = v.active.any(func(c): return C.title(c) == "清仓大甩卖")
 	for c in v.shelf:
-		var foot := ("折后　" if sale else "售价　") + C.prices(c, sale)
-		var box := UI.card(cards, C.title(c), C.card(c).flavor, C.description(c), foot)
-		box.get_parent().set_meta("entity", c)
+		var box := Face.show_card(cards, c, "货架", sale)
 		add_shortcut(v, box, c, "购买")
 	if v.shelf.is_empty():
 		UI.card(cards, "已售罄", "", "商店牌堆已抽空。")
 
 
 func add_shortcut(v: Dictionary, box: Control, c: int, category: String) -> void:
-	var path := [category, Actions.card_label(c)]
+	var zone := "shelf" if category == "购买" else "bag"
 	for o in v.choices:
-		if o.path.slice(0, 2) == path and o.enabled:
+		if o.get("zone") == zone and o.get("entity") == c and o.enabled and o.path[0] == category:
+			var path: Array = o.path.slice(0, 2)
 			UI.button(box, category, func():
 				if visible and v.revision == revision:
 					dismiss()
@@ -92,5 +93,9 @@ func add_shortcut(v: Dictionary, box: Control, c: int, category: String) -> void
 			return
 
 
-func _on_back_to_game_button_pressed() -> void:
+func back() -> void:
 	dismiss()
+
+
+func _on_back_to_game_button_pressed() -> void:
+	back()

@@ -237,7 +237,7 @@ func _back() -> void:
 			if overlay == trade:
 				trade.hide()
 			else:
-				overlay.dismiss()
+				overlay.back()
 			return
 	if mine() and not trail.is_empty():
 		trail.pop_back()

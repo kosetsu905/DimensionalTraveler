@@ -152,6 +152,14 @@ static func afford(stock: Array, amounts: Array) -> bool:
 	return true
 
 
+static func shortfall(stock: Array, price: Array) -> String:
+	var missing := []
+	for i in price.size():
+		if stock[i] < price[i]:
+			missing.append("%s ×%d" % [RESOURCES[i], price[i] - stock[i]])
+	return "还差 " + "、".join(missing) if missing else ""
+
+
 static func points(card_id: int) -> int:
 	var asset = card(card_id).asset
 	return asset.points if asset is ItemStats else 0
