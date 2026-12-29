@@ -6,7 +6,7 @@ const C = preload("res://deck/catalog.gd")
 const Actions = preload("res://scenes/game/actions.gd")
 
 signal shortcut(path: Array)
-@onready var cards: HFlowContainer = $ScrollContainer/Cards
+@onready var cards = $ScrollContainer/Cards
 
 
 var reading := false
@@ -69,20 +69,20 @@ func refresh(v: Dictionary, _self_id: int) -> void:
 func show_shop(v: Dictionary, refreshing := false) -> void:
 	var gone := shown.filter(func(c): return not v.shelf.has(c)) if refreshing else []
 	shown = v.shelf.duplicate()
-	var title := "商店　·　余 %d 张" % v.counts[C.SHOP]
+	var sale: bool = v.choices.any(func(o): return o.get("action") == "buy")
+	var title := ("购买" if sale else "商店") + "　·　牌堆余 %d 张" % v.counts[C.SHOP]
+	$Budget.text = ("可用　" + C.price_text(v.players[v.actor].wallet)) if sale else "仅查看　·　购买需满足位面和动作条件"
 	if gone:
 		title += "　·　已离架 " + "、".join(gone.map(Actions.card_label))
 	open(title, v, refreshing)
-	var sale: bool = v.active.any(func(c): return C.title(c) == "清仓大甩卖")
-	for c in v.shelf:
-		var box := Face.show_card(cards, c, "货架", sale)
-		add_shortcut(v, box, c, "购买")
+	cards.display(v, "shelf", v.shelf, "货架")
+	$BackToGameButton.text = "返回  ·  Esc"
 	if v.shelf.is_empty():
 		UI.card(cards, "已售罄", "", "商店牌堆已抽空。")
 
 
 func add_shortcut(v: Dictionary, box: Control, c: int, category: String) -> void:
-	var zone := "shelf" if category == "购买" else "bag"
+	var zone := "bag"
 	for o in v.choices:
 		if o.get("zone") == zone and o.get("entity") == c and o.enabled and o.path[0] == category:
 			var path: Array = o.path.slice(0, 2)
@@ -94,6 +94,8 @@ func add_shortcut(v: Dictionary, box: Control, c: int, category: String) -> void
 
 
 func back() -> void:
+	if cards.has_method("back") and cards.back():
+		return
 	dismiss()
 
 

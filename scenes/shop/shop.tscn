@@ -4,6 +4,8 @@
 
 [ext_resource type="Script" path="res://scenes/card_ui/paper.gd" id="paper"]
 
+[ext_resource type="Script" path="res://scenes/card_ui/picker.gd" id="picker"]
+
 [node name="Shop" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -26,9 +28,9 @@ layout_mode = 1
 anchors_preset = -1
 anchor_right = 1.0
 offset_left = 20.0
-offset_top = 14.0
+offset_top = 5.0
 offset_right = -20.0
-offset_bottom = 78.0
+offset_bottom = 54.0
 text = "商店"
 clip_text = true
 text_overrun_behavior = 3
@@ -36,6 +38,16 @@ theme_type_variation = &"Heading"
 theme_override_font_sizes/font_size = 34
 horizontal_alignment = 1
 vertical_alignment = 1
+
+[node name="Budget" type="Label" parent="."]
+layout_mode = 1
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 54.0
+offset_right = -24.0
+offset_bottom = 86.0
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 17
 
 [node name="ScrollContainer" type="ScrollContainer" parent="."]
 layout_mode = 1
@@ -50,6 +62,7 @@ horizontal_scroll_mode = 0
 follow_focus = true
 
 [node name="Cards" type="HFlowContainer" parent="ScrollContainer"]
+script = ExtResource("picker")
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/h_separation = 14

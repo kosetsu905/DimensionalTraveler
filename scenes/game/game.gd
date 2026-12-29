@@ -3,12 +3,15 @@ extends Control
 const Session = preload("res://scenes/game/session.gd")
 const C = preload("res://deck/catalog.gd")
 const UI = preload("res://scenes/game/display.gd")
+const Picker = preload("res://scenes/card_ui/picker.gd")
 const MEMBER = preload("res://Item/CharacterStatsItem.tscn")
 
 @onready var log_container: VBoxContainer = $Log/VBoxContainer
 @onready var menu: VBoxContainer = $Menu/Options
 @onready var effects: VBoxContainer = $BaseEvents/Content/Scroll/Effects
 var trade := preload("res://scenes/game/trade_panel.gd").new()
+@onready var response := preload("res://scenes/card_ui/dialog.gd").new()
+var chooser: Picker
 var network := Steamworks
 var table: Session
 var state := {}
@@ -22,7 +25,12 @@ var follow_log := true
 func _ready() -> void:
 	add_child(trade)
 	trade.proposed.connect(_send)
-	$Shop.shortcut.connect(_shortcut)
+	add_child(response)
+	response.dismissed.connect(_fold_response)
+	$Shop/ScrollContainer/Cards.selected.connect(_card_selected)
+	$Shop/ScrollContainer/Cards.navigated.connect(func():
+		var picking: bool = $Shop.cards.selected_id > 0
+		$Shop/BackToGameButton.text = "上一级  ·  Esc" if picking else "返回  ·  Esc")
 	$Item.shortcut.connect(_shortcut)
 	$Title.text = "位面穿越者"
 	$RoundLabel.text = "同步中"
@@ -88,9 +96,11 @@ func _receive(sender: int, data: Dictionary) -> void:
 
 func _refresh() -> void:
 	trade.hide()
+	response.close()
+	chooser = null
 	for sheet in [$Shop, $Item]:
 		if sheet.reading:
-			if mine() and state.mode != "turn":
+			if mine() and state.mode not in ["turn", "shelf"]:
 				sheet.hide()
 			else:
 				sheet.refresh(_browser_state(), network.STEAM_ID)
@@ -118,6 +128,8 @@ func _refresh() -> void:
 	$ActionSummary.text = "计分明细" if state.finished else "主要动作 %d　次要动作 %d" % [state.main, state.sub]
 	_show_base()
 	_menu()
+	if _card_response():
+		_show_response()
 
 
 func _show_base() -> void:
@@ -158,6 +170,9 @@ func mine() -> bool:
 
 
 func _menu() -> void:
+	var buy: bool = mine() and state.mode == "turn" and state.choices.any(func(o): return o.get("action") == "buy")
+	$CheckShopButton.text = "购买" if buy else "查看商店"
+	$CheckShopButton.theme_type_variation = &"Primary" if buy else &"Button"
 	UI.clear(menu)
 	$Menu.scroll_vertical = 0
 	if state.finished:
@@ -178,10 +193,16 @@ func _menu() -> void:
 		UI.button(menu, "返回上一级  ·  Esc", _back, true, UI.MUTED).name = "Back"
 	if state.detail:
 		UI.caption(menu, state.detail, 17, UI.MUTED)
+	if state.mode == "shelf":
+		if mine():
+			UI.button(menu, "继续选择", _show_response, true, UI.RED)
+		return
 	var groups := {}
 	var depth := trail.size()
 	for i in state.choices.size():
 		var o: Dictionary = state.choices[i]
+		if o.get("action") == "buy":
+			continue
 		if o.path.size() <= depth or o.path.slice(0, depth) != trail:
 			continue
 		var key: String = o.path[depth]
@@ -225,6 +246,47 @@ func _send(index: int, payload := {}) -> void:
 	network.send_to_host({"kind": "input", "revision": state.revision, "index": index, "payload": payload})
 
 
+func _card_selected(index: int, revision: int) -> void:
+	if not mine() or revision != state.revision or index < 0 or index >= state.choices.size():
+		return
+	if not state.choices[index].enabled:
+		return
+	if state.mode == "turn":
+		$Shop.dismiss()
+	response.close()
+	_send(index)
+
+
+func _card_response() -> bool:
+	return mine() and state.mode == "shelf"
+
+
+func _show_response() -> void:
+	if not _card_response():
+		return
+	response.prepare(state.prompt, "收起", 1072)
+	if state.detail:
+		UI.caption(response.body, state.detail, 19)
+	if state.choices.any(func(o): return o.get("action") == "buy"):
+		UI.caption(response.body, "可用　" + C.price_text(state.players[state.actor].wallet), 17, UI.GREEN)
+	chooser = Picker.new()
+	response.body.add_child(chooser)
+	chooser.selected.connect(_card_selected)
+	chooser.display(state, "shelf", state.shelf, "货架")
+	for i in state.choices.size():
+		var o: Dictionary = state.choices[i]
+		if not o.has("entity"):
+			var btn := UI.button(response.footer, o.path[0], _card_selected.bind(i, state.revision), o.enabled)
+			btn.set_meta("routes", [i])
+	response.present()
+
+
+func _fold_response() -> void:
+	if chooser and chooser.back():
+		return
+	response.close()
+
+
 func _shortcut(path: Array) -> void:
 	if mine():
 		trail = path.duplicate()
@@ -232,6 +294,9 @@ func _shortcut(path: Array) -> void:
 
 
 func _back() -> void:
+	if response.visible:
+		_fold_response()
+		return
 	for overlay in [trade, $Item, $Shop]:
 		if overlay.visible:
 			if overlay == trade:
@@ -252,7 +317,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _browser_state() -> Dictionary:
 	var display := state.duplicate()
-	if not mine():
+	if not mine() or state.mode != "turn":
 		display.choices = []
 	return display
 

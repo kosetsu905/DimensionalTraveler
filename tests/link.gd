@@ -104,10 +104,75 @@ func press(id: int, label: String) -> void:
 	b.pressed.emit()
 
 
+func settle_layout() -> void:
+	for i in 5:
+		await get_tree().process_frame
+
+
+# 用 Viewport 分发鼠标按下和松开，遮罩、命中区域与滚动裁剪均参与测试。
+func tap(control: Control) -> void:
+	var scroll := control.get_parent()
+	while scroll and not scroll is ScrollContainer:
+		scroll = scroll.get_parent()
+	await settle_layout()
+	if scroll:
+		scroll.ensure_control_visible(control)
+		await settle_layout()
+	var viewport := control.get_viewport()
+	var position := control.get_global_rect().get_center()
+	assert(control.is_visible_in_tree() and viewport.get_visible_rect().has_point(position), str([control, position]))
+	var motion := InputEventMouseMotion.new()
+	motion.position = position
+	viewport.push_input(motion, true)
+	for pressed in [true, false]:
+		var event := InputEventMouseButton.new()
+		event.button_index = MOUSE_BUTTON_LEFT
+		event.position = position
+		event.pressed = pressed
+		viewport.push_input(event, true)
+	await settle_layout()
+
+
+func capture(screen: String) -> void:
+	await settle_layout()
+	if "--capture" in OS.get_cmdline_user_args():
+		await RenderingServer.frame_post_draw
+		get_viewport().get_texture().get_image().save_png("res://.godot/%s.png" % screen)
+
+
+func route(root: Node, index: int) -> Button:
+	for node in root.find_children("*", "Button", true, false):
+		if node.is_visible_in_tree() and index in node.get_meta("routes", []):
+			return node
+	return null
+
+
+func card_click(id: int, index: int) -> void:
+	var game = games[id]
+	var revision: int = game.state.revision
+	var root = game.response
+	if game.state.mode == "turn":
+		root = game.get_node("Shop")
+		if not root.visible:
+			game.get_node("CheckShopButton").pressed.emit()
+	for depth in 4:
+		var b := route(root, index)
+		assert(b and not b.disabled, str([id, game.state.prompt, game.state.choices[index], depth]))
+		b.pressed.emit()
+		if game.waiting or game.state.revision != revision:
+			return
+	assert(false, "未完成卡牌选择")
+
+
 func click(id: int, path: Array) -> void:
 	var prev: int = games[A].state.revision
-	for label in path:
-		press(id, label)
+	var v: Dictionary = games[id].state
+	var index: int = v.choices.find_custom(func(o): return o.path == path)
+	if v.mode == "shelf" or (index >= 0 and v.choices[index].get("action") == "buy"):
+		card_click(id, index)
+	else:
+		for label in path:
+			press(id, label)
 	sync()
 	verify(games[A].state.revision, prev+1)
 

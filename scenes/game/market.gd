@@ -92,10 +92,10 @@ static func free_pick(g, id: int, title: String, limit: int) -> void:
 			return
 		var opts := []
 		for c in g.shelf:
-			opts.append(g.option(g.Actions.card_label(c), c, C.description(c)))
+			opts.append(g.card_option(g.Actions.card_label(c), c, "shelf", "claim", c))
 		if i > 0:
 			opts.append(g.option("不再领取", -1))
-		var choice: int = await g.ask(id, title, opts, "免费获得一件道具")
+		var choice: int = await g.ask(id, title, opts, "免费获得一件道具", "shelf")
 		if choice < 0 or g.finished:
 			return
 		await take_from_shelf(g, id, choice)
@@ -151,7 +151,7 @@ static func trigger_traps(g, id: int, origin: int, destination: int) -> void:
 			await g.hurt(id, 0, 2)
 
 
-# 普通购买由动作菜单先确定第一件；物流网络优化允许在已补货的货架继续选。
+# 普通购买确定第一件后，物流网络优化允许在补货后的货架继续选。
 static func browse(g, id: int, limit: int, allow_discard := false) -> void:
 	for i in limit:
 		if g.shelf.is_empty() or g.finished:
@@ -161,15 +161,15 @@ static func browse(g, id: int, limit: int, allow_discard := false) -> void:
 			var label: String = g.Actions.card_label(card)
 			for cost in C.quotes(card, g.enabled("清仓大甩卖")):
 				if C.afford(g.players[id].wallet, cost):
-					opts.append(g.option(["购买 " + label, C.price_text(cost)], [card,cost], C.description(card)))
+					opts.append(g.card_option(["购买 " + label, C.price_text(cost)], [card,cost], "shelf", "buy", card, cost))
 			if allow_discard:
-				opts.append(g.option("弃置 " + label, [card,[]], C.description(card)))
+				opts.append(g.card_option("弃置 " + label, [card,[]], "shelf", "discard", card))
 		if opts.is_empty():
 			return
 		if not allow_discard:
 			opts.append(g.option("完成购买", []))
 		var title := "位面休息站" if allow_discard else "物流网络优化 · 还可购买 %d 件" % (limit - i)
-		var selection: Array = await g.ask(id, title, opts)
+		var selection: Array = await g.ask(id, title, opts, "购买或弃置一件道具" if allow_discard else "沿用本次动作，可提前完成购买", "shelf")
 		if selection.is_empty() or g.finished:
 			return
 		if selection[1].is_empty():
