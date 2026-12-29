@@ -19,7 +19,7 @@ func run() -> void:
 
 
 func loan() -> void:
-	var g = desk([0,1],10)
+	var g = desk([0,1])
 	var a = g.players[A]
 	var b = g.players[B]
 	g.piles[0] = []
@@ -53,7 +53,7 @@ func loan() -> void:
 	finish_passes(g)
 	assert(b.wallet[0] == 11)
 	g.free()
-	g = desk([0],10)
+	g = desk([0])
 	g.piles[0] = []
 	give(g,A,6980)
 	give(g,A,6981)
@@ -66,7 +66,7 @@ func loan() -> void:
 
 func trophy() -> void:
 	for win in [true,false]:
-		var g = desk([0,1,2],10)
+		var g = desk([0,1,2])
 		give(g,A,6690)
 		give(g,B,6900)
 		g.piles[0] = []
@@ -93,7 +93,7 @@ func trophy() -> void:
 
 
 func replay() -> void:
-	var g = desk([0,1],10)
+	var g = desk([0,1])
 	give(g,A,6810)
 	give(g,A,6850)
 	g.players[A].wallet[1] = 2
@@ -122,7 +122,7 @@ func replay() -> void:
 
 
 func passives() -> void:
-	var g = desk([0,1],10)
+	var g = desk([0,1])
 	var p = g.players[A]
 	p.plane = 3
 	give(g,A,6610)

@@ -2,14 +2,14 @@ extends "res://tests/desk.gd"
 
 
 func solo(role: String, plane := 1):
-	var g = desk([role],16)
+	var g = desk([role])
 	g.players[A].plane = plane
 	g.piles[0] = []
 	return g
 
 
 func run() -> void:
-	assert(C.roles(16).size() == 17)
+	assert(C.roles().size() == 24)
 	var g = solo("盗宝者")
 	g.piles[1] = [1390,1650,2220]
 	g.play()
@@ -29,7 +29,7 @@ func run() -> void:
 	assert(g.discards[1] == [1650,2280] and g.piles[1] == [2100])
 	g.close()
 	g.free()
-	g = desk(["盗宝者",1],16)
+	g = desk(["盗宝者",1])
 	g.players[A].plane = 1
 	g.players[B].plane = 1
 	g.play()

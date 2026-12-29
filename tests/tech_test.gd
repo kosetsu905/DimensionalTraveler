@@ -2,9 +2,9 @@ extends "res://tests/options.gd"
 
 
 func run() -> void:
-	var all := exercise(C.TECH,13)
-	assert(all.size() == 47 and C.cards_in(C.TECH,13).size() == 24)
-	var g = desk([0],13)
+	var all := exercise(C.TECH)
+	assert(all.size() == 47 and C.cards_in(C.TECH).size() == 24)
+	var g = desk([0])
 	var p = g.players[A]
 	p.plane = 2
 	g.piles[0].clear()
@@ -25,7 +25,7 @@ func run() -> void:
 	assert(not g.has_token(A,"叛乱") and p.wallet[0] == 39 and 6570 in p.bag)
 	g.close()
 	g.free()
-	g = desk([0],13)
+	g = desk([0])
 	p = g.players[A]
 	p.plane = 2
 	top(g,2,2900)
@@ -43,7 +43,7 @@ func run() -> void:
 	assert(p.stats[0] == 5 and g.flags[8050].stat == 0)
 	g.close()
 	g.free()
-	g = desk([0,1,2],13)
+	g = desk([0,1,2])
 	p = g.players[A]
 	p.plane = 2
 	g.players[D].rest_until = 1
@@ -58,7 +58,7 @@ func run() -> void:
 	g.close()
 	g.free()
 	for success in [true,false]:
-		g = desk([0],13)
+		g = desk([0])
 		p = g.players[A]
 		p.plane = 2
 		p.stats[2] = 1

@@ -2,7 +2,7 @@ extends "res://tests/link.gd"
 
 
 func run() -> void:
-	var g = desk([0,1,2],8)
+	var g = desk([0,1,2])
 	give(g,A,5210)
 	give(g,A,5260)
 	give(g,A,5160)
@@ -23,7 +23,7 @@ func run() -> void:
 	click_move(g,"tool",[5160,D])
 	assert(g.players[D].tokens.is_empty() and g.players[B].tokens.size() == 1)
 	close_all()
-	g = desk([0,1,2],8)
+	g = desk([0,1,2])
 	g.round_no = 1
 	g.shelf = [5210,5160,5260]
 	g.piles[C.SHOP] = [5620,5621]
@@ -41,7 +41,7 @@ func run() -> void:
 		g.start_actions(B)
 		assert(g.sub == (2 if n == 2 else 3))
 	g.free()
-	g = desk([0,1],8)
+	g = desk([0,1])
 	g.shelf = [6230,6231,5620]
 	g.piles[C.SHOP] = [6340,5670,5720]
 	g.play()
@@ -52,7 +52,7 @@ func run() -> void:
 	assert(g.discards[4] == [6230,6231] and g.sub == 2)
 	g.close()
 	g.free()
-	g = desk([0],8)
+	g = desk([0])
 	give(g,A,5110)
 	g.shelf = [6340,5620,5670]
 	g.piles[C.SHOP] = []
@@ -67,7 +67,7 @@ func run() -> void:
 	assert(g.players[A].wallet[0] in range(12,31) and g.discards[4].has(6340))
 	g.close()
 	g.free()
-	g = desk([0,1,2],8)
+	g = desk([0,1,2])
 	give(g,A,5820)
 	give(g,A,5821)
 	give(g,A,5520)
@@ -83,7 +83,7 @@ func run() -> void:
 	assert(g.players[A].stats[0] == 8)
 	g.close()
 	g.free()
-	g = desk([0,1],8)
+	g = desk([0,1])
 	give(g,A,5880)
 	give(g,A,5881)
 	give(g,A,5930)

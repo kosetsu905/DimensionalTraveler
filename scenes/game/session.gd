@@ -41,7 +41,7 @@ func view() -> Dictionary:
 		"shelf": shelf, "counts": counts, "collections": piles[C.COLLECTION], "face_up": face_up,
 		"outage": outage, "traps": traps, "tea": tea, "discards": discards, "flags": flags, "event": events.back().card if events else -1,
 		"log": log_lines.slice(maxi(0, log_lines.size() - 100)), "log_size": log_lines.size(),
-		"scores": scores, "winners": winners, "finished": finished, "stage": stage,
+		"scores": scores, "winners": winners, "finished": finished,
 	}.duplicate(true)
 
 

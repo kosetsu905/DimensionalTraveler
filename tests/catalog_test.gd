@@ -13,10 +13,10 @@ func run() -> void:
 	var ids := {}
 	var events := {}
 	var options := 0
-	assert(C.roles(18).size() == 24 and C.role_id("绵羊") not in C.roles(18))
+	assert(C.roles().size() == 24 and C.role_id("绵羊") not in C.roles())
 	for deck in 7:
 		var names := {}
-		var group := C.cards_in(deck, 18)
+		var group := C.cards_in(deck)
 		assert(group.size() == [16, 24, 24, 24, 62, 18, 10][deck])
 		var rows := 0
 		for id in group:
@@ -46,8 +46,8 @@ func run() -> void:
 	assert(C.quotes(5060, false)[0][0] == 15)
 	for seed_value in 20:
 		var game := Table.new()
-		assert(not game.setup(MEMBERS, {41: 0, 72: 1, 83: 0, 96: 3}, seed_value, 18))
-		assert(game.setup(MEMBERS, {41: 0, 72: 1, 83: 2, 96: 3}, seed_value, 18))
+		assert(not game.setup(MEMBERS, {41: 0, 72: 1, 83: 0, 96: 3}, seed_value))
+		assert(game.setup(MEMBERS, {41: 0, 72: 1, 83: 2, 96: 3}, seed_value))
 		assert(game.shelf.size() == 3 and game.piles[C.SHOP].size() == 59)
 		var previous := 21
 		for id in game.order:

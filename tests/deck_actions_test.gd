@@ -2,7 +2,7 @@ extends "res://tests/link.gd"
 
 
 func run() -> void:
-	var g = desk([0,1,2],9)
+	var g = desk([0,1,2])
 	var p = g.players[A]
 	p.plane = 1
 	p.wallet[1] = 2
@@ -30,7 +30,7 @@ func run() -> void:
 	click_value(g,"与恐龙相遇B")
 	assert(p.wallet[1] == 3 and g.discards[1] == [1390,2220,2100])
 	close_all()
-	g = desk([0],9)
+	g = desk([0])
 	give(g,A,6080)
 	give(g,A,5980)
 	give(g,A,6130)
@@ -57,7 +57,7 @@ func run() -> void:
 	g.close()
 	g.free()
 	for c in [5470,5471,6180,6181,6182]:
-		g = desk([0],9)
+		g = desk([0])
 		give(g,A,c)
 		var expected: Array = g.piles[1].duplicate()
 		g.Decks.mill(g,1,3)

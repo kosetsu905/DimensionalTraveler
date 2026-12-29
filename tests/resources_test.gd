@@ -15,7 +15,7 @@ func run() -> void:
 	shop.cost.amount = old_price
 	var p := employee.Str
 	employee.Str = 16
-	var g = desk([0],6)
+	var g = desk([0])
 	employee.Str = p
 	assert(g.players[A].stats[0] == 16)
 	var effect: EventCardEffect = meteor.options[0].success_effects[1]

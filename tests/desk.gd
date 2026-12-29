@@ -17,7 +17,7 @@ func run() -> void:
 	assert(false)
 
 
-func desk(roles := [0, 1], stage := C.STAGE, seed_value := 5):
+func desk(roles := [0, 1], seed_value := 5):
 	var g = Session.new()
 	var people := []
 	var chosen := {}
@@ -25,7 +25,7 @@ func desk(roles := [0, 1], stage := C.STAGE, seed_value := 5):
 		var id: int = [A, B, D, E][i]
 		people.append({"id": id, "name": ["甲", "乙", "丙", "丁"][i]})
 		chosen[id] = roles[i] if roles[i] is int else C.role_id(roles[i])
-	assert(g.setup(people, chosen, seed_value, stage))
+	assert(g.setup(people, chosen, seed_value))
 	g.order = chosen.keys()
 	return g
 

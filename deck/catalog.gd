@@ -10,7 +10,6 @@ const PILES := [
 	preload("res://deck/treasure_deck.tres"),
 	preload("res://deck/collection_deck.tres"),
 ]
-const STAGE := 17
 const BASE := 0
 const WILD := 1
 const TECH := 2
@@ -27,32 +26,8 @@ const BASIC := [1, 3, 5]
 const ADVANCED := [2, 4, 6]
 const VOYAGE := ["旅人之花", "旅人之歌", "旅人之剑"]
 
-
-const GROUPS := {
-	0: [2, 6, 10, 132, 139, 210, 222, 322, 329, 446, 458, 491, 496, 501, 506, 720, 724, 728, 745],
-	5: [14, 145, 562, 567, 572, 577],
-	6: [126, 172, 532, 537, 641, 645, 649, 653, 657, 690, 806],
-	8: [511, 516, 521, 526, 552, 582, 588, 593, 603, 623, 634],
-	9: [542, 547, 598, 608, 613, 618, 629],
-	10: [661, 665, 669, 673, 677, 681, 685, 694, 698],
-	11: [186, 191, 196, 235, 304, 309, 314, 357, 428, 433, 438, 481, 557, 704, 708, 712, 716, 732, 736, 740, 749, 753],
-	12: [151, 158, 165, 179, 204, 216, 228, 807],
-	13: [244, 250, 256, 263, 269, 276, 283, 290, 297, 336, 343, 350, 805, 808],
-	14: [366, 372, 378, 385, 392, 399, 406, 414, 421, 452, 466, 473, 801, 802, 803, 804, 809, 810],
-	15: [24, 29, 34, 39, 64, 89, 99],
-	16: [19, 44, 49, 54, 79, 94],
-	17: [59, 69, 74, 84, 104, 109, 114, 119],
-}
-
 static var ROLES := _roles()
 static var CARDS := _cards()
-
-
-static func phase(source: int) -> int:
-	for group in GROUPS:
-		if source in GROUPS[group]:
-			return group
-	return 0
 
 
 static func _roles() -> Array:
@@ -60,7 +35,7 @@ static func _roles() -> Array:
 	for role in ROSTER.characters:
 		assert(role.id == list.size())
 		list.append({
-			"name": role.name, "source": role.source, "stage": phase(role.source), "skill": role.skill,
+			"name": role.name, "source": role.source, "skill": role.skill,
 			"flavor": role.description, "stats": [role.Str, role.Int, role.Wil],
 		})
 	return list
@@ -77,7 +52,7 @@ static func _cards() -> Dictionary:
 				continue
 			var row := {
 				"asset": data, "deck": deck, "name": data.name, "flavor": data.description,
-				"stage": phase(data.source), "copies": 1,
+				"copies": 1,
 			}
 			if data is EventCardStats:
 				row.options = data.options.map(func(o): return str(o))
@@ -90,11 +65,11 @@ static func _cards() -> Dictionary:
 
 
 # 副本号最后一位按原稿条目的份数从 0 起排。用整数即可在网络和牌堆间传递。
-static func cards_in(deck: int, stage := STAGE) -> Array:
+static func cards_in(deck: int) -> Array:
 	var ids := []
 	for key in CARDS:
 		var data: Dictionary = CARDS[key]
-		if data.deck == deck and data.stage <= stage:
+		if data.deck == deck:
 			for copy in data.copies:
 				ids.append(key * 10 + copy)
 	return ids
@@ -129,10 +104,10 @@ static func role_id(role_name: String) -> int:
 	return -1
 
 
-static func roles(stage := STAGE) -> Array:
+static func roles() -> Array:
 	var ids := []
 	for i in ROLES.size():
-		if ROLES[i].stage <= stage and ROLES[i].name != "绵羊":
+		if ROLES[i].name != "绵羊":
 			ids.append(i)
 	return ids
 

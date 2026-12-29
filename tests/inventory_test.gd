@@ -2,7 +2,7 @@ extends "res://tests/desk.gd"
 
 
 func run() -> void:
-	var g = desk([0,1],6)
+	var g = desk([0,1])
 	var p = g.players[A]
 	for pair in [[6410,1],[6450,0],[6490,2]]:
 		var stat: int = pair[1]
@@ -14,7 +14,7 @@ func run() -> void:
 		g.drop(A,pair[0])
 		assert(p.stats[stat] == start and p.limits[stat] == limit)
 	g.collect(A,"象牙硬币")
-	assert(g.view().collections.is_empty() and p.bag.has(8060))
+	assert(g.view().collections.size() == 9 and 8060 not in g.view().collections and p.bag.has(8060))
 	g.drop(A,8060)
 	g.collect(B,"象牙硬币")
 	assert(g.players[B].bag.is_empty() and g.discards[6] == [8060])
@@ -37,21 +37,21 @@ func run() -> void:
 	assert(5370 not in p.bag and p.wallet[2] == 1)
 	g.close()
 	g.free()
-	g = desk([0,1],6)
+	g = desk([0,1])
 	p = g.players[A]
 	p.plane = 1
 	give(g,A,6530)
 	top(g,C.WILD,1260)
 	top(g,C.WILD,1720)
 	top(g,C.TREASURE,6410)
-	assert(g.view().collections == [8060])
+	assert(g.view().collections.size() == 10 and 8060 in g.view().collections)
 	g.play()
 	choose(g,true)
 	assert(p.wallet[1] == 1)
 	move(g,"explore")
 	seed_roll(g,1)
 	choose(g,"猛犸象墓场A")
-	assert(8060 in p.bag and g.view().collections == [])
+	assert(8060 in p.bag and 8060 not in g.view().collections)
 	move(g,"explore")
 	var before = g.rng.state
 	choose(g,"文明的废墟A")
@@ -60,7 +60,7 @@ func run() -> void:
 	assert(6410 not in p.bag and p.wallet[2] == 1)
 	g.close()
 	g.free()
-	g = desk([0],6)
+	g = desk([0])
 	g.players[A].plane = 1
 	top(g,C.WILD,1260)
 	top(g,C.TREASURE,6410)

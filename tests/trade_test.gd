@@ -8,7 +8,7 @@ func side(cash := 0, items := []) -> Dictionary:
 
 
 func run() -> void:
-	var g = desk([0,1,2],7)
+	var g = desk([0,1,2])
 	var a = g.players[A]
 	var b = g.players[B]
 	give(g,A,8060)
@@ -97,7 +97,7 @@ func run() -> void:
 	assert(find_move(g,"trade",A) == -1)
 	close_all()
 	for pair in [[6410,1],[6450,0],[6490,2]]:
-		g = desk([0,1],7)
+		g = desk([0,1])
 		give(g,A,pair[0])
 		var stat: int = pair[1]
 		for id in [A,B]:

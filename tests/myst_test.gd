@@ -2,8 +2,8 @@ extends "res://tests/options.gd"
 
 
 func run() -> void:
-	var all := exercise(C.MYST,14)
-	assert(all.size() == 49 and C.cards_in(C.MYST,14).size() == 24)
+	var all := exercise(C.MYST)
+	assert(all.size() == 49 and C.cards_in(C.MYST).size() == 24)
 	request_chain()
 	fees()
 	chaos()
@@ -15,7 +15,7 @@ func run() -> void:
 
 
 func request_chain() -> void:
-	var g = desk([1],14)
+	var g = desk([1])
 	var p = g.players[A]
 	p.plane = 3
 	g.piles[0] = []
@@ -39,7 +39,7 @@ func request_chain() -> void:
 
 func fees() -> void:
 	for pay in [-1,0,5]:
-		var g = desk([0],14)
+		var g = desk([0])
 		var p = g.players[A]
 		p.plane = 3
 		p.wallet[5] = 8
@@ -60,7 +60,7 @@ func fees() -> void:
 			assert(6900 in p.bag)
 		g.close()
 		g.free()
-	var g = desk([0],14)
+	var g = desk([0])
 	g.players[A].plane = 3
 	top(g,3,3920)
 	g.play()
@@ -80,7 +80,7 @@ func fees() -> void:
 
 func chaos() -> void:
 	for expanded in [true,false]:
-		var g = desk([0,1,2],14)
+		var g = desk([0,1,2])
 		g.players[A].plane = 3
 		g.players[B].plane = 3
 		give(g,A,5210)
@@ -103,7 +103,7 @@ func chaos() -> void:
 		assert(g.shelf.size() == (5 if expanded else 3))
 		g.close()
 		g.free()
-	var g = desk([0],14)
+	var g = desk([0])
 	g.shelf = [5620,5670]
 	g.piles[4] = []
 	g.Explore.Myst.chaos(g,A)
@@ -112,7 +112,7 @@ func chaos() -> void:
 
 
 func stock() -> void:
-	var g = desk([0,1],14)
+	var g = desk([0,1])
 	for c in [8010,8020,8030]:
 		give(g,B,c)
 		g.drop(B,c)
@@ -132,7 +132,7 @@ func stock() -> void:
 	assert(g.players[A].wallet[0] == 25 and g.discards[6].size() == 4)
 	g.close()
 	g.free()
-	g = desk([0],14)
+	g = desk([0])
 	g.players[A].plane = 3
 	give(g,A,8060)
 	top(g,3,4140)
@@ -146,7 +146,7 @@ func stock() -> void:
 
 
 func curses() -> void:
-	var g = desk([0,1],14)
+	var g = desk([0,1])
 	var p = g.players[A]
 	p.plane = 3
 	p.wallet[0] = 45
@@ -163,7 +163,7 @@ func curses() -> void:
 	assert(p.wallet[6] in [2,4])
 	g.close()
 	g.free()
-	g = desk([0,1],14)
+	g = desk([0,1])
 	g.players[A].plane = 3
 	give(g,A,8010)
 	give(g,A,8040)
@@ -178,7 +178,7 @@ func curses() -> void:
 	assert(g.players[A].stats == [4,12,2])
 	g.close()
 	g.free()
-	g = desk([0,1],14)
+	g = desk([0,1])
 	give(g,A,8030)
 	give(g,A,8040)
 	g.players[A].plane = 3
@@ -197,7 +197,7 @@ func curses() -> void:
 
 
 func craft() -> void:
-	var g = desk([0],14)
+	var g = desk([0])
 	var p = g.players[A]
 	p.plane = 3
 	give(g,A,8070)

@@ -2,7 +2,7 @@ extends "res://tests/desk.gd"
 
 
 func run() -> void:
-	var g = desk([3, 0, 1, 2], 5)
+	var g = desk([3, 0, 1, 2])
 	var p = g.players[A]
 	p.tokens.clear()
 	p.plane = C.WILD
@@ -51,7 +51,7 @@ func run() -> void:
 	assert(g.revision == rev and not g.submit(A, rev, 0))
 	g.close()
 	g.free()
-	g = desk([2], 5)
+	g = desk([2])
 	g.players[A].stats[1] = 1
 	g.players[A].plane = C.TECH
 	top(g, C.TECH, 3220)

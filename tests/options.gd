@@ -2,14 +2,14 @@ extends "res://tests/desk.gd"
 
 
 # 每张牌每个首层选项都由正式菜单触发，满足其前置条件后走到下一次行动。
-func exercise(deck: int, stage: int) -> Array:
+func exercise(deck: int) -> Array:
 	var tested := []
-	for card in C.cards_in(deck,stage):
+	for card in C.cards_in(deck):
 		if card % 10 != 0:
 			continue
 		var data := C.card(card)
 		for index in data.options.size():
-			var g = desk([0,1,2],stage,card + index)
+			var g = desk([0,1,2], card + index)
 			var p = g.players[A]
 			p.plane = deck
 			p.limits = [15,15,15]

@@ -15,7 +15,7 @@ func run() -> void:
 
 
 func vote(card: int) -> void:
-	var g = desk([0,1,2],11)
+	var g = desk([0,1,2])
 	assert(g.piles[0].size() == 16 and g.piles[4].size() + 3 == 62)
 	g.piles[0].erase(7280)
 	g.active.append(7280)
@@ -40,7 +40,7 @@ func vote(card: int) -> void:
 
 
 func normal_draw() -> void:
-	var g = desk([0,1],11)
+	var g = desk([0,1])
 	g.piles[5] = [6410,6450]
 	g.piles[0] = [7530,7490]
 	g.piles[4] = [5670,6230,5620,6231]
@@ -62,7 +62,7 @@ func normal_draw() -> void:
 
 
 func purchase() -> void:
-	var g = desk([0,1],11)
+	var g = desk([0,1])
 	g.players[B].plane = C.MYST
 	g.players[A].wallet[0] = 40
 	g.active = [7040,7200]
@@ -84,7 +84,7 @@ func purchase() -> void:
 
 
 func outage() -> void:
-	var g = desk([0,1],11)
+	var g = desk([0,1])
 	for id in [A,B]:
 		g.players[id].plane = C.WILD
 	give(g,A,6450)
@@ -113,7 +113,7 @@ func outage() -> void:
 
 
 func action_effects() -> void:
-	var g = desk([0],11)
+	var g = desk([0])
 	g.players[A].plane = 1
 	g.active = [7080,7120,7160,7320]
 	g.piles[0] = []
@@ -141,7 +141,7 @@ func action_effects() -> void:
 
 
 func election() -> void:
-	var g = desk([0],11)
+	var g = desk([0])
 	g.active = [7280]
 	g.players[A].plane = C.TECH
 	g.piles[0] = [7240]

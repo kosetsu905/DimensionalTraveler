@@ -1,10 +1,13 @@
 extends "res://tests/link.gd"
 
+const CLASSIC := [7200, 7280, 7240, 7451, 7450]
+
 
 func run() -> void:
 	fixed_game()
 	await get_tree().process_frame
 	return_paths()
+	payment_paths()
 	late_aroma()
 	rest_and_finish()
 	await get_tree().process_frame
@@ -19,8 +22,8 @@ func run() -> void:
 
 
 func fixed_game() -> void:
-	var g = desk([0, 1], 5)
-	g.piles[C.BASE] = [7200, 7280, 7240, 7451, 7450]
+	var g = desk([0, 1])
+	g.piles[C.BASE] = CLASSIC.duplicate()
 	g.piles[C.WILD] = [2100, 2220, 1390]
 	g.piles[C.MYST] = [4581, 4580]
 	g.shelf = [5060,4910,4960]
@@ -80,7 +83,7 @@ func fixed_game() -> void:
 
 
 func return_paths() -> void:
-	var g = desk([0,1], 5)
+	var g = desk([0,1])
 	g.active = [7280,7200]
 	g.shelf = [4910,4960,5010]
 	g.piles[C.SHOP] = []
@@ -105,9 +108,9 @@ func return_paths() -> void:
 	press(A, "购买")
 	verify(button(A, g.Actions.card_label(4960)).disabled, true)
 	press(A, g.Actions.card_label(4910))
-	press(A, C.price_text(C.quotes(4910,true)[0]))
+	verify(button(A, "次要动作").disabled, false)
 	ui._back()
-	ui._back()
+	verify(ui.trail, ["购买"])
 	ui._back()
 	verify([p.wallet[0],p.wallet[1],g.sub], [10,1,3])
 	click_move(g, "buy", [4910, C.quotes(4910,true)[0]])
@@ -129,8 +132,31 @@ func return_paths() -> void:
 	close_all()
 
 
+func payment_paths() -> void:
+	var g = desk([0, 1])
+	g.shelf = [5980]
+	g.piles[C.SHOP] = []
+	g.players[A].wallet[1] = 1
+	open(g)
+	var ui = games[A]
+	press(A, "购买")
+	press(A, g.Actions.card_label(5980))
+	var price: Array = C.quotes(5980, false)[1]
+	press(A, C.price_text(price))
+	verify(ui.trail.size(), 3)
+	ui._back()
+	verify(ui.trail, ["购买", g.Actions.card_label(5980)])
+	verify(button(A, C.price_text(price)).disabled, false)
+	ui._back()
+	ui._back()
+	verify([g.revision, g.players[A].wallet, g.shelf, g.main, g.sub], [1, [10,1,0,0,0,0,0], [5980], 2, 3])
+	click_move(g, "buy", [5980, price])
+	verify([g.players[A].wallet, g.shelf, g.main, g.sub], [[10,0,0,0,0,0,0], [], 2, 2])
+	close_all()
+
+
 func late_aroma() -> void:
-	var g = desk([0,1],5)
+	var g = desk([0,1])
 	g.players[B].stats[0] = 1
 	top(g, 0, 7280)
 	open(g)
@@ -144,7 +170,8 @@ func late_aroma() -> void:
 
 
 func rest_and_finish() -> void:
-	var g = desk([0,1],5)
+	var g = desk([0,1])
+	g.piles[C.BASE] = CLASSIC.duplicate()
 	g.players[A].rest_until = 6
 	g.players[B].rest_until = 5
 	g.players[B].stats[0] = 1
@@ -156,7 +183,8 @@ func rest_and_finish() -> void:
 	click_value(g,"坠落的陨石A")
 	verify([g.finished,g.players[B].stats[0],g.players[B].plane], [true,5,0])
 	close_all()
-	g = desk([0,1],5)
+	g = desk([0,1])
+	g.piles[C.BASE] = CLASSIC.duplicate()
 	for id in g.order:
 		g.players[id].rest_until = 6
 	open(g)
@@ -165,7 +193,7 @@ func rest_and_finish() -> void:
 
 
 func invalid_and_reordered() -> void:
-	var g = desk([0,1],5)
+	var g = desk([0,1])
 	open(g)
 	var prev: Dictionary = games[A].state
 	var fake := prev.duplicate(true)
@@ -196,7 +224,7 @@ func invalid_and_reordered() -> void:
 
 
 func retry_reshuffle() -> void:
-	var g = desk([2,0],5)
+	var g = desk([2,0])
 	g.players[A].stats[1] = 1
 	g.players[A].plane = C.TECH
 	g.piles[C.TECH] = [3220]
@@ -214,7 +242,8 @@ func retry_reshuffle() -> void:
 
 
 func four_players() -> void:
-	var g = desk([0,1,2,3],5)
+	var g = desk([0,1,2,3])
+	g.piles[C.BASE] = CLASSIC.duplicate()
 	g.players[E].plane = 1
 	g.players[E].tokens.clear()
 	top(g,1,1450)
@@ -254,7 +283,7 @@ func select_roles() -> void:
 
 
 func craft_cancel() -> void:
-	var g = desk([0,1,2],14)
+	var g = desk([0,1,2])
 	for c in [8070,8080,8090]:
 		give(g,A,c)
 	open(g)

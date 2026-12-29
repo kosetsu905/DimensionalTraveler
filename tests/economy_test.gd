@@ -2,14 +2,14 @@ extends "res://tests/desk.gd"
 
 
 func solo(role: String, plane := 0):
-	var g = desk([role],15)
+	var g = desk([role])
 	g.players[A].plane = plane
 	g.piles[0] = []
 	return g
 
 
 func run() -> void:
-	assert(C.roles(15).size() == 11)
+	assert(C.roles().size() == 24)
 	for plane in [0,2]:
 		var g = solo("贵族小姐",plane)
 		g.shelf = [4910,5210]

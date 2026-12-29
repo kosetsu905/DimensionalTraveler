@@ -73,10 +73,14 @@ static func moves(g) -> Array:
 
 static func purchase_options(g, out: Array, id: int, costs := BOTH) -> void:
 	for card in g.shelf:
-		for price in C.quotes(card, g.enabled("清仓大甩卖")):
+		var prices := C.quotes(card, g.enabled("清仓大甩卖"))
+		for price in prices:
+			var path := ["购买", card_label(card)]
+			if prices.size() > 1:
+				path.append(C.price_text(price))
 			var ok := C.afford(g.players[id].wallet, price)
-			add(g, out, ["购买", card_label(card), C.price_text(price)], "buy", [card, price],
-				costs, C.description(card) if ok else "资源不足", ok)
+			var hint := "支付 " + C.price_text(price) + "\n" + C.description(card) if ok else "资源不足"
+			add(g, out, path, "buy", [card, price], costs, hint, ok)
 
 
 static func item_options(g, out: Array, id: int, card: int) -> void:

@@ -52,6 +52,6 @@ func show_decks(v: Dictionary) -> void:
 	for c in v.active + v.face_up.values():
 		UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c))
 
-	for c in C.cards_in(C.COLLECTION, v.stage):
+	for c in C.cards_in(C.COLLECTION):
 		var left := 1 if c in v.collections else 0
 		UI.card(cards, C.title(c), "藏品　·　余 %d 件" % left, C.description(c), "计 %d 分" % C.points(c), UI.AQUA if left else UI.MUTED)

@@ -8,7 +8,7 @@ func pair(roles: Array):
 
 
 func run() -> void:
-	assert(C.roles(17).size() == 24 and C.role_id("绵羊") not in C.roles(17))
+	assert(C.roles().size() == 24 and C.role_id("绵羊") not in C.roles())
 	sheep()
 	mirror()
 	camper()

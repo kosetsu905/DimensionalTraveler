@@ -2,9 +2,9 @@ extends "res://tests/options.gd"
 
 
 func run() -> void:
-	var all := exercise(C.WILD,12)
-	assert(all.size() == 43 and C.cards_in(C.WILD,12).size() == 24)
-	var g = desk([0],12)
+	var all := exercise(C.WILD)
+	assert(all.size() == 43 and C.cards_in(C.WILD).size() == 24)
+	var g = desk([0])
 	var p = g.players[A]
 	p.plane = 1
 	top(g,1,2280)
@@ -19,7 +19,7 @@ func run() -> void:
 	assert(not g.has_token(A,"森林") and 6410 in p.bag and p.wallet[0] in range(14,35))
 	g.close()
 	g.free()
-	g = desk([2],12)
+	g = desk([2])
 	p = g.players[A]
 	p.plane = 1
 	top(g,1,1790)
@@ -36,7 +36,7 @@ func run() -> void:
 	assert(g.log_lines.count("甲 失去旅人") == 1)
 	g.close()
 	g.free()
-	g = desk([0],12)
+	g = desk([0])
 	p = g.players[A]
 	p.plane = 1
 	top(g,1,1790)

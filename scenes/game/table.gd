@@ -10,7 +10,6 @@ const SUBSTITUTE := "次要动作（紧凑时刻表）"
 const FREE := "不消耗动作"
 
 var rng := RandomNumberGenerator.new()
-var stage := C.STAGE
 var players := {}
 var order := []
 var initiative := {}
@@ -35,7 +34,7 @@ var finished := false
 var scores := {}
 
 
-func setup(members: Array, selections: Dictionary, seed_value: int, until_stage := C.STAGE) -> bool:
+func setup(members: Array, selections: Dictionary, seed_value: int) -> bool:
 	if not players.is_empty() or members.is_empty() or members.size() > 4:
 		return false
 	var choices := []
@@ -43,11 +42,10 @@ func setup(members: Array, selections: Dictionary, seed_value: int, until_stage 
 	for member in members:
 		var id = member.id
 		var index = selections.get(id)
-		if not index is int or index not in C.roles(until_stage) or index in choices or names.has(id):
+		if not index is int or index not in C.roles() or index in choices or names.has(id):
 			return false
 		choices.append(index)
 		names[id] = str(member.name).replace("\n", " ").replace("\r", " ").left(48)
-	stage = until_stage
 	rng.seed = seed_value
 	var dice := range(1, 21)
 	shuffle(dice)
@@ -66,7 +64,7 @@ func setup(members: Array, selections: Dictionary, seed_value: int, until_stage 
 	for id in order:
 		say("%s · %s　d20 = %d" % [names[id], players[id].role, initiative[id]])
 	for deck in C.DECKS.size():
-		piles[deck] = C.cards_in(deck, stage)
+		piles[deck] = C.cards_in(deck)
 		discards[deck] = []
 		if deck != C.COLLECTION:
 			shuffle(piles[deck])
