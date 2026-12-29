@@ -1,12 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://b6wyg16wc670p"]
+[gd_scene format=3 uid="uid://b6wyg16wc670p"]
 
 [ext_resource type="Texture2D" uid="uid://do4vqiprrumq0" path="res://icon.svg" id="1_5iydk"]
 [ext_resource type="Script" path="res://Item/friend_item.gd" id="1_l1kvd"]
-[ext_resource type="FontFile" uid="uid://ct7y6c7mprnce" path="res://art/LanaPixel_NoKorean.ttf" id="2_hk7oy"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_rqv5j"]
-font = ExtResource("2_hk7oy")
-font_size = 18
 
 [node name="FriendItem" type="Control"]
 custom_minimum_size = Vector2(0, 60)
@@ -32,7 +27,7 @@ offset_bottom = 27.0
 clip_text = true
 text_overrun_behavior = 3
 text = "好友名称"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 18
 
 [node name="Status" type="Label" parent="."]
 layout_mode = 1
@@ -42,9 +37,9 @@ offset_left = 66.0
 offset_top = 27.0
 offset_right = -100.0
 offset_bottom = 52.0
-theme_override_colors/font_color = Color(0.65, 0.78, 0.84, 1)
+theme_override_colors/font_color = Color(0.39, 0.32, 0.25, 1)
 text = "在线"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 18
 
 [node name="InviteButton" type="Button" parent="."]
 layout_mode = 1

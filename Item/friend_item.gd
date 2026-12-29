@@ -1,5 +1,7 @@
 extends Control
 
+const UI = preload("res://scenes/game/display.gd")
+
 var Steam_id := 0 # steam id
 var status := 0 # 用户状态
 var avatar: Image = null # 头像
@@ -46,7 +48,9 @@ func setStatus():
 	match status:
 		0: $Status.text = "离线"
 		_: $Status.text = "在线"
-	$Status.modulate = Color("93a4ba") if status == 0 else Color("83dbcf")
+	$Status.add_theme_color_override("font_color", UI.MUTED if status == 0 else UI.GREEN)
+	$Name.tooltip_text = $Name.text
+	invite_button.tooltip_text = "好友离线" if status == 0 else ""
 	invite_button.disabled = status == 0
 
 

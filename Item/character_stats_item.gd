@@ -97,7 +97,7 @@ func show_player(p: Dictionary, current: int, round_no: int) -> void:
 	for i in 3:
 		var stat: Label = [str_label, int_label, wil_label][i]
 		stat.text = "%s %d/%d" % [C.STATS[i], p.stats[i], p.limits[i]]
-		stat.modulate = Color("ff9d84") if p.stats[i] <= 2 else Color.WHITE
+		stat.add_theme_color_override("font_color", Color("903621") if p.stats[i] <= 2 else Color("332d26"))
 	var resources := [raw_stone_label, wild_crystal_label, data_chip_label, energy_core_label, arcane_dust_label, arcane_crystal_label]
 	for i in resources.size():
 		resources[i].text = "%s %d" % [C.RESOURCES[i+1], p.wallet[i+1]]
@@ -111,4 +111,4 @@ func show_player(p: Dictionary, current: int, round_no: int) -> void:
 	token_label.text = "指示物　" + "、".join(tokens)
 	item_label.text = "物品　" + "、".join(p.bag.map(func(card): return C.title(card)))
 	check_item_button.text = "详情"
-	modulate = Color.WHITE if current in [0, Steam_id] else Color("b1c5d6")
+	check_item_button.theme_type_variation = &"Primary" if current == Steam_id else &"Button"

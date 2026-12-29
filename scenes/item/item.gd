@@ -25,15 +25,15 @@ func show_player(v: Dictionary, id: int, can_use: bool, refreshing := false) -> 
 		status += "\n已借用　" + "、".join(p.traits.borrowed.map(func(i): return v.players[i].name))
 	if p.rest_until >= v.round:
 		status += "\n休整至第 %d 轮结束" % mini(6, p.rest_until)
-	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.AQUA)
+	UI.card(cards, p.role, role.flavor, role.skill if role.skill else "无额外技能", status, UI.GREEN)
 	for c in p.bag:
 		var box := UI.card(cards, C.title(c), C.DECKS[C.card(c).deck], C.description(c), C.card(c).flavor)
 		box.get_parent().set_meta("entity", c)
 		var flag: Dictionary = v.flags.get(c, {})
 		if flag.has("stat"):
-			UI.caption(box, C.STATS[flag.stat] + "消耗降低 1 点", 17, UI.AQUA)
+			UI.caption(box, C.STATS[flag.stat] + "消耗降低 1 点", 17, UI.GREEN)
 		if flag.has("due"):
-			UI.caption(box, "第 %d 个本人回合结束时还款" % flag.due, 17, UI.GOLD)
+			UI.caption(box, "第 %d 个本人回合结束时还款" % flag.due, 17, UI.RED)
 		elif flag.get("paid"):
 			UI.caption(box, "已还款", 17, UI.MUTED)
 		elif flag.get("spent"):
@@ -41,7 +41,7 @@ func show_player(v: Dictionary, id: int, can_use: bool, refreshing := false) -> 
 		if flag.get("retained", false):
 			UI.caption(box, "已用过保留机会", 17, UI.MUTED)
 		if C.points(c):
-			UI.caption(box, "终局计 %d 分" % C.points(c), 17, UI.GOLD)
+			UI.caption(box, "终局计 %d 分" % C.points(c), 17, UI.RED)
 		if can_use:
 			for action in ["使用道具", "使用宝物"]:
 				add_shortcut(v, box, c, action)
@@ -67,4 +67,4 @@ func show_decks(v: Dictionary, refreshing := false) -> void:
 
 	for c in C.cards_in(C.COLLECTION):
 		var left := 1 if c in v.collections else 0
-		UI.card(cards, C.title(c), "藏品　·　余 %d 件" % left, C.description(c), "计 %d 分" % C.points(c), UI.AQUA if left else UI.MUTED)
+		UI.card(cards, C.title(c), "藏品　·　余 %d 件" % left, C.description(c), "计 %d 分" % C.points(c), UI.GREEN if left else UI.MUTED)

@@ -1,9 +1,13 @@
 extends RefCounted
 
-const GOLD := Color("f4ce85")
-const LIGHT := Color("ebf2fb")
-const MUTED := Color("b6c9db")
-const AQUA := Color("83dbcf")
+const RED := Color("903621")
+const INK := Color("332d26")
+const MUTED := Color("665542")
+const GREEN := Color("245442")
+const PAPER := Color("fff9e9")
+const CANVAS := Color("e7d8ba")
+const RULE := Color("bfaa84")
+const FAINT := Color("f1e6ce")
 
 
 static func clear(node: Node) -> void:
@@ -12,9 +16,11 @@ static func clear(node: Node) -> void:
 		child.queue_free()
 
 
-static func caption(parent: Control, value: String, size := 19, tone := LIGHT) -> Label:
+static func caption(parent: Control, value: String, size := 19, tone := INK) -> Label:
 	var label := Label.new()
 	label.text = value
+	if size >= 22:
+		label.theme_type_variation = &"Heading"
 	label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", size)
@@ -27,13 +33,13 @@ static func style(bg: Color, pad: int, edge: Color = Color.TRANSPARENT) -> Style
 	var box := StyleBoxFlat.new()
 	box.bg_color = bg
 	box.set_content_margin_all(pad)
-	box.set_corner_radius_all(4)
+	box.set_corner_radius_all(2)
 	box.border_color = edge
 	box.border_width_left = 3 if edge.a > 0 else 0
 	return box
 
 
-static func button(parent: Control, value: String, callback: Callable, enabled := true, tone := AQUA) -> Button:
+static func button(parent: Control, value: String, callback: Callable, enabled := true, tone := GREEN) -> Button:
 	var b := Button.new()
 	b.text = value
 	b.disabled = not enabled
@@ -41,20 +47,20 @@ static func button(parent: Control, value: String, callback: Callable, enabled :
 	b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	b.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 	b.add_theme_font_size_override("font_size", 19)
-	b.add_theme_stylebox_override("normal", style(Color("304459"), 7, tone))
-	b.add_theme_stylebox_override("hover", style(Color("476781"), 7, tone))
-	b.add_theme_stylebox_override("pressed", style(Color("52657a"), 7, GOLD))
-	b.add_theme_stylebox_override("disabled", style(Color("28313d"), 7, Color("506175")))
-	b.add_theme_color_override("font_disabled_color", Color("92a2b2"))
+	if tone == RED:
+		b.theme_type_variation = &"Primary"
 	b.pressed.connect(callback)
 	parent.add_child(b)
 	return b
 
 
-static func card(parent: Control, title: String, subtitle: String, body: String, foot := "", color := GOLD) -> VBoxContainer:
+static func card(parent: Control, title: String, subtitle: String, body: String, foot := "", color := RED) -> VBoxContainer:
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(318, 276)
-	panel.add_theme_stylebox_override("panel", style(Color("233347"), 16, color))
+	var sheet := style(PAPER, 16, color)
+	sheet.set_border_width_all(1)
+	sheet.border_width_top = 4
+	panel.add_theme_stylebox_override("panel", sheet)
 	parent.add_child(panel)
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 10)
@@ -62,7 +68,7 @@ static func card(parent: Control, title: String, subtitle: String, body: String,
 	caption(box, title, 24, color)
 	if subtitle != "":
 		caption(box, subtitle, 17, MUTED)
-	caption(box, body, 19).size_flags_vertical = Control.SIZE_EXPAND_FILL
+	caption(box, body, 18).size_flags_vertical = Control.SIZE_EXPAND_FILL
 	if foot != "":
-		caption(box, foot, 17, AQUA)
+		caption(box, foot, 17, GREEN)
 	return box

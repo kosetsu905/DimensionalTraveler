@@ -66,10 +66,12 @@ func refresh() -> void:
 	for node in container.get_children():
 		var who = player_character.find_key(node.character.id)
 		node.choose_button.disabled = who != null
+		node.choose_button.tooltip_text = "" if who == null else "已由 %s 选择" % members[who]
 		node.choose_button.text = "选择" if who == null else str(members[who]).left(12)
 	var ready_count := player_character.size()
 	$Title.text = "选择角色　%d / %d" % [ready_count, members.size()]
 	$StartGameButton.disabled = lobby_host != network.STEAM_ID or ready_count == 0 or ready_count != members.size()
+	$StartGameButton.tooltip_text = "须等所有玩家选好角色" if lobby_host == network.STEAM_ID else "由房主开始游戏"
 	$StartGameButton.text = "开始游戏" if lobby_host == network.STEAM_ID else "等待房主"
 
 

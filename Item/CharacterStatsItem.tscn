@@ -1,11 +1,7 @@
-[gd_scene load_steps=5 format=3 uid="uid://bw64ximihyck3"]
+[gd_scene format=3 uid="uid://bw64ximihyck3"]
 
 [ext_resource type="Script" path="res://Item/character_stats_item.gd" id="1_hltk4"]
 [ext_resource type="Texture2D" uid="uid://do4vqiprrumq0" path="res://icon.svg" id="2_vhgk1"]
-[ext_resource type="FontFile" uid="uid://ct7y6c7mprnce" path="res://art/LanaPixel_NoKorean.ttf" id="3_6wsmg"]
-
-[sub_resource type="LabelSettings" id="LabelSettings_rqv5j"]
-font = ExtResource("3_6wsmg")
 
 [node name="CharacterStatsItem" type="HBoxContainer"]
 custom_minimum_size = Vector2(0, 100)
@@ -43,25 +39,25 @@ text = "好友名称"
 size_flags_horizontal = 3
 clip_text = true
 text_overrun_behavior = 3
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="CharacterName" type="Label" parent="VBoxContainer/HBoxContainer2"]
 layout_mode = 2
 text = "角色名称"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="Plane" type="Label" parent="VBoxContainer/HBoxContainer2"]
 layout_mode = 2
 text = "位面名称"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="Currency" type="Label" parent="VBoxContainer/HBoxContainer2"]
 layout_mode = 2
 text = "通货： 10"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="HBoxContainer" type="HBoxContainer" parent="VBoxContainer"]
@@ -71,19 +67,19 @@ metadata/_edit_lock_ = true
 [node name="Str" type="Label" parent="VBoxContainer/HBoxContainer"]
 layout_mode = 2
 text = "体能： 18/18"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="Int" type="Label" parent="VBoxContainer/HBoxContainer"]
 layout_mode = 2
 text = "脑力： 12/12"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="Wil" type="Label" parent="VBoxContainer/HBoxContainer"]
 layout_mode = 2
 text = "意志： 99/99"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="HBoxContainer3" type="HBoxContainer" parent="VBoxContainer"]
@@ -93,19 +89,19 @@ metadata/_edit_lock_ = true
 [node name="RawStone" type="Label" parent="VBoxContainer/HBoxContainer3"]
 layout_mode = 2
 text = "原石： 999"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="WildCrystal" type="Label" parent="VBoxContainer/HBoxContainer3"]
 layout_mode = 2
 text = "荒野结晶： 999"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="DataChip" type="Label" parent="VBoxContainer/HBoxContainer3"]
 layout_mode = 2
 text = "芯⽚： 999"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="HBoxContainer4" type="HBoxContainer" parent="VBoxContainer"]
@@ -115,26 +111,26 @@ metadata/_edit_lock_ = true
 [node name="EnergyCore" type="Label" parent="VBoxContainer/HBoxContainer4"]
 layout_mode = 2
 text = "能源核⼼： 999"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="ArcaneDust" type="Label" parent="VBoxContainer/HBoxContainer4"]
 layout_mode = 2
 text = "魔尘： 999"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="ArcaneCrystal" type="Label" parent="VBoxContainer/HBoxContainer4"]
 layout_mode = 2
 text = "奥术⽔晶： 999"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 metadata/_edit_lock_ = true
 
 [node name="Token" type="Label" parent="VBoxContainer"]
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 text = "指示物： 通讯器"
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 autowrap_mode = 1
 metadata/_edit_lock_ = true
 
@@ -142,7 +138,7 @@ metadata/_edit_lock_ = true
 custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 text = "道具： "
-label_settings = SubResource("LabelSettings_rqv5j")
+theme_override_font_sizes/font_size = 14
 autowrap_mode = 1
 metadata/_edit_lock_ = true
 

@@ -17,7 +17,7 @@ var index := -1
 func _ready() -> void:
 	name = "Trade"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	add_theme_stylebox_override("panel", UI.style(Color("151f2d"), 26))
+	add_theme_stylebox_override("panel", UI.style(UI.CANVAS, 26))
 	hide()
 
 
@@ -30,7 +30,7 @@ func open(a: Dictionary, b: Dictionary, cost: String, choice: int) -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", 12)
 	add_child(column)
-	UI.caption(column, "与 %s 交易　·　成交后消耗 1 个%s" % [b.name, cost], 26, UI.GOLD)
+	UI.caption(column, "与 %s 交易　·　成交后消耗 1 个%s" % [b.name, cost], 26, UI.RED)
 	var columns := HBoxContainer.new()
 	columns.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	columns.add_theme_constant_override("separation", 20)
@@ -43,14 +43,14 @@ func open(a: Dictionary, b: Dictionary, cost: String, choice: int) -> void:
 	var row := HBoxContainer.new()
 	column.add_child(row)
 	UI.button(row, "取消  ·  Esc", hide, true, UI.MUTED)
-	confirm = UI.button(row, "发出交易请求", _confirm)
+	confirm = UI.button(row, "发出交易请求", _confirm, true, UI.RED)
 	_update()
 
 
 func _side(parent: Control, title: String, p: Dictionary) -> Dictionary:
 	var panel := PanelContainer.new()
 	panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	panel.add_theme_stylebox_override("panel", UI.style(Color("253549"), 12))
+	panel.add_theme_stylebox_override("panel", UI.style(UI.PAPER, 12))
 	parent.add_child(panel)
 	var scroll := ScrollContainer.new()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -59,7 +59,7 @@ func _side(parent: Control, title: String, p: Dictionary) -> Dictionary:
 	var box := VBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(box)
-	UI.caption(box, title + "　·　" + p.role, 23, UI.AQUA)
+	UI.caption(box, title + "　·　" + p.role, 23, UI.GREEN)
 	var nodes := {"numbers": [], "items": {}}
 	for i in C.RESOURCES.size():
 		var row := HBoxContainer.new()
@@ -97,6 +97,13 @@ func _update() -> void:
 	recap.text = "我交出　%s\n我获得　%s" % [Trade.description(data.give), Trade.description(data.want)]
 	recap.tooltip_text = recap.text
 	confirm.disabled = not Trade.valid(giver, receiver, data)
+	confirm.tooltip_text = ""
+	if confirm.disabled:
+		var reason := "请选择要交换的资源或物品"
+		if Trade.loan_cash(data.give) or Trade.loan_cash(data.want):
+			reason = "交出贷款单需另外保留每张 25 通货"
+		confirm.tooltip_text = reason
+		recap.text += "\n" + reason
 
 
 func _confirm() -> void:

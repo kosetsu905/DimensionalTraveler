@@ -71,7 +71,7 @@ func _receive(sender: int, data: Dictionary) -> void:
 			if sender == network.match_host and data.get("to") == network.STEAM_ID and data.get("revision") == state.get("revision"):
 				waiting = false
 				_menu()
-				UI.caption(menu, "此操作已失效，请重新选择。", 18, UI.GOLD)
+				UI.caption(menu, "此操作已失效，请重新选择。", 18, UI.RED)
 		"sync":
 			if table and sender in table.players:
 				_broadcast()
@@ -122,7 +122,7 @@ func _refresh() -> void:
 func _show_base() -> void:
 	UI.clear(effects)
 	if state.outage == state.round:
-		UI.caption(effects, "本轮通讯器和额外联络器停用", 17, UI.GOLD)
+		UI.caption(effects, "本轮通讯器和额外联络器停用", 17, UI.RED)
 	for card in state.active:
 		var brief: String = C.card(card).asset.brief
 		var line := UI.caption(effects, C.title(card) + "　" + brief, 17)
@@ -142,11 +142,11 @@ func _remember_scroll(_value: float) -> void:
 
 
 func add_log(line: String) -> void:
-	var color := UI.LIGHT
+	var color := UI.INK
 	if line.begins_with("第 ") or line.begins_with("基地事件") or line.ends_with("的回合"):
-		color = UI.GOLD
+		color = UI.RED
 	elif line.contains("获得") or "通过" in line:
-		color = UI.AQUA
+		color = UI.GREEN
 	UI.caption(log_container, line, 20, color)
 	follow_log = true
 	_scroll_to_latest.call_deferred()
@@ -160,7 +160,7 @@ func _menu() -> void:
 	UI.clear(menu)
 	$Menu.scroll_vertical = 0
 	if state.finished:
-		UI.caption(menu, state.prompt, 23, UI.GOLD)
+		UI.caption(menu, state.prompt, 23, UI.RED)
 		for id in state.order:
 			UI.caption(menu, "%s　%d 分" % [state.players[id].name, state.scores[id]], 20)
 			var parts := C.breakdown(state.players[id])
@@ -168,11 +168,11 @@ func _menu() -> void:
 		return
 	if not mine():
 		var heading := "等候房主确认" if waiting else "等待 %s" % state.players[state.actor].name
-		UI.caption(menu, heading, 22, UI.GOLD)
+		UI.caption(menu, heading, 22, UI.RED)
 		if state.mode == "turn":
 			return
 	var title: String = state.prompt if trail.is_empty() else "  /  ".join(trail)
-	UI.caption(menu, title, 20, UI.GOLD)
+	UI.caption(menu, title, 20, UI.RED)
 	if not trail.is_empty():
 		UI.button(menu, "返回上一级  ·  Esc", _back, true, UI.MUTED).name = "Back"
 	if state.detail:
@@ -196,7 +196,7 @@ func _menu() -> void:
 		if leaf and group.hint and group.hint not in notes:
 			UI.caption(menu, group.hint, 17, UI.MUTED)
 			notes.append(group.hint)
-		var color := UI.GOLD if key == "回合结束" else UI.AQUA
+		var color := UI.RED if key == "回合结束" else UI.GREEN
 		var b := UI.button(menu, key, _select.bind(key, group.index, state.revision), mine() and group.enabled, color)
 		if key.length() > 13:
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT

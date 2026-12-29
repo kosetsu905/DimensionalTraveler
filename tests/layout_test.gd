@@ -35,6 +35,10 @@ func run() -> void:
 		peer.selected_characters[101+i] = i
 	var game: Game = preload("res://scenes/game/game.tscn").instantiate()
 	assert(game.theme == preload("res://main_theme.tres"))
+	assert(game.theme.default_font_size >= 18)
+	assert(game.theme.get_color("font_color", "Label").srgb_to_linear().get_luminance() < 0.15)
+	for part in ["normal", "hover", "pressed", "focus", "disabled"]:
+		assert(game.theme.has_stylebox(part, "Button"))
 	game.network = peer
 	game.table = Game.Session.new()
 	assert(game.table.setup(peer.lobby_members, peer.selected_characters, 42))
@@ -96,6 +100,9 @@ func run() -> void:
 	assert(select.theme == game.theme and select.theme.default_font != null)
 	assert(select.container.get_child_count() == Game.C.roles().size())
 	assert(select.size.x == 1152)
+	for card in select.container.get_children():
+		assert(card.size.x <= select.container.size.x)
+		assert(card.get_global_rect().encloses(card.choose_button.get_global_rect()))
 	assert(not select.get_node("ScrollContainer").get_global_rect().intersects(select.get_node("StartGameButton").get_global_rect()))
 	vp.free()
 	peer.free()
