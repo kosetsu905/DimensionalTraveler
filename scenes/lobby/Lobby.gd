@@ -1,7 +1,9 @@
 extends Control
 
+const UI = preload("res://scenes/game/display.gd")
 const _pre = preload("res://Item/FriendItem.tscn")
 
+@onready var invite := preload("res://scenes/card_ui/dialog.gd").new()
 var lobby_members_max := 4
 var _friends := {}
 var _refresh_pending := false
@@ -14,9 +16,9 @@ var LOBBY_DATA = {
 func _ready() -> void:
 	$Version.text = "六轮版  v" + str(ProjectSettings.get_setting("application/config/version"))
 	Steam.join_requested.connect(_on_lobby_join_requested)
-	$Invite.confirmed.connect(_accept)
-	$Invite.canceled.connect(_dismiss)
-	$Invite.close_requested.connect(_dismiss)
+	invite.name = "Invite"
+	add_child(invite)
+	invite.dismissed.connect(_dismiss)
 	Steam.lobby_chat_update.connect(_on_lobby_chat_update)
 	Steam.lobby_created.connect(_on_lobby_created)
 	# Steam.lobby_data_update.connect(_on_lobby_data_update)
@@ -26,7 +28,10 @@ func _ready() -> void:
 	# Steam.lobby_message.connect(_on_lobby_message)
 	Steam.persona_state_change.connect(_on_persona_change)
 	loadFriends()
-	var args := OS.get_cmdline_args()
+	_startup_invite(OS.get_cmdline_args())
+
+
+func _startup_invite(args: PackedStringArray) -> void:
 	var connect_at := args.find("+connect_lobby")
 	if connect_at >= 0 and connect_at + 1 < args.size():
 		_on_lobby_join_requested(args[connect_at + 1].to_int(), 0)
@@ -163,17 +168,36 @@ func _available() -> bool:
 
 
 func _on_lobby_invite(inviter: int, lobby: int, _game: int) -> void:
-	if lobby <= 0 or not _available() or _pending != 0:
+	if lobby <= 0:
+		return
+	if not _available():
+		if Steamworks.lobby_id:
+			$Status.text = "你已在房间内，未自动切换房间。"
+		return
+	if _pending != 0:
+		if _pending != lobby:
+			$Status.text = "还有其他邀请，可从 Steam 好友面板打开。"
 		return
 	_pending = lobby
 	var friend := Steam.getFriendPersonaName(inviter)
-	$Invite.dialog_text = "%s 邀请你加入房间。" % friend.left(32)
-	$Invite.popup_centered()
+	_show_invite(friend)
+
+
+func _show_invite(friend: String) -> void:
+	invite.prepare("房间邀请")
+	UI.caption(invite.body, friend if not friend.is_empty() else "Steam 好友", 24, UI.GREEN)
+	UI.caption(invite.body, "邀请你加入《位面穿越者》的房间。", 22)
+	var reject := UI.button(invite.footer, "拒绝", _dismiss)
+	var accept := UI.button(invite.footer, "加入", _accept, true, UI.RED)
+	for button in [reject, accept]:
+		button.custom_minimum_size.y = 50
+		button.add_theme_font_size_override("font_size", 22)
+	invite.present(reject)
 
 
 func _dismiss() -> void:
 	_pending = 0
-	$Invite.hide()
+	invite.close()
 
 
 func _accept() -> void:
@@ -182,6 +206,8 @@ func _accept() -> void:
 
 func _on_lobby_join_requested(lobby: int, _friend: int) -> void:
 	if lobby <= 0 or not _available():
+		if Steamworks.lobby_id:
+			$Status.text = "你已在房间内，未自动切换房间。"
 		return
 	_dismiss()
 	_joining = lobby

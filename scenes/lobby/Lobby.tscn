@@ -87,13 +87,6 @@ theme_type_variation = &"PageScroll"
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Invite" type="ConfirmationDialog" parent="."]
-title = "房间邀请"
-size = Vector2i(430, 160)
-unresizable = true
-ok_button_text = "加入"
-cancel_button_text = "拒绝"
-
 [node name="Status" type="Label" parent="."]
 layout_mode = 1
 anchors_preset = -1
