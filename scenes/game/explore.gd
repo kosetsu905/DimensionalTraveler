@@ -1,6 +1,7 @@
 extends RefCounted
 
 const C = preload("res://deck/catalog.gd")
+const Wild = preload("res://scenes/game/wild.gd")
 const Effect = EventCardEffect.Type
 const NONE = EventCardOption.StatType.NONE
 
@@ -10,7 +11,8 @@ static func eligible(g, id: int, opt: EventCardOption) -> bool:
 	for test: EventCardCondition in opt.conditions:
 		var value: int = g.check_value(id, test.stat_type)
 		if test.operator == EventCardCondition.OperatorType.GE:
-			satisfied += int(value >= test.value)
+			var skip: bool = g.has_item(id, "旅人的记忆") or g.has_item(id, ["旅人之歌","旅人之剑","旅人之花"][test.stat_type])
+			satisfied += int(value >= test.value or skip)
 		else:
 			satisfied += int(value <= test.value)
 	if satisfied < (1 if opt.any_condition else opt.conditions.size()):
@@ -103,6 +105,9 @@ static func apply_effect(g, id: int, effect: EventCardEffect) -> void:
 			await g.reward(id, C.TREASURE)
 		Effect.SPECIAL:
 			match effect.target:
+				"optional_explore": await Wild.optional_explore(g, id)
+				"choose_heal": await Wild.choose_heal(g, id)
+				"camp": await Wild.camp(g, id)
 				"base_message": await g.Base.message(g, id)
 				"election": await g.Base.election(g, id)
 				"rest_shop": await g.Market.browse(g, id, 1, true)

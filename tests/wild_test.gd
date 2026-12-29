@@ -1,0 +1,56 @@
+extends "res://tests/options.gd"
+
+
+func run() -> void:
+	var all := exercise(C.WILD,12)
+	assert(all.size() == 43 and C.cards_in(C.WILD,12).size() == 24)
+	var g = desk([0],12)
+	var p = g.players[A]
+	p.plane = 1
+	top(g,1,2280)
+	top(g,1,1510)
+	top(g,5,6410)
+	g.play()
+	move(g,"explore")
+	choose(g,"鼹鼠的馈赠B")
+	assert(g.has_token(A,"森林"))
+	move(g,"explore")
+	choose(g,"神奇的树洞C")
+	assert(not g.has_token(A,"森林") and 6410 in p.bag and p.wallet[0] in range(14,35))
+	g.close()
+	g.free()
+	g = desk([2],12)
+	p = g.players[A]
+	p.plane = 1
+	top(g,1,1790)
+	top(g,1,1860)
+	g.play()
+	move(g,"explore")
+	choose(g,"穿越时空的旅人A")
+	move(g,"explore")
+	seed_roll(g,10)
+	choose(g,"光中的精灵A")
+	assert(g.has_token(A,"旅人") and not g.choices[0].enabled)
+	choose(g,"光中的精灵B")
+	assert(not g.has_token(A,"旅人") and p.wallet[0] == 20 and p.wallet[2] == 1)
+	assert(g.log_lines.count("甲 失去旅人") == 1)
+	g.close()
+	g.free()
+	g = desk([0],12)
+	p = g.players[A]
+	p.plane = 1
+	top(g,1,1790)
+	top(g,1,1580)
+	g.give_token(A,"旅人")
+	g.play()
+	move(g,"explore")
+	choose(g,"錾纹陶片B")
+	choose(g,true)
+	choose(g,"光中的精灵A")
+	assert(g.main == 1 and not g.has_token(A,"旅人") and 8070 in p.bag and 8070 not in g.piles[6])
+	assert(g.discards[1] == [1790,1580])
+	assert(g.Explore.eligible(g,A,C.card(4580).asset.options[1]))
+	g.close()
+	g.free()
+	print("Wild 18 types, 24 cards, 43 options, forest chain, extra draw and traveler OK")
+	get_tree().quit()
