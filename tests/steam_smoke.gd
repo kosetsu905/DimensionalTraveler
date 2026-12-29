@@ -101,6 +101,8 @@ func check() -> void:
 		if not await round_trip(game):
 			complete(1, "Steam P2P self snapshot was not returned")
 			return
+		while game.notices.visible:
+			game.notices.close_button.pressed.emit()
 		if game.state.finished:
 			break
 		if not game.mine():

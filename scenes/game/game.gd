@@ -21,11 +21,14 @@ var state := {}
 var rows := {}
 var trail := []
 var waiting := false
+var notices := preload("res://scenes/game/notices.gd").new()
 var archive := preload("res://scenes/game/archive.gd").new()
 
 
 func _ready() -> void:
 	add_child(trade)
+	add_child(notices.brief)
+	add_child(notices)
 	add_child(archive)
 	archive.visibility_changed.connect(_pending_indicator)
 	trade.proposed.connect(_send)
@@ -45,6 +48,7 @@ func _ready() -> void:
 	add_child(response)
 	response.visibility_changed.connect(_pending_indicator)
 	response.dismissed.connect(_fold_response)
+	notices.watch()
 	$Shop/ScrollContainer/Cards.selected.connect(_card_selected)
 	$Shop/ScrollContainer/Cards.navigated.connect(func():
 		var picking: bool = $Shop.cards.selected_id > 0
@@ -147,15 +151,16 @@ func _receive(sender: int, data: Dictionary) -> void:
 				return
 			var newer: bool = data.state.get("revision", -1) > state.get("revision", 0)
 			if newer:
+				var previous: Dictionary = state.get("players",{})
 				state = data.state
 				history.goal = state.sequence
 				waiting = false
 				trail.clear()
-				_refresh()
+				_refresh(previous)
 			_read_history(data)
 
 
-func _refresh() -> void:
+func _refresh(previous := {}) -> void:
 	trade.hide()
 	response.close()
 	chooser = null
@@ -171,6 +176,7 @@ func _refresh() -> void:
 			row.set_player(p)
 			row.check_item_pressed.connect(_on_check_item_button_pressed)
 		rows[id].show_player(p, 0 if state.finished else state.turn, state.round, id == network.STEAM_ID, state.order.size() <= 2)
+		rows[id].show_change(previous.get(id, {}),p)
 	$Title.text = C.PLANES[state.players[network.STEAM_ID].plane]
 	$RoundLabel.text = "对局结束" if state.finished else "第 %d / 6 轮" % state.round
 	$TurnLabel.text = "基地事件" if not state.turn else "%s 的回合" % state.players[state.turn].name
@@ -183,6 +189,7 @@ func _refresh() -> void:
 	_pending_indicator()
 	if _required():
 		_show_response()
+	notices.refresh()
 
 
 func _adapt_effects() -> void:
@@ -416,6 +423,9 @@ func _shortcut(path: Array) -> void:
 func _back() -> void:
 	if response.visible:
 		_fold_response()
+		return
+	if notices.visible:
+		notices.acknowledge()
 		return
 	for overlay in [archive, trade, $Item, $Shop]:
 		if overlay.visible:

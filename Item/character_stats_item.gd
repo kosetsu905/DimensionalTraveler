@@ -4,6 +4,7 @@ const C = preload("res://deck/catalog.gd")
 const UI = preload("res://scenes/game/display.gd")
 
 signal check_item_pressed(id: int)
+var changes: Label
 var steam_id := 0
 @onready var avatar: TextureRect = $Content/Top/Avatar
 @onready var player_name: Label = $Content/Top/Identity/Player
@@ -20,7 +21,27 @@ func _ready() -> void:
 	skill.add_theme_color_override("font_color", UI.GREEN)
 	role.add_theme_color_override("font_color", UI.MUTED)
 	$Content/Bag.add_theme_color_override("font_color", UI.MUTED)
+	changes = UI.caption($Content, "", 15, UI.GREEN)
+	changes.hide()
+	$Content.move_child(changes,$Content/Status.get_index()+1)
 	avatar.hide()
+
+
+func show_change(previous: Dictionary, current: Dictionary) -> void:
+	changes.hide()
+	if previous.is_empty():
+		return
+	var values := []
+	for key in ["stats","limits","wallet"]:
+		for i in current[key].size():
+			var amount: int = current[key][i] - previous[key][i]
+			if amount:
+				var field: String = C.RESOURCES[i] if key == "wallet" else C.STATS[i]
+				values.append("%s%s %+d" % [field,"上限" if key == "limits" else "",amount])
+	if values:
+		changes.text = "本次　" + "　".join(values)
+		changes.add_theme_color_override("font_color", UI.RED if values.all(func(s): return "-" in s) else UI.GREEN)
+		changes.show()
 
 
 func set_player(p: Dictionary) -> void:

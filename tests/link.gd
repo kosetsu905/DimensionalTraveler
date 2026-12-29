@@ -104,7 +104,13 @@ func button(id: int, label: String) -> Button:
 	return null
 
 
+func read_awards(id: int) -> void:
+	while games[id].notices.visible:
+		games[id].notices.close_button.pressed.emit()
+
+
 func press(id: int, label: String) -> void:
+	read_awards(id)
 	var b := button(id, label)
 	assert(b != null and not b.disabled, str([id, label, games[id].trail, games[id].state.prompt]))
 	b.pressed.emit()
@@ -154,6 +160,7 @@ func route(root: Node, index: int) -> Button:
 
 
 func card_click(id: int, index: int) -> void:
+	read_awards(id)
 	var game = games[id]
 	var revision: int = game.state.revision
 	var root = game.response
