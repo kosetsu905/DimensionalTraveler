@@ -68,6 +68,20 @@ func run() -> void:
 	assert(not returned.has("position") and not returned.has("index"))
 	await tap(logbook.latest)
 	assert(logbook.follow and logbook.unread.is_empty() and not logbook.latest.visible)
+	var edge: int = logbook.scroll_vertical
+	var point: Vector2 = logbook.get_global_rect().get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = point
+	get_viewport().push_input(motion,true)
+	for pressed in [true,false]:
+		var wheel := InputEventMouseButton.new()
+		wheel.button_index = MOUSE_BUTTON_WHEEL_UP
+		wheel.position = point
+		wheel.pressed = pressed
+		get_viewport().push_input(wheel,true)
+	await settle_layout()
+	assert(not logbook.follow and logbook.scroll_vertical < edge and logbook.latest.visible)
+	await tap(logbook.latest)
 	await tap(viewer.get_node("Journal"))
 	assert(book.visible and book.pages.back().mode == "round")
 	await tap(tagged(book.footer,"round",1))

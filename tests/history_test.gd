@@ -8,9 +8,31 @@ var updates_seen := 0
 func run() -> void:
 	for count in [2, 3, 4]:
 		await reordered(count)
+	stale_confirmation()
 	assert(failures == 0)
 	print("History 2-4 peers, delayed, replay, gaps and final state, %d bytes sampled, largest packet %d OK" % [total_bytes,longest])
 	get_tree().quit()
+
+
+func stale_confirmation() -> void:
+	var g = desk()
+	g.order = [B,A]
+	open(g)
+	var client = games[B]
+	var index := find_move(g,"rest",0)
+	client._send(-1)
+	sync()
+	assert(not client.waiting and "无效" in client.menu.get_child(0).text)
+	assert(g.sub == 3 and g.revision == 1)
+	# 客机的第一次确认成功，但故意丢掉结果。过期确认必须收到最新选择，且只扣一次动作。
+	move(g,"rest",0)
+	peers[A].outbox.clear()
+	client._send(index)
+	assert(client.waiting)
+	sync()
+	assert("过期" in client.menu.get_child(0).text and client.mine())
+	assert(g.sub == 2 and g.revision == 2 and client.history.entries == g.journal.entries)
+	close_all()
 
 
 func packet_size(packet: Array) -> void:

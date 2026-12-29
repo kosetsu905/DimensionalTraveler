@@ -19,6 +19,17 @@ func _settle() -> void:
 		await get_tree().process_frame
 
 
+func record(vp: SubViewport, stem: String) -> void:
+	if "--capture" not in OS.get_cmdline_user_args():
+		return
+	vp.render_target_update_mode = SubViewport.UPDATE_ONCE
+	await RenderingServer.frame_post_draw
+	var picture := vp.get_texture().get_image()
+	assert(picture.get_size() == vp.size)
+	assert(picture.save_png("res://.godot/" + stem + ".png") == OK)
+	print("Rendered ", stem, " ", picture.get_size())
+
+
 func run() -> void:
 	assert(get_window().content_scale_mode == Window.CONTENT_SCALE_MODE_CANVAS_ITEMS)
 	assert(get_window().content_scale_aspect == Window.CONTENT_SCALE_ASPECT_EXPAND)
@@ -88,10 +99,16 @@ func run() -> void:
 			starting_log = logbox.size
 		assert(logbox.size - starting_log == Vector2(logical - SIZES[0]))
 		print(pixels, " log ", logbox.size, " actors ", actors.size)
-		if "--capture" in OS.get_cmdline_user_args() and pixels == SIZES[0]:
-			vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-			await RenderingServer.frame_post_draw
-			vp.get_texture().get_image().save_png("res://.godot/layout.png")
+		await record(vp,"layout" if pixels == SIZES[0] else "layout-%dx%d" % [pixels.x,pixels.y])
+		for header in ["Journal","CheckShopButton","DeckButton","ActionSummary","TurnLabel"]:
+			assert(bounds.encloses(game.get_node(header).get_global_rect()))
+		game.archive.overview()
+		await _settle()
+		var paper: Rect2 = game.archive.paper.get_global_rect()
+		assert(bounds.encloses(paper) and paper.get_center().distance_to(bounds.get_center()) < 1)
+		assert(paper.encloses(game.archive.footer.get_global_rect()))
+		assert(paper.encloses(game.archive.close_button.get_global_rect()))
+		game.archive.back()
 		for sheet in [shop, item]:
 			if sheet == shop:
 				game._on_check_shop_button_pressed()
@@ -103,10 +120,8 @@ func run() -> void:
 			assert(sheet.get_node("Background").get_global_rect() == bounds)
 			assert(bounds.encloses(sheet.get_node("BackToGameButton").get_global_rect()))
 			assert(not sheet.get_node("ScrollContainer").get_global_rect().intersects(sheet.get_node("BackToGameButton").get_global_rect()))
-			if "--capture" in OS.get_cmdline_user_args() and pixels == SIZES[0]:
-				vp.render_target_update_mode = SubViewport.UPDATE_ONCE
-				await RenderingServer.frame_post_draw
-				vp.get_texture().get_image().save_png("res://.godot/%s.png" % sheet.name)
+			if pixels == SIZES[0]:
+				await record(vp,sheet.name)
 			if sheet == item:
 				var lines := []
 				for label in item.cards.find_children("*", "Label", true, false):
@@ -121,6 +136,8 @@ func run() -> void:
 			assert(not sheet.visible and menu.visible)
 	assert(game.state.revision == 1)
 	var select := preload("res://scenes/choose_character/choose_character.tscn").instantiate()
+	select.network = peer
+	select.lobby_host = peer.STEAM_ID
 	vp.add_child(select)
 	await _settle()
 	assert(select.theme == game.theme and select.theme.default_font != null)
@@ -130,6 +147,7 @@ func run() -> void:
 		assert(card.size.x <= select.container.size.x)
 		assert(card.get_global_rect().encloses(card.choose_button.get_global_rect()))
 	assert(not select.get_node("ScrollContainer").get_global_rect().intersects(select.get_node("StartGameButton").get_global_rect()))
+	await record(vp,"selection")
 	vp.free()
 	peer.free()
 	print("Layout OK")

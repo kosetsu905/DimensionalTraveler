@@ -2,6 +2,7 @@
 param(
     [string] $Godot = 'godot',
     [switch] $SteamSelf,
+    [switch] $Render,
     [ValidateRange(0, 10000)]
     [int] $StressGames = 0
 )
@@ -12,9 +13,10 @@ $logs = Join-Path $project '.godot/tests'
 New-Item -Path $logs -ItemType Directory -Force | Out-Null
 
 function Invoke-GodotVerification {
-    param([string] $Name, [string] $Options, [int] $Seconds = 180)
+    param([string] $Name, [string] $Options, [int] $Seconds = 180, [switch] $Graphics)
     $path = Join-Path $logs "$Name.log"
-    $arguments = "--headless --path . --log-file .godot/tests/$Name.log $Options"
+    $display = if ($Graphics) { "" } else { "--headless " }
+    $arguments = "$($display)--path . --log-file .godot/tests/$Name.log $Options"
     $process = Start-Process -FilePath $engine -ArgumentList $arguments -WorkingDirectory $project -WindowStyle Hidden -PassThru
     if (-not $process.WaitForExit($Seconds * 1000)) {
         $process.Kill()
@@ -41,6 +43,11 @@ if (-not $scenes.Count) { throw 'No test scenes found.' }
 foreach ($scene in $scenes) {
     $name = $scene.BaseName -replace '_test$', ''
     Invoke-GodotVerification -Name $name -Options "--quit-after 1500 res://tests/$($scene.Name)"
+}
+if ($Render) {
+    foreach ($name in @('invites', 'layout', 'trade', 'shop', 'base_full', 'responses', 'archive', 'notices')) {
+        Invoke-GodotVerification -Name "screen-$name" -Graphics -Options "--quit-after 1500 res://tests/$($name)_test.tscn -- --capture"
+    }
 }
 if ($StressGames) {
     Invoke-GodotVerification -Name 'stress' -Seconds (180 + $StressGames) -Options "--quit-after 2000 res://tests/matches_test.tscn -- --host-only --first=5035 --matches=$StressGames"

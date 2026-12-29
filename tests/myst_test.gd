@@ -77,6 +77,12 @@ func fees() -> void:
 	var records: Array = g.journal.find(3920,"event")
 	assert(records.size() == 1)
 	var record: Dictionary = records[0]
+	var display := preload("res://scenes/game/record_text.gd")
+	var shown := {"state":g.view(),"history":g.journal}
+	var summary: String = display.summary(shown,g.journal.entries[record.parent])
+	assert("哭泣的少女" in summary and "意志 -2" in summary and "魔尘 +3" in summary)
+	var detail: String = "\n".join(display.lines(shown,record))
+	assert(detail.count("1d10") == 3 and detail.count("意志 -1") >= 2)
 	assert(record.round == 1 and record.actor == A and record.status == "done")
 	assert(record.changes == [{"who":A,"field":"意志","from":4,"to":2},{"who":A,"field":"魔尘","from":0,"to":3}])
 	assert(record.steps.filter(func(s): return s.type == "dice" and s.values == [10]).size() == 3)

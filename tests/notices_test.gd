@@ -6,6 +6,7 @@ func run() -> void:
 	await giveaway()
 	await friend_notice()
 	await later()
+	await crowded()
 	assert(failures == 0)
 	print("Notices grouped gifts, waiting, private dismissal, reaction priority, replay and original receipts OK")
 	get_tree().quit()
@@ -117,4 +118,47 @@ func later() -> void:
 	assert(note.visible and note.awards.size() == 1)
 	await tap(note.close_button)
 	assert(not note.visible and note.awards.is_empty())
+	close_all()
+
+
+func crowded() -> void:
+	var g = desk([0,1,2,"黑客"])
+	g.players[E].name = "长昵称测试与同步 ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	g.players[A].name = "正在行动的队员 ABCDEFGHIJKLMNOPQRSTUVWXYZ"
+	give(g,A,5260)
+	give(g,E,6030)
+	g.active = [7240,7280,7200,7360]
+	g.piles[C.BASE] = [7450]
+	open(g)
+	var viewer = games[E]
+	var notice = viewer.notices
+	var ask = viewer.response
+	for i in 4:
+		click_move(g,"end")
+	await settle_layout()
+	assert(viewer.effects.get_child_count() == 4 and notice.visible)
+	var bounds: Rect2 = viewer.get_global_rect()
+	assert(bounds.encloses(notice.paper.get_global_rect()))
+	click_move(g,"tool",[5260,E])
+	await settle_layout()
+	assert(not notice.visible and notice.showing and ask.visible and ask.close_button.has_focus())
+	assert(bounds.encloses(ask.paper.get_global_rect()))
+	for code in [KEY_TAB,KEY_TAB,KEY_TAB,KEY_BACKTAB,KEY_DOWN,KEY_RIGHT,KEY_UP,KEY_LEFT]:
+		var key := InputEventKey.new()
+		key.keycode = KEY_TAB if code == KEY_BACKTAB else code
+		key.shift_pressed = code == KEY_BACKTAB
+		key.pressed = true
+		get_viewport().push_input(key,true)
+		assert(ask.is_ancestor_of(get_viewport().gui_get_focus_owner()))
+	await capture("crowded-response")
+	await tap(route(ask,0))
+	sync()
+	assert(not ask.visible and notice.visible)
+	await tap(notice.close_button)
+	assert(not notice.visible and viewer.rows[E].skill.visible)
+	var actors = viewer.get_node("RoomMember")
+	actors.ensure_control_visible(viewer.rows[E].check_item_button)
+	await settle_layout()
+	assert(actors.get_global_rect().encloses(viewer.rows[E].check_item_button.get_global_rect()))
+	await capture("crowded")
 	close_all()

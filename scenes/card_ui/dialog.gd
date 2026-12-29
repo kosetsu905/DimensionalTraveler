@@ -103,10 +103,14 @@ func _input(event: InputEvent) -> void:
 	if event.is_action_pressed("ui_cancel"):
 		get_viewport().set_input_as_handled()
 		dismissed.emit()
-	elif event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_focus_prev"):
+	else:
+		var forward := event.is_action_pressed("ui_focus_next") or event.is_action_pressed("ui_down") or event.is_action_pressed("ui_right")
+		var previous := event.is_action_pressed("ui_focus_prev") or event.is_action_pressed("ui_up") or event.is_action_pressed("ui_left")
+		if not forward and not previous:
+			return
 		var items := find_children("*", "Button", true, false).filter(
 			func(b): return b.is_visible_in_tree() and not b.disabled)
 		var index := items.find(get_viewport().gui_get_focus_owner())
-		var direction := 1 if event.is_action_pressed("ui_focus_next") else -1
+		var direction := 1 if forward else -1
 		items[posmod(index + direction, items.size())].grab_focus()
 		get_viewport().set_input_as_handled()

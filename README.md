@@ -4,18 +4,26 @@
 
 [下载最新 Windows 版](https://github.com/kosetsu905/DimensionalTraveler/releases/latest) · [历史版本](https://github.com/kosetsu905/DimensionalTraveler/releases) · [游戏规则](#游戏规则) · [编辑角色和卡牌](#在-godot-中编辑) · [自测及提交记录](tests/README.md)
 
-**六轮版 v0.18.0** 包含 24 名可选角色、绵羊形态和 178 张实体牌。自然、科技、神秘各有 24 张探索牌，另有 62 张道具、18 张宝物、16 张基地事件和 10 件藏品。
+**六轮版 v0.19.0** 包含 24 名可选角色、绵羊形态和 178 张实体牌。自然、科技、神秘各有 24 张探索牌，另有 62 张道具、18 张宝物、16 张基地事件和 10 件藏品。
+
+**本版采用探险手册布局。** 左栏查角色与物品，中栏看日志与生效事件，右栏执行动作。商店和牌堆各保留一个入口。其他玩家行动时，你正在查看的页面会更新，阅读位置会保留。
+
+[商店操作](https://github.com/kosetsu905/DimensionalTraveler/releases/download/v0.19.0/shop-station.png) · [发奖结算](https://github.com/kosetsu905/DimensionalTraveler/releases/download/v0.19.0/giveaway.png) · [同一张牌的三轮记录](https://github.com/kosetsu905/DimensionalTraveler/releases/download/v0.19.0/archive.png)
 
 ## 开始联机
 
 1. 所有人从同一版本的发布页下载带有 Win64 的 ZIP 附件，完整解压到新文件夹。保留可执行文件旁的 `.pck` 和两个 `.dll` 文件。
 2. 分别登录 Steam，运行 `DimensionalTraveler.exe`。测试版使用 Steam App ID 480。
-3. 核对大厅右上角版本号。房主创建房间后，在列表顶部的在线好友旁点击「邀请」。受邀人可以在游戏内或 Steam 中接受，确认一次即可。
+3. 核对大厅右上角版本号。v0.19.0 增加了记录同步，不能与旧版混用。房主创建房间后，在列表顶部的在线好友旁点击「邀请」。受邀人可以在游戏内或 Steam 中接受，确认一次即可。
 4. 房主开始选角。每人选择不同角色，房主在全员选好后开始对局。房主负责洗牌、掷骰和确认操作，游戏期间请保持连接。
 
 | 操作 | 方法 |
 | --- | --- |
-| 查看物品、技能或牌堆 | 点击玩家头像下方的「详情」、顶部「我的物品」或「牌堆」。 |
+| 查看角色与物品 | 任何回合都可点击玩家旁的「详情」或「技能与详情」，查看技能、属性、资源、指示物和物品牌面。自己的可用物品可从这里操作。 |
+| 购买与弃置 | 右上角入口按权限显示「购买」或「查看商店」。按事件要求，在对应商品或基地卡下选择购买、领取或弃置。 |
+| 查弃牌与旧记录 | 「牌堆」显示当前弃牌。点「本局记录」按轮次回看，点「牌面与记录」查看同一张牌每次触发和实际得失。洗回后仍可查，保留至本局结束画面。 |
+| 翻日志 | 点击带加号的摘要展开选项、支付、骰点和连锁效果。上翻时保留位置，点「回到最新」恢复跟随。 |
+| 响应与领奖 | 必须由你选择的事件会弹窗，可收起再继续。个人奖励手动关闭，其他玩家无需等待。点好友收获提示可看当次详情。 |
 | 确认动作 | 选好目标和支付方式，点击要消耗的动作。只有一种付款方式时跳过选价，仍需确认动作。 |
 | 返回上一级 | 按 `Esc` 或点击返回。已公开的事件、骰点和已成交的交易不能撤回。 |
 | 交易 | 选择对象和动作，填写报价。对方同意后才交割并消耗动作。 |
@@ -80,10 +88,11 @@
 
 | 版本 | 内容 |
 | --- | --- |
+| [v0.19.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.19.0) | 探险手册界面、卡牌操作、独立浏览、完整公开记录与奖励提示。 |
 | [v0.18.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.18.0) | 完整六轮版，全部角色与三个位面，Steam 好友在线优先。 |
 | [v0.11.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.11.0) | 完整商店、宝物和基地事件。 |
 | [v0.7.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.7.0) | 四人选角和双方交易。 |
 | [v0.3.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.3.0) | 邀请确认、返回和全屏适配。 |
 | [v0.1.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.1.0) | 最初的基地事件联机版。 |
 
-在 Windows 工程根目录运行 `.\tests\run.ps1` 可自动导入并检查 19 个测试场景。已验证同机多端模拟和 Steam 单账号私密房间。不同账号之间的真实邀请与跨机对局仍待复核，具体见[测试记录](tests/README.md)。
+在 Windows 工程根目录运行 `.\tests\run.ps1` 可自动导入并检查 27 个测试场景。加上 `-Render -StressGames 1000 -SteamSelf` 可检查渲染窗口、整局模拟和 Steam 单账号私密房间。不同账号之间的真实邀请与跨机对局仍待复核，具体见[测试记录](tests/README.md)。

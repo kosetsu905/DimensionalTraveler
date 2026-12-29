@@ -54,6 +54,7 @@ func run() -> void:
 	press(A, "继续选择")
 	click_value(g,[5620,[]])
 	assert(g.shelf == [5670,5720,5981] and g.players[A].wallet[0] == 10)
+	assert(g.journal.find(5620,"discard").back().status == "unused")
 	close_all()
 	g = desk()
 	g.active = [7040,7200]

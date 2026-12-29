@@ -34,6 +34,9 @@ func on_data(sender: int, data: Dictionary) -> void:
 func round_trip(game) -> bool:
 	received = false
 	self_packet = {"kind":"test-local", "snapshot":game.table.view()}
+	if game.history.entries != game.table.journal.entries or not game.history.pages:
+		return false
+	self_packet.page = game.history.pages.back()
 	var packet = {"type":"match", "match_id":steam.match_id, "data":self_packet}
 	steam.send_p2p_packet(steam.STEAM_ID,packet)
 	wait_until = Time.get_ticks_msec() + 4500
@@ -45,6 +48,14 @@ func round_trip(game) -> bool:
 
 
 func check() -> void:
+	if "--packed" in OS.get_cmdline_user_args():
+		if FileAccess.file_exists("res://project.godot") or not FileAccess.file_exists("res://project.binary") or not FileAccess.file_exists("res://scenes/game/game.gd.remap"):
+			complete(1, "Expected exported pack with no unpacked project")
+			return
+		if DirAccess.dir_exists_absolute("res://tests"):
+			complete(1, "Tests must be excluded from the pack")
+			return
+		print("Exported game resources, no project source or tests OK")
 	steam = root.get_node("Steamworks")
 	if steam == null or steam.STEAM_ID == 0 or steam.lobby_id != 0:
 		complete(1, "Steam not running")

@@ -16,6 +16,7 @@ export_presets.cfg
 *.console.exe
 *.pck
 *.zip
+/DimensionalTraveler-v*-Win64/
 
 # Mono-specific ignores
 .mono/

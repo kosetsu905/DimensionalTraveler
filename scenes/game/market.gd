@@ -120,6 +120,7 @@ static func dispose(g, by: int, card: int, from_store: bool) -> void:
 		g.resource(by, C.MONEY, g.roll(2, 10))
 	if not from_store:
 		return
+	var status := "done"
 	match C.title(card):
 		"信号干扰器":
 			for id in g.order:
@@ -137,7 +138,10 @@ static func dispose(g, by: int, card: int, from_store: bool) -> void:
 			g.journal.entries[origin].due_round = next
 			g.journal.entries[origin].deferred_state = "scheduled"
 			g.say("下一轮除弃置者外，每人少 1 个次要动作")
-	g.journal.finish(g)
+		_:
+			if C.title(card) != "彩票超级大奖":
+				status = "unused"
+	g.journal.finish(g,status)
 
 
 static func remove_stock(g, by: int, card: int) -> void:

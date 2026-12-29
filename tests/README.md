@@ -1,38 +1,43 @@
 # 六轮版验收记录
 
-[六轮版 v0.18.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.18.0) · [联机说明与规则裁定](../README.md) · [分步提交](#分步提交)
+[六轮版 v0.19.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.19.0) · [联机说明与规则裁定](../README.md) · [本次分步提交](#界面改版分步提交) · [六轮规则原始提交](#分步提交)
 
 ## 自测结果
 
-Windows x64，Godot 4.6.1，仓库内的 GodotSteam 插件，Steam 测试 App ID 480。第 18 步从空缓存导入并运行 19 个测试场景。
+Windows x64，Godot 4.6.1，仓库内的 GodotSteam 插件，Steam 测试 App ID 480。本次从 v0.18.0 基线的 19 个场景扩展到 27 个。Windows 发布包从干净的源码目录导入和导出。
 
 | 检查 | 结果 |
 | --- | --- |
 | 原稿与资源 | 按原稿段落号核对 121 条记录的名称、所属牌堆、份数、选项数和商店原价。核对 25 张角色卡的名称和属性，24 名可选，绵羊仅作临时形态。 |
 | 探索 | 自然 43、科技 47、神秘 49 个首层选项都从正式操作入口执行到结算或改选。跨位面同名事件去重后为 46 种、123 个不同选项。 |
-| 固定牌序 | [基地事件场景](base_events_test.gd) 共 8,122 项检查，0 失败。两端比分 66 比 4，末轮休整时香氛将蓝眼员工体能恢复到 6。 |
-| 随机整局 | 种子 4891–5034 共 144 局，140 局满六轮、4 局由奖杯提前结束。20,711 次决策，43 次发起交易。另跑种子 5035–6034 共 1,000 局，951 局满六轮、49 局由奖杯提前结束。 |
-| 多端对照 | 前 8 局各有 3 或 4 个场景，经真实按钮操作，同一进程内序列化后模拟投递。152,221 项检查通过，包含手中物品、资源、动作、牌堆数量、分数与胜者。另有乱序、重复及过期消息测试。 |
-| 界面 | 1152×648、1920×1080、2560×1440、3840×2160、1920×1200、2560×1080 六种尺寸。检查三栏与弹窗边界、菜单路径、日志滚动和选角列表。 |
+| 固定牌序 | [基地事件场景](base_events_test.gd) 共 8,799 项检查，0 失败。两端比分 66 比 4，末轮休整时香氛将蓝眼员工体能恢复到 6。 |
+| 随机整局 | 种子 4891–5034 共 144 局，140 局满六轮、4 局由奖杯提前结束。20,711 次决策，43 次发起交易。另跑种子 5035–6034 共 1,000 局，951 局满六轮、49 局由奖杯提前结束，141,181 次决策，261 次发起交易。 |
+| 多端对照 | 前 8 局各有 3 或 4 个场景，经真实按钮操作，同一进程内序列化后模拟投递。164,837 项检查通过，包含手中物品、资源、动作、牌堆数量、分数与胜者。另有乱序、重复及过期消息测试。 |
+| 同步 | [历史消息测试](history_test.gd) 在两至四端模拟乱序、重复、延迟、漏页和终局补取。抽样共 288,744 字节，最大消息 23,888 字节，独立历史页的内容上限为 16 KiB。未收到确认时重试只扣一次动作。 |
+| 回看 | 分支预测机弃置、回溯立方结算、重置 U 盘洗回分布在三轮。清空弃牌堆后仍有三条公开记录。新增 110 多条日志时保留展开项与滚动位置。 |
+| 发奖 | 两人都抽到礼物包装盒，依次领取后合并展示。甲先关闭可继续行动，乙处理护身符后回到未关闭奖励。好友物品弃置后仍可查原获得记录。 |
+| 界面 | 1152×648、1920×1080、2560×1440、3840×2160、1920×1200、2560×1080 六种尺寸。用 RTX 2070 Super、Vulkan 实际渲染六种尺寸，检查三栏、弹窗、选角与可达性。另用 F11 和 Alt + Enter 切换窗口和全屏，验证邀请面板居中与焦点。 |
 | Steam 单账号 | 实际读取好友状态，检查在线优先及离线按钮。创建仅限一人的私密房间，从大厅选角，操作并结束六轮，实际向本账号发送和接收 P2P 快照，核对终局后退出。 |
 
-Windows 导出时排除了 `tests/*`。实际启动 Win64 发布程序，确认 Steam 初始化成功。另使用 Godot 4.6.1 的 `--main-pack` 直接加载导出的 `.pck`，从外部运行 [Steam 单账号脚本](steam_smoke.gd)，验证选角、休息、六轮、计分及私密房间退出。
+Windows 导出时排除了 `tests/*`。实际启动 Win64 发布程序，确认 Steam 初始化成功。另使用 Godot 4.6.1 的 `--main-pack` 直接加载导出的 `.pck`，从外部运行 [Steam 单账号脚本](steam_smoke.gd)，验证选角、休息、六轮、计分及私密房间退出。测试工作目录只提供编辑器加载 GodotSteam 所需的扩展配置、调试库与外部脚本。`--packed` 另核对加载了导出的 `project.binary` 和场景重映射，且没有工程源码入口或测试目录。
 
 **仍待跨账号实测。** 单账号回环和多端模拟都不能验证好友电脑上实际收到邀请的体验，也不能覆盖不同网络之间的连接质量。本版没有增加可玩的本地多人模式。
 
 ## 重跑测试
 
-安装 Godot 4.6.1，保持 Steam 登录。在工程根目录打开 Windows PowerShell，运行下列命令。默认只执行资源导入和 19 个场景，不建房或发出邀请。日志写入 `.godot/tests`。
+安装 Godot 4.6.1，保持 Steam 登录。在工程根目录打开 Windows PowerShell，运行下列命令。默认只执行资源导入和 27 个场景，不建房或发出邀请。日志写入 `.godot/tests`。
 
 ```powershell
 .\tests\run.ps1
 ```
 
-使用 `-Godot 'C:\路径\Godot.exe'` 可以指定程序路径。以下命令在默认检查后追加 1,000 局和一次单账号 Steam 实测。只有显式指定 `-SteamSelf` 才会创建私密房间。
+使用 `-Godot 'C:\路径\Godot.exe'` 可以指定程序路径。以下命令在默认检查后追加 8 个图形窗口场景、1,000 局和一次单账号 Steam 实测。只有显式指定 `-SteamSelf` 才会创建私密房间。
 
 ```powershell
-.\tests\run.ps1 -StressGames 1000 -SteamSelf
+.\tests\run.ps1 -Render -StressGames 1000 -SteamSelf
 ```
+
+使用 `-Render` 时，Godot 会实际切换一次全屏并恢复窗口。PNG 位于本机 `.godot`，运行日志位于 `.godot/tests/screen-*.log`。图形场景使用测试昵称与固定输入。可直接对照发布页上的[货架](https://github.com/kosetsu905/DimensionalTraveler/releases/download/v0.19.0/shop-station.png)、[奖励](https://github.com/kosetsu905/DimensionalTraveler/releases/download/v0.19.0/giveaway.png)和[回看](https://github.com/kosetsu905/DimensionalTraveler/releases/download/v0.19.0/archive.png)。
 
 首次导入之后，可单独复查某一局。下例只重跑种子 4891，省去多端界面。
 
@@ -41,6 +46,27 @@ godot --headless --path . res://tests/matches_test.tscn -- --first=4891 --matche
 ```
 
 [整局测试](matches_test.gd) 使用独立的随机数生成器选择合法操作，保留房主的正式洗牌和掷骰。每次回到行动菜单时检查座次、指示物、属性、余额和 178 张实体牌的唯一去向。终局按规则书独立算分，并核对所有并列胜者。随机测试覆盖到的路径有限，关键分支另用固定牌序测试。
+
+## 界面改版分步提交
+
+每行链接到相应测试和提交。游戏使用工程原有字体、系统中文字体、Godot 控件和绘制的纸张底纹。未引入生成式美术或新的外部素材。
+
+| 步骤 | 主要用例 | GitHub |
+| --- | --- | --- |
+| 01 | [好友行动后保留浏览页、所看对象与阅读位置](reading_test.gd) | [dfc7653](https://github.com/kosetsu905/DimensionalTraveler/commit/dfc7653d3c5c451d6cd3eb956faa221cae548861) |
+| 02 | [统一探险手册主题、角色卡与交易控件](layout_test.gd) | [c47feb6](https://github.com/kosetsu905/DimensionalTraveler/commit/c47feb6841aaecee35addf05d4d5ee419b02f38f) |
+| 03 | [邀请确认、拒绝、重复回调与全屏切换](invites_test.gd) | [5dcdfc5](https://github.com/kosetsu905/DimensionalTraveler/commit/5dcdfc5caa34520b6fe391b424a82e4ae4b4a438) |
+| 04 | [合并人物与物品资料，恢复技能和物品全文](layout_test.gd) | [a93f4a2](https://github.com/kosetsu905/DimensionalTraveler/commit/a93f4a243461148f4203dde11150fcf4f5811aa8) |
+| 05 | [七类弃牌与实体副本，显示价格和资源缺口](cards_test.gd) | [022e6e7](https://github.com/kosetsu905/DimensionalTraveler/commit/022e6e7a931a73009c420d2a261db460bab7ea83) |
+| 06 | [统一商店，商品下购买、弃置或领取](shop_test.gd) | [f503588](https://github.com/kosetsu905/DimensionalTraveler/commit/f503588b457105b41becf254a9badd92a57ff58d) |
+| 07 | [生效卡、选举、关键选票与多来源候选牌](base_full_test.gd) | [71c0626](https://github.com/kosetsu905/DimensionalTraveler/commit/71c0626b083568b751466465fa8d7c9a2f1649c8) |
+| 08 | [居中响应、遮罩、收起、恢复与只提交一次](responses_test.gd) | [fe48830](https://github.com/kosetsu905/DimensionalTraveler/commit/fe48830493253302fa04f61ba57d032b7d49d6e3) |
+| 09 | [记录重试、选择、骰点和实际变化](myst_test.gd) | [8ee0bfc](https://github.com/kosetsu905/DimensionalTraveler/commit/8ee0bfc7ffe57967ad365294a66717d36650c430) |
+| 10 | [按序同步、缺页补取、终局追平与房间版本](history_test.gd) | [66bcf16](https://github.com/kosetsu905/DimensionalTraveler/commit/66bcf162a034e6c35770db7a2aa9bba6f619bc33) |
+| 11 | [七类卡的获得、转手、被动、弃置、延迟和终局](effects_test.gd) | [a4ee6c5](https://github.com/kosetsu905/DimensionalTraveler/commit/a4ee6c54cdd2a86f136e52aa00f4a40287eac814) |
+| 12 | [常驻摘要与本局回看，三轮跨牌堆追踪](archive_test.gd) | [2ebeb47](https://github.com/kosetsu905/DimensionalTraveler/commit/2ebeb476047f3e399c964a46e4c5e54c913eb944) |
+| 13 | [同批合并、个人关闭、好友提示与响应优先](notices_test.gd) | [69f50ff](https://github.com/kosetsu905/DimensionalTraveler/commit/69f50ffe4667352cc586f17f8a696baa99ad0c14) |
+| 14 | [过期确认恢复、显卡渲染、整局压力与 Win64 发布](matches_test.gd) | [v0.19.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.19.0) |
 
 ## 固定牌序实测
 
@@ -59,10 +85,12 @@ godot --headless --path . res://tests/matches_test.tscn -- --first=4891 --matche
 
 ## Steam 多账号复核清单
 
-1. 三台电脑登录不同账号，确认大厅右上角的版本号一致。房主检查在线排序，邀请两位好友。各自尝试忽略、关闭、拒绝后再接受，分别从 Steam 和游戏内确认一次，检查同一邀请不会重复加入。
+1. 至少两台电脑登录不同账号，确认大厅右上角的版本号一致。房主检查在线排序，邀请其他玩家。各自尝试忽略、关闭、拒绝后再接受，分别从 Steam 和游戏内确认一次，检查同一邀请不会重复加入。
 2. 两人同时选同一角色，核对只有一人选中。全员完成选角才由房主开始。记录各端显示的 d20 降序、角色、通货和初始通讯器。
 3. 一人打开商店、付款、使用道具或交易面板，切换全屏，再按 Esc 返回。其余玩家核对资源和动作未被扣除。尝试拒绝一次交易，再接受一次，核对交付和扣费只发生一次。
-4. 第 1 轮不翻基地事件，第 2–6 轮开始时各翻 1 张。每次换轮核对在场效果、可见牌堆数量、角色资源与物品。测试奖杯提前结算或打满六轮，三端核对分项、总分与胜者。
+4. 第 1 轮不翻基地事件，第 2–6 轮开始时各翻 1 张。每次换轮核对在场效果、可见牌堆数量、角色资源与物品。测试奖杯提前结算或打满六轮，各端核对分项、总分与胜者。
+5. 甲看商店，乙执行探索或购买。核对甲的页面、阅读位置与已离架提示。甲看记录时，乙触发要求甲回应的事件，检查收起、重开、确认和恢复原页。
+6. 甲、乙分别关闭同一次结算。比较两端的实际奖励、弃牌编号和首轮记录。交换房主与客机再测，注明角色、轮次、事件和两端截图。没有遇到的组合单独标明。
 
 ## 分步提交
 

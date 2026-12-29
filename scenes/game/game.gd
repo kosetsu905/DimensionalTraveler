@@ -54,6 +54,7 @@ func _ready() -> void:
 		var picking: bool = $Shop.cards.selected_id > 0
 		$Shop/BackToGameButton.text = "上一级  ·  Esc" if picking else "返回  ·  Esc")
 	$Item.shortcut.connect(_shortcut)
+	$Journal.disabled = true
 	$Title.text = "位面穿越者"
 	$RoundLabel.text = "同步中"
 	$BaseEvents.hide()
@@ -130,14 +131,34 @@ func _receive(sender: int, data: Dictionary) -> void:
 			if not table or not data.get("revision") is int or not data.get("index") is int:
 				return
 			var payload = data.get("payload", {})
-			if payload is Dictionary and not table.submit(sender, data.revision, data.index, payload):
-				if sender == table.actor and data.revision == table.revision:
-					network.send_match_message({"kind": "rejected", "to": sender, "revision": data.revision})
+			if sender not in table.players or (sender != table.actor and data.revision == table.revision):
+				return
+			if payload is Dictionary and table.submit(sender, data.revision, data.index, payload):
+				return
+			var rejection := {"kind":"rejected","to":sender,"revision":data.revision}
+			if data.revision != table.revision:
+				# 原状态丢失时，发回当前可用选择，记录仍按序补齐。
+				rejection.state = table.view()
+			if sender == network.STEAM_ID:
+				_receive(sender,rejection)
+			else:
+				network.send_match_to(sender,rejection)
 		"rejected":
-			if sender == network.match_host and data.get("to") == network.STEAM_ID and data.get("revision") == state.get("revision"):
-				waiting = false
+			if sender != network.match_host or data.get("to") != network.STEAM_ID or data.get("revision") != state.get("revision"):
+				return
+			waiting = false
+			var message := "报价或选项无效，请重新选择。"
+			if data.has("state"):
+				message = "选择已过期，已同步当前进度。"
+				_receive(sender,{"kind":"state","state":data.state})
+			else:
+				trail.clear()
 				_menu()
-				UI.caption(menu, "此操作已失效，请重新选择。", 18, UI.RED)
+				if _required():
+					_show_response()
+			var area: Control = response.body if response.visible else menu
+			var hint := UI.caption(area,message,18,UI.RED)
+			area.move_child(hint,0)
 		"sync":
 			if table and sender in table.players:
 				_broadcast()
@@ -177,6 +198,7 @@ func _refresh(previous := {}) -> void:
 			row.check_item_pressed.connect(_on_check_item_button_pressed)
 		rows[id].show_player(p, 0 if state.finished else state.turn, state.round, id == network.STEAM_ID, state.order.size() <= 2)
 		rows[id].show_change(previous.get(id, {}),p)
+	$Journal.disabled = false
 	$Title.text = C.PLANES[state.players[network.STEAM_ID].plane]
 	$RoundLabel.text = "对局结束" if state.finished else "第 %d / 6 轮" % state.round
 	$TurnLabel.text = "基地事件" if not state.turn else "%s 的回合" % state.players[state.turn].name
