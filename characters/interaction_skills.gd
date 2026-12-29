@@ -45,6 +45,8 @@ static func use(g, id: int, args: Array) -> void:
 				options_.append(g.option("体能 -1，夺取 %d 通货" % count,count))
 			var take: int = await g.ask(other,"反击熊孩子",options_,"可以让熊孩子失去 1 体能，并夺取至多 5 通货。","reaction")
 			if take >= 0 and not g.finished:
+				if g.has_item(id,"储物戒指") and p.wallet[0] > 0:
+					g.journal.passive(g, g.find_card(p.bag,"储物戒指"), id, "反击时保护通货")
 				await g.hurt(id,0,1)
 				g.resource(id,0,-take)
 				g.resource(other,0,take)

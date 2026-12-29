@@ -86,6 +86,17 @@ func choice(actor: int, prompt: String, path: Array) -> void:
 		step({"type":"choice", "actor":actor, "prompt":prompt, "path":path.duplicate()})
 
 
+func fact(g, kind: String, card: int, actor: int, text: String, status := "done") -> Dictionary:
+	var entry := _add(g, kind, card, actor, text)
+	entry.status = status
+	entry.end_round = g.round_no
+	return entry
+
+
+func passive(g, card: int, actor: int, text: String) -> Dictionary:
+	return fact(g, "passive", card, actor, text)
+
+
 func discard(g, card: int, status: String) -> void:
 	var id := current()
 	if id and entries[id].card == card:
@@ -127,6 +138,21 @@ static func _diff(out: Array, id: int, before: Array, p: Dictionary) -> void:
 				out.append({"who":id, "field":"物品", "card":card, "from":0, "to":1})
 	_change(out, id, "位面", before[5], p.plane)
 	_change(out, id, "休整", before[6], p.rest_until)
+
+
+func score_items(g, id: int) -> void:
+	var p: Dictionary = g.players[id]
+	for card in p.bag:
+		var points := C.points(card)
+		if not points:
+			continue
+		var caption := "持有计 %d 分" % points
+		if C.title(card) == "安卓之心":
+			var extra := C.heart_bonus(p.wallet)
+			caption += "，剩余芯片另加 %d 分" % extra
+			points += extra
+		var entry := fact(g, "score", card, id, caption)
+		entry.points = points
 
 
 func find(card: int, kind := "") -> Array:

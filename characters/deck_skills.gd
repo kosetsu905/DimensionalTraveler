@@ -71,7 +71,9 @@ static func use(g, id: int, args: Array) -> void:
 			await g.Market.remove_stock(g,id,args[2])
 			g.Decks.mill(g,args[1],2)
 		"token":
+			g.journal.begin(g, "token", args[1], id, "窥视者使用明牌")
 			g.give_token(id,args[2])
+			g.journal.finish(g)
 
 
 static func start(g, id: int) -> void:

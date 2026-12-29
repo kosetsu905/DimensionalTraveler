@@ -108,6 +108,14 @@ func run() -> void:
 		choose(g,true)
 		assert(g.players[A].stats[stat] == 2 and g.players[A].limits[stat] == 5)
 		assert(g.players[B].stats[stat] == 8 and g.players[B].limits[stat] == 11)
+		var sent: Dictionary = g.journal.find(pair[0],"transfer")[0]
+		var received: Dictionary = g.journal.find(pair[0],"gain").back()
+		assert(sent.actor == A and received.actor == B and received.transferred)
+		assert(sent.parent == received.parent and sent.parent > 0)
+		for field in [C.STATS[stat], C.STATS[stat] + "上限"]:
+			var old := 5 if field == C.STATS[stat] else 8
+			assert({"who":A,"field":field,"from":old,"to":old-3} in sent.changes)
+			assert({"who":B,"field":field,"from":old,"to":old+3} in received.changes)
 		g.close()
 		g.free()
 	assert(failures == 0)

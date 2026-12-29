@@ -165,6 +165,10 @@ static func points(card_id: int) -> int:
 	return asset.points if asset is ItemStats else 0
 
 
+static func heart_bonus(r: Array) -> int:
+	return 2 * (r[3] - 2 * mini(int(r[3] / 2), r[4]))
+
+
 static func breakdown(player: Dictionary) -> Dictionary:
 	var r: Array = player.wallet
 	var combo := mini(int(r[3] / 2), r[4])
@@ -177,7 +181,7 @@ static func breakdown(player: Dictionary) -> Dictionary:
 	for id in player.bag:
 		out["物品"] += points(id)
 		if title(id) == "安卓之心":
-			out["科技"] += 2 * leftovers
+			out["科技"] += heart_bonus(r)
 	return out
 
 

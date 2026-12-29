@@ -69,10 +69,16 @@ static func propose(g, sender: int, move: Dictionary) -> void:
 	g.say("%s 使用%s与 %s 交易" % [a.name, move.cost, b.name])
 	g.say("%s 交出 %s，%s 交出 %s" % [a.name, description(offer.give), b.name, description(offer.want)])
 	# 两边先解除持有再获得，整笔交易完成后才会检查倒下。
-	for card in offer.give.items:
-		Inventory.take(g, sender, card)
-	for card in offer.want.items:
-		Inventory.take(g, target, card)
+	if a.plane != C.BASE or b.plane != C.BASE:
+		g.journal.passive(g, g.find_card(g.active,"物流网络优化"), sender, "异地交易")
+	for transfer in [[sender,target,offer.give],[target,sender,offer.want]]:
+		for card in transfer[2].items:
+			var title: String = "交给 " + g.players[transfer[1]].name
+			if C.title(card) == "高利贷款单":
+				title += "，随单转移 25 通货"
+			g.journal.begin(g, "transfer", card, transfer[0], title)
+			Inventory.take(g, transfer[0], card)
+			g.journal.finish(g)
 	for kind in C.RESOURCES.size():
 		var delta: int = offer.want.wallet[kind] - offer.give.wallet[kind]
 		if kind == C.MONEY:

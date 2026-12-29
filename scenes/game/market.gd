@@ -75,8 +75,17 @@ static func use(g, id: int, args: Array) -> void:
 			g.resource(target, args[2], -args[3])
 			g.resource(id, args[2], args[3])
 		"空间口袋":
+			g.journal.begin(g, "transfer", args[2], target, "空间口袋转给 " + g.players[id].name)
 			Inventory.take(g, target, args[2])
+			g.journal.finish(g)
 			await g.gain(id, args[2])
+
+
+static func pay(g, id: int, card: int, price: Array) -> void:
+	var sale: int = g.find_card(g.active, "清仓大甩卖")
+	if sale > 0 and price not in C.quotes(card, false):
+		g.journal.passive(g, sale, id, "折扣购入%s，实付%s" % [C.title(card), C.price_text(price)])
+	g.pay(id, price)
 
 
 static func take_from_shelf(g, id: int, card: int) -> void:
@@ -103,6 +112,8 @@ static func free_pick(g, id: int, title: String, limit: int) -> void:
 
 # 只有商店中的牌、或直接从商店牌堆抽出后弃置，才会触发商店专属效果。
 static func dispose(g, by: int, card: int, from_store: bool) -> void:
+	if from_store:
+		g.journal.begin(g, "discard", card, by, "从商店弃置")
 	g.discard(card)
 	g.say("%s 弃置「%s」" % [g.players[by].name, C.title(card)])
 	if C.title(card) == "彩票超级大奖":
@@ -121,8 +132,12 @@ static func dispose(g, by: int, card: int, from_store: bool) -> void:
 			var next: int = g.round_no + 1
 			if not g.tea.has(next):
 				g.tea[next] = []
-			g.tea[next].append(by)
+			var origin: int = g.journal.current()
+			g.tea[next].append({"by":by, "card":card, "origin":origin})
+			g.journal.entries[origin].due_round = next
+			g.journal.entries[origin].deferred_state = "scheduled"
 			g.say("下一轮除弃置者外，每人少 1 个次要动作")
+	g.journal.finish(g)
 
 
 static func remove_stock(g, by: int, card: int) -> void:
@@ -145,10 +160,12 @@ static func trigger_traps(g, id: int, origin: int, destination: int) -> void:
 	for card in g.traps.keys():
 		var plane: int = g.traps[card]
 		if plane == origin or plane == destination:
+			g.journal.begin(g, "passive", card, id, "触发陷阱")
 			g.traps.erase(card)
 			g.discard(card)
 			g.say("%s 触发%s的捕兽陷阱" % [g.players[id].name, C.PLANES[plane]])
 			await g.hurt(id, 0, 2)
+			g.journal.finish(g)
 
 
 # 普通购买确定第一件后，物流网络优化允许在补货后的货架继续选。
@@ -175,8 +192,12 @@ static func browse(g, id: int, limit: int, allow_discard := false) -> void:
 		if selection[1].is_empty():
 			await remove_stock(g, id, selection[0])
 		else:
-			g.pay(id, selection[1])
+			g.journal.begin(g, "buy", selection[0], id, title)
+			if not allow_discard:
+				g.journal.passive(g, g.find_card(g.active,"物流网络优化"), id, "继续购买 " + C.title(selection[0]))
+			pay(g, id, selection[0], selection[1])
 			await take_from_shelf(g, id, selection[0])
+			g.journal.finish(g)
 
 
 static func recover(g, id: int) -> void:

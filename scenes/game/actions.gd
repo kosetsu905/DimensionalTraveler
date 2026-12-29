@@ -145,7 +145,7 @@ static func apply_move(g, move: Dictionary) -> void:
 		"explore":
 			await g.explore(id)
 		"buy":
-			g.pay(id, arg[1])
+			g.Market.pay(g, id, arg[0], arg[1])
 			await g.Market.take_from_shelf(g, id, arg[0])
 			if g.enabled("物流网络优化"):
 				await g.Market.browse(g, id, 2)
@@ -174,6 +174,9 @@ static func apply_move(g, move: Dictionary) -> void:
 				g.resource(id, 5, 10)
 			elif C.title(arg) == "蓝牛功能饮料":
 				p.used["蓝牛功能饮料"] = p.used.get("蓝牛功能饮料", 0) + 3
+				if not p.used.has("drinks"):
+					p.used.drinks = []
+				p.used.drinks.append(arg)
 				g.say("本回合三项检定值 +3")
 			else:
 				await g.travel(id, C.BASE)

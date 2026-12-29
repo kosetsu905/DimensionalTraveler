@@ -117,6 +117,9 @@ func replay() -> void:
 	move(g,"explore")
 	choose(g,"魔女的委托D")
 	assert(not g.flags.has(6810))
+	var repeats: Array = g.journal.find(1390,"event")
+	assert(repeats.size() == 2 and repeats[0].actor == A and repeats[1].actor == B)
+	assert(repeats[0].id != repeats[1].id and g.journal.find(6810,"passive").size() == 1)
 	g.close()
 	g.free()
 

@@ -55,13 +55,23 @@ static func receive(g, id: int, card: int, transferred := false) -> void:
 
 static func start_turn(g, id: int) -> void:
 	var p = g.players[id]
-	if g.has_item(id, "受诅咒的钱袋"):
-		g.resource(id,C.MONEY,5)
-	if g.has_item(id, "贤者十字架"):
-		g.adjust(id, 2, 1)
-	if g.has_item(id, "微型刷石机") and p.plane == C.WILD:
-		if await g.ask(id, "微型刷石机", [g.option("原石 +1", true), g.option("跳过", false)]):
-			g.resource(id, 1, 1)
+	for name_ in ["受诅咒的钱袋", "贤者十字架", "微型刷石机"]:
+		var card: int = g.find_card(p.bag, name_)
+		if card < 0 or (name_ == "微型刷石机" and p.plane != C.WILD):
+			continue
+		g.journal.begin(g, "passive", card, id, "回合开始")
+		var status := "done"
+		match name_:
+			"受诅咒的钱袋":
+				g.resource(id,C.MONEY,5)
+			"贤者十字架":
+				g.adjust(id, 2, 1)
+			"微型刷石机":
+				if await g.ask(id, "微型刷石机", [g.option("原石 +1", true), g.option("跳过", false)]):
+					g.resource(id, 1, 1)
+				else:
+					status = "skipped"
+		g.journal.finish(g, status)
 
 
 static func end_turn(g, id: int) -> void:
@@ -69,15 +79,19 @@ static func end_turn(g, id: int) -> void:
 		if C.title(card) == "彩票超级大奖":
 			await g.drop(id, card)
 		elif C.title(card) == "生长的结晶":
+			g.journal.begin(g, "passive", card, id, "回合结束")
 			g.say("生长的结晶")
 			if g.roll(1, 6) == 6:
 				await g.drop(id, card)
 				g.resource(id, 2, 1)
+			g.journal.finish(g)
 		elif C.title(card) == "高利贷款单" and g.flags.get(card, {}).has("due"):
 			if g.turns[id] >= g.flags[card].due:
+				g.journal.begin(g, "passive", card, id, "到期还款")
 				g.flags[card] = {"paid": true}
 				g.say("%s 的高利贷款单到期" % g.players[id].name)
 				g.resource(id, C.MONEY, -40)
+				g.journal.finish(g)
 
 
 static func trophy(g, id: int, card: int) -> void:
@@ -107,7 +121,9 @@ static func loss(g, id: int, stat: int) -> void:
 		if cross > 0:
 			await g.drop(id, cross)
 	if stat == 2 and g.has_item(id, "受诅咒的佩刀"):
+		g.journal.begin(g, "passive", g.find_card(g.players[id].bag, "受诅咒的佩刀"), id, "失去意志")
 		await g.Explore.Myst.saber(g,id)
+		g.journal.finish(g)
 
 
 static func options(g, out: Array, id: int, card: int) -> void:
@@ -157,4 +173,5 @@ static func use(g, id: int, args: Array) -> void:
 static func refresh_pill(g, id: int) -> void:
 	var pill: int = g.find_card(g.players[id].bag, "后悔药")
 	if pill > 0 and g.flags.erase(pill):
+		g.journal.passive(g, pill, id, "已恢复使用次数")
 		g.say("后悔药已恢复使用次数")

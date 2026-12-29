@@ -58,6 +58,8 @@ static func use(g, id: int, args: Array) -> void:
 		"return":
 			await g.Market.remove_stock(g, id, args[1])
 			if p.plane == C.BASE:
+				if args[2] and g.enabled("清仓大甩卖") and args[2] not in C.quotes(args[1], false):
+					g.journal.passive(g, g.find_card(g.active,"清仓大甩卖"), id, "按折扣补偿 " + C.price_text(args[2]))
 				for kind in args[2].size():
 					g.resource(id,kind,args[2][kind])
 		"hike", "heal":

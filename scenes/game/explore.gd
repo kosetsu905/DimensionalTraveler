@@ -30,6 +30,28 @@ static func eligible(g, id: int, opt: EventCardOption, delta := [0,0,0]) -> bool
 	return true
 
 
+# 仅在玩家已经选择后记录确实用到的门槛豁免。浏览时反复计算可选项不改变历史。
+static func record_bypass(g, id: int, opt: EventCardOption) -> void:
+	var bypassed := {}
+	for test: EventCardCondition in opt.conditions:
+		var value: int = g.check_value(id, test.stat_type)
+		var ge := test.operator == EventCardCondition.OperatorType.GE
+		if (value >= test.value if ge else value <= test.value):
+			if opt.any_condition:
+				return
+			continue
+		if ge:
+			var card: int = g.find_card(g.players[id].bag, "旅人的记忆")
+			if card < 0:
+				card = g.find_card(g.players[id].bag, ["旅人之歌","旅人之剑","旅人之花"][test.stat_type])
+			if card > 0:
+				bypassed[card] = "忽略%s ≥ %d 的条件" % [C.STATS[test.stat_type], test.value]
+	for card in bypassed:
+		g.journal.passive(g, card, id, bypassed[card])
+		if opt.any_condition:
+			break
+
+
 static func options(g, id: int, card: int, failed := []) -> Array:
 	var out := []
 	var data := C.card(card)
@@ -63,6 +85,7 @@ static func run(g, id: int, card: int) -> void:
 		if g.finished:
 			return
 		var opt: EventCardOption = data.asset.options[key.unicode_at(key.length() - 1) - 65]
+		record_bypass(g, id, opt)
 		g.say("%s 选择 %s" % [g.players[id].name, key], {"type":"option", "key":key, "actor":id})
 		g.events.back().erase("double")
 		g.events.back().erase("no_advanced")

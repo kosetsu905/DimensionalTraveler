@@ -152,6 +152,8 @@ func take_turn(id: int) -> void:
 		if finished or move.kind == "end":
 			break
 		source_card = Actions.public_move(move).get("entity", -1)
+		if Base.SOURCES.has(move.kind):
+			source_card = find_card(active, Base.SOURCES[move.kind])
 		var kind := "move"
 		if source_card > 0:
 			kind = "buy" if move.kind == "buy" else "use"
@@ -182,10 +184,17 @@ func finish() -> void:
 	main = 0
 	sub = 0
 	detail = ""
+	for causes in tea.values():
+		for cause in causes:
+			var origin: Dictionary = journal.entries[cause.origin]
+			if origin.deferred_state == "scheduled":
+				origin.deferred_state = "expired"
+				journal.dirty[origin.id] = true
 	say("六轮版 · 对局结束")
 	var best := -1
 	for id in order:
 		scores[id] = C.score(players[id])
+		journal.score_items(self, id)
 		say("%s　%d 分" % [players[id].name, scores[id]])
 		if scores[id] > best:
 			best = scores[id]
@@ -235,6 +244,7 @@ func hurt(id: int, stat: int, amount: int) -> void:
 	var baton := find_card(players[id].bag, "乐团指挥棒")
 	if baton > 0 and flags.get(baton, {}).get("stat") == stat and amount > 1:
 		amount -= 1
+		journal.passive(self, baton, id, C.STATS[stat] + "消耗降低 1 点")
 		say("乐团指挥棒 · 消耗降低 1 点")
 	if await Interact.prevent(self,id,stat,amount):
 		return
@@ -243,7 +253,9 @@ func hurt(id: int, stat: int, amount: int) -> void:
 		var block = await ask(id, "护身符", [option("弃置护身符，防止这次减少", true), option("承受损失", false)],
 			"%s 即将减少 %d 点" % [C.STATS[stat], amount], "reaction")
 		if block:
+			journal.begin(self, "passive", charm, id, "抵消 %d 点%s损失" % [amount,C.STATS[stat]])
 			await drop(id, charm)
+			journal.finish(self)
 			return
 	adjust(id, stat, -amount)
 	await Inventory.loss(self, id, stat)
@@ -258,10 +270,12 @@ func settle() -> void:
 		var tail := find_card(p.bag, "蜥蜴尾巴")
 		if tail > 0 and await ask(id, "蜥蜴尾巴", [
 				option("弃置尾巴，恢复归零属性", true), option("保留尾巴，正常倒下", false)]):
+			journal.begin(self, "passive", tail, id, "免于倒下")
 			await drop(id, tail)
 			for index in 3:
 				if p.stats[index] <= 0:
 					p.stats[index] = p.limits[index]
+			journal.finish(self)
 			continue
 		for stat in 3:
 			if p.stats[stat] <= 0:
@@ -293,6 +307,9 @@ func random_check(id: int, stat: int) -> bool:
 		reverse = await ask(id, "象牙硬币 · " + C.STATS[stat] + "检定", [
 			option("正常检定", false), option("反转这次结果", true)], "掷骰之前决定。反转时，原本失败会通过，原本通过会失败。")
 	var value := check_value(id, stat)
+	if id == turn:
+		for drink in players[id].used.get("drinks", []):
+			journal.passive(self, drink, id, C.STATS[stat] + "检定值 +3")
 	var result := roll(1, 10)
 	var original := (value >= result) != reverse
 	if has_item(id, "受诅咒的透镜"):
@@ -300,32 +317,47 @@ func random_check(id: int, stat: int) -> bool:
 			option("保留当前骰点", false), option("额外掷一次，取较小值", true)],
 			"当前骰点 %d，检定值 %d。若靠额外骰点通过，本事件不发高级资源。" % [result,value])
 		if again:
+			journal.begin(self, "passive", find_card(players[id].bag,"受诅咒的透镜"), id, "额外投骰")
 			result = mini(result, roll(1,10))
+			say("取较小骰点 %d" % result)
+			journal.finish(self)
 	var passed := (value >= result) != reverse
 	if passed and not original and events:
 		events.back().no_advanced = true
 		say("透镜帮助通过，本次事件不获得高级资源")
 	if reverse:
+		journal.passive(self, find_card(players[id].bag,"象牙硬币"), id, "反转为" + ("通过" if passed else "失败"))
 		say("象牙硬币 · 反转")
 	say("%s　%s %d 对 %d　%s" % [players[id].name, C.STATS[stat], value, result, "通过" if passed else "失败"],
 		{"type":"check", "actor":id, "stat":stat, "value":value, "roll":result, "reverse":reverse, "passed":passed})
 	if stat == 2 and has_item(id, "受诅咒的黄金手环"):
 		if passed and events:
 			events.back().double = true
+			journal.passive(self, find_card(players[id].bag,"受诅咒的黄金手环"), id, "意志检定通过，本选项资源翻倍")
 		elif not passed:
+			journal.begin(self, "passive", find_card(players[id].bag,"受诅咒的黄金手环"), id, "意志检定失败")
 			await hurt(id, await choose_stat(id,"受诅咒的黄金手环",[0,1,2]," -1"), 1)
+			journal.finish(self)
 	return passed
 
 
 func award(id: int, kind: int, count: int) -> void:
-	if kind == 3 and has_item(id, "安卓之心"):
-		count += 1
+	var heart := find_card(players[id].bag, "安卓之心") if kind == 3 else -1
+	var multiplier := 1
 	if events and events.back().player == id:
 		if kind in C.ADVANCED and events.back().get("no_advanced", false):
+			journal.passive(self, find_card(players[id].bag,"受诅咒的透镜"), id, C.RESOURCES[kind] + "未发放")
 			return
 		if kind != C.MONEY and events.back().get("double", false):
-			count *= 2
-	resource(id, kind, count)
+			multiplier = 2
+	var total := (count + int(heart > 0)) * multiplier
+	resource(id, kind, total)
+	if heart > 0:
+		var bonus := journal.passive(self, heart, id, "额外芯片 +%d" % multiplier)
+		bonus.extra = multiplier
+	if multiplier > 1:
+		journal.passive(self, find_card(players[id].bag,"受诅咒的黄金手环"), id,
+			"%s翻倍后共获得 %d" % [C.RESOURCES[kind], total])
 
 
 func explore(id: int) -> void:
@@ -358,9 +390,12 @@ func gain(id: int, card: int, transferred := false) -> void:
 	if card < 0:
 		return
 	assert(card not in players[id].bag)
+	var entry := journal.begin(self, "gain", card, id, "交易获得" if transferred else "获得")
+	journal.entries[entry].transferred = transferred
 	players[id].bag.append(card)
 	say("%s 获得%s「%s」" % [players[id].name, C.DECKS[C.card(card).deck], C.title(card)])
 	await Inventory.receive(self, id, card, transferred)
+	journal.finish(self)
 
 
 func reward(id: int, deck: int) -> void:
@@ -381,10 +416,12 @@ func collect(id: int, title: String) -> void:
 
 
 func drop(id: int, card: int, by := 0) -> void:
+	journal.begin(self, "discard", card, id, "从持有物弃置")
 	Inventory.take(self, id, card)
 	if Inventory.EQUIPMENT.has(C.title(card)):
 		await Inventory.loss(self, id, Inventory.EQUIPMENT[C.title(card)])
 	await Market.dispose(self, by if by else id, card, false)
+	journal.finish(self)
 
 
 func close() -> void:

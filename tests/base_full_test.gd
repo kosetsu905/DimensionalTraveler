@@ -37,6 +37,8 @@ func vote(card: int) -> void:
 		assert(g.players[id].wallet[0] == (30 if card == 7450 else 10))
 		assert(g.players[id].bag.size() == (1 if card == 7530 else 0))
 	assert(g.piles[5].size() == 18)
+	var actual: Dictionary = g.journal.find(card,"base").back()
+	assert(not actual.revealed and actual.status == ("no_reward" if card == 7490 else "done"))
 	close_all()
 
 

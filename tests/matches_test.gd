@@ -104,6 +104,7 @@ func simulate(linked: bool) -> void:
 	assert(g.mode == "end" and g.actor == 0 and g.forms.is_empty() and g.events.is_empty())
 	var trophy: bool = g.end_reason == "trophy"
 	assert(g.journal.current() == 0 and g.journal.entries.values().all(func(e): return e.status != "pending"))
+	verify_public_records(g)
 	if trophy:
 		assert(g.round_no >= 4)
 		early += 1
@@ -119,6 +120,29 @@ func simulate(linked: bool) -> void:
 		await get_tree().process_frame
 	else:
 		g.free()
+
+
+func verify_public_records(g) -> void:
+	var discarded := {}
+	var gained := {}
+	for entry in g.journal.entries.values():
+		assert(entry.round <= entry.end_round and entry.end_round <= g.round_no)
+		if entry.card != -1:
+			assert(C.valid(entry.card), str([current_seed,entry]))
+		if entry.has("discard_round"):
+			discarded[entry.card] = true
+		if entry.kind == "gain":
+			gained[entry.card] = true
+		if entry.parent:
+			assert(entry.parent < entry.id and {"type":"child","id":entry.id} in g.journal.entries[entry.parent].steps)
+		for delta in entry.changes:
+			assert(delta.from != delta.to and g.players.has(delta.who))
+	for pile in g.discards.values():
+		for c in pile:
+			assert(discarded.has(c), str([current_seed,c]))
+	for p in g.players.values():
+		for c in p.bag:
+			assert(gained.has(c))
 
 
 func choose_index(g) -> int:

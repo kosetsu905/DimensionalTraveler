@@ -82,6 +82,7 @@ static func chaos(g, id: int) -> void:
 			selected = await g.ask(id, "混沌法阵 · 挑选第 %d 件" % (i+1), options, "先从道具弃牌堆恢复货架，再自动补足空位。")
 		pool.erase(selected)
 		g.shelf.append(selected)
+		g.journal.fact(g, "stock", selected, id, "混沌法阵重新上架")
 		g.say("上架「%s」" % C.title(selected))
 	g.refill()
 

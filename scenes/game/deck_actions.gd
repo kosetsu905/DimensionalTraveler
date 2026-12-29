@@ -124,6 +124,7 @@ static func reveal(g, deck: int) -> int:
 		return -1
 	var card: int = g.piles[deck].back()
 	g.face_up[deck] = card
+	g.journal.fact(g, "reveal", card, g.turn, "公开牌顶")
 	g.say("公开%s牌顶 · %s" % [C.DECKS[deck], C.title(card)])
 	return card
 

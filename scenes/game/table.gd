@@ -119,6 +119,12 @@ func enabled(title: String) -> bool:
 func recycle(deck: int) -> void:
 	if deck not in [C.WILD, C.TECH, C.MYST] or discards[deck].is_empty():
 		return
+	# 按原弃牌顺序公开流转。洗切后的位置只留在房主桌上。
+	if discards[deck]:
+		journal.begin(self, "recycle", -1, turn, C.DECKS[deck] + "弃牌洗回")
+		for c in discards[deck]:
+			journal.fact(self, "return", c, turn, "洗回" + C.DECKS[deck] + "牌堆")
+		journal.finish(self)
 	piles[deck].append_array(discards[deck])
 	discards[deck].clear()
 	face_up.erase(deck)
@@ -146,9 +152,12 @@ func discard(card: int, status := "unused") -> void:
 
 
 func refill() -> void:
+	var before := shelf.size()
 	var limit := 5 if enabled("商业区扩建") else 3
 	while shelf.size() < limit and not piles[C.SHOP].is_empty():
 		shelf.append(draw(C.SHOP))
+	if shelf.size() > maxi(before, 3):
+		journal.passive(self, find_card(active,"商业区扩建"), turn, "扩建货架补至 %d 件" % shelf.size())
 
 
 func has_token(id: int, name_: String) -> bool:
@@ -182,8 +191,10 @@ func resource(id: int, kind: int, delta: int) -> void:
 
 func check_purse(id: int) -> void:
 	if players[id].wallet[0] > 50 and has_item(id, "受诅咒的钱袋"):
+		journal.begin(self, "passive", find_card(players[id].bag,"受诅咒的钱袋"), id, "超过 50 通货")
 		players[id].wallet[0] = 0
 		say("%s 的通货超过 50，受诅咒的钱袋清空通货" % players[id].name)
+		journal.finish(self)
 
 
 func adjust(id: int, stat: int, delta: int) -> void:
@@ -224,10 +235,20 @@ func start_actions(id: int) -> void:
 	turn = id
 	turns[id] += 1
 	main = 2
-	sub = 3 + Base.amount(active, Base.Effect.LEISURE)
-	for by in tea.get(round_no, []):
-		if id != by:
+	sub = 3
+	var leisure := find_card(active, "休闲时光")
+	if leisure > 0:
+		journal.begin(self, "passive", leisure, id, "回合开始")
+		sub += Base.amount(active, Base.Effect.LEISURE)
+		journal.finish(self)
+	for cause in tea.get(round_no, []):
+		if id != cause.by:
+			var effect := journal.begin(self, "passive", cause.card, id, "商店弃置后的下一轮")
+			journal.entries[effect].origin = cause.origin
 			sub = maxi(0, sub - 1)
+			journal.finish(self)
+			journal.entries[cause.origin].deferred_state = "applied"
+			journal.dirty[cause.origin] = true
 	players[id].used.clear()
 	if enabled("休闲时光"):
 		players[id].used["休闲时光"] = true
@@ -238,7 +259,9 @@ func spend(cost: String) -> void:
 		MAIN: main -= 1
 		SUB: sub -= 1
 		SUBSTITUTE:
+			journal.begin(self, "passive", find_card(active,"紧凑时刻表"), turn, "以次要动作代替主要动作")
 			sub -= 1
+			journal.finish(self)
 			players[turn].used["紧凑时刻表"] = true
 		FREE: pass
 		_: assert(false, "未知动作")
