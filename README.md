@@ -2,19 +2,21 @@
 
 一款用 Godot 4.6.1 制作的中文回合制桌游，支持最多四名玩家通过 Steam 联机。你有六轮时间在自然、科技和神秘位面之间穿梭。选择要冒的风险，带回资源、宝物和藏品，最终得分最高者获胜。
 
-[下载 Windows 测试包](https://github.com/kosetsu905/DimensionalTraveler/releases) · [游戏规则](#游戏规则) · [编辑角色和卡牌](#在-godot-中编辑) · [运行回归测试](tests/README.md)
+[下载最新 Windows 版](https://github.com/kosetsu905/DimensionalTraveler/releases/latest) · [历史版本](https://github.com/kosetsu905/DimensionalTraveler/releases) · [游戏规则](#游戏规则) · [编辑角色和卡牌](#在-godot-中编辑) · [自测及提交记录](tests/README.md)
+
+**六轮版 v0.18.0** 包含 24 名可选角色、绵羊形态和 178 张实体牌。自然、科技、神秘各有 24 张探索牌，另有 62 张道具、18 张宝物、16 张基地事件和 10 件藏品。
 
 ## 开始联机
 
-1. 所有人下载同一个版本的 Win64 ZIP，完整解压到新文件夹。保留可执行文件旁的 `.pck` 和两个 `.dll` 文件。
+1. 所有人从同一版本的发布页下载带有 Win64 的 ZIP 附件，完整解压到新文件夹。保留可执行文件旁的 `.pck` 和两个 `.dll` 文件。
 2. 分别登录 Steam，运行 `DimensionalTraveler.exe`。测试版使用 Steam App ID 480。
-3. 房主创建房间，在在线好友列表中点击邀请。受邀人可以在游戏内或 Steam 中接受，确认一次即可。
+3. 核对大厅右上角版本号。房主创建房间后，在列表顶部的在线好友旁点击「邀请」。受邀人可以在游戏内或 Steam 中接受，确认一次即可。
 4. 房主开始选角。每人选择不同角色，房主在全员选好后开始对局。房主负责洗牌、掷骰和确认操作，游戏期间请保持连接。
 
 | 操作 | 方法 |
 | --- | --- |
 | 查看物品、技能或牌堆 | 点击玩家头像下方的「详情」、顶部「我的物品」或「牌堆」。 |
-| 确认动作 | 选好目标和支付方式，点击要消耗的动作。只剩一种动作时仍需确认。 |
+| 确认动作 | 选好目标和支付方式，点击要消耗的动作。只有一种付款方式时跳过选价，仍需确认动作。 |
 | 返回上一级 | 按 `Esc` 或点击返回。已公开的事件、骰点和已成交的交易不能撤回。 |
 | 交易 | 选择对象和动作，填写报价。对方同意后才交割并消耗动作。 |
 | 切换全屏 | `F11` 或 `Alt + Enter`。界面按窗口比例调整。 |
@@ -55,7 +57,7 @@
 | 14 | 10 · 混沌法阵 B | 第 382 段优先于常规补货流程。先弃置该位面所有角色的道具和货架上的全部道具，按来源处理弃置效果，暂缓自动补货。行动者从道具弃牌堆选 3 张上架，不足 3 张就全选，再从商店牌堆补到当前上限。弃牌足够时普通货架选 3 张，商业区扩建生效时选 3 张再补 2 张。商店牌堆耗尽时空位保留。 |
 | 17 | 11 · 镜中人和绵羊 | 绵羊优先。镜中人变羊的回合用体能 4、脑力 2、意志 3，跳过借用和无人可借时的神秘事件，借用名单不变。回合结束恢复原属性，绵羊倒下由变羊者休整。正常借用时把消耗及恢复后的数值归还原主。若属性降至零或以下，镜中人倒下，归零项回满后归还。 |
 
-## 清单与复核
+### 清单与复核
 
 牌堆原稿段落号对应各资源的 `source` 字段。藏品按附录顺序编号 801–810。每张牌的局内编号为条目编号乘 10 加从 0 起的副本号。重置U盘和跨位面同名事件均保留各自来源。默认仅探索牌堆抽空后将本堆弃牌洗回。
 
@@ -65,9 +67,23 @@
 
 ## 在 Godot 中编辑
 
-使用 Godot 4.6.1 打开根目录的 `project.godot`。工程附带 GodotSteam 插件，运行时需启动 Steam。
+使用 Godot 4.6.1 打开根目录的 `project.godot`。工程附带 GodotSteam 插件，运行时需启动 Steam。首次打开请等待字体和图标导入完成。
 
 * 在 `characters` 的角色资源中调整初始属性和技能说明。`roster.tres` 登记角色，绵羊只用作临时形态。
 * 在 `deck/*_cards` 编辑牌面。事件沿用 `EventCardOption` 中的条件、检定和成功或失败效果，道具沿用 `ShopCardCost` 的组合价格。
 * 在 `deck/*_deck.tres` 的 `cards` 数组中放置资源，重复引用表示多张副本。开局只洗切局内副本，资源原件始终不变。
 * `custom_resources` 定义编辑器字段，`deck/catalog.gd` 为局内牌编号建立索引，`scenes/game` 负责多人交互、技能和结算。
+
+## 版本与测试
+
+在 [GitHub Releases](https://github.com/kosetsu905/DimensionalTraveler/releases) 下载各版本的 Win64 ZIP。每个版本都标有对应提交和压缩包的 SHA-256 校验值。
+
+| 版本 | 内容 |
+| --- | --- |
+| [v0.18.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.18.0) | 完整六轮版，全部角色与三个位面，Steam 好友在线优先。 |
+| [v0.11.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.11.0) | 完整商店、宝物和基地事件。 |
+| [v0.7.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.7.0) | 四人选角和双方交易。 |
+| [v0.3.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.3.0) | 邀请确认、返回和全屏适配。 |
+| [v0.1.0](https://github.com/kosetsu905/DimensionalTraveler/releases/tag/v0.1.0) | 最初的基地事件联机版。 |
+
+在 Windows 工程根目录运行 `.\tests\run.ps1` 可自动导入并检查 19 个测试场景。已验证同机多端模拟和 Steam 单账号私密房间。不同账号之间的真实邀请与跨机对局仍待复核，具体见[测试记录](tests/README.md)。
