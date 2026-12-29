@@ -8,6 +8,7 @@ const MEMBER = preload("res://Item/CharacterStatsItem.tscn")
 @onready var log_container: VBoxContainer = $Log/VBoxContainer
 @onready var menu: VBoxContainer = $Menu/Options
 @onready var effects: VBoxContainer = $BaseEvents/Content/Scroll/Effects
+var trade := preload("res://scenes/game/trade_panel.gd").new()
 var network := Steamworks
 var table: Session
 var state := {}
@@ -19,6 +20,8 @@ var follow_log := true
 
 
 func _ready() -> void:
+	add_child(trade)
+	trade.proposed.connect(_send)
 	$Shop.shortcut.connect(_shortcut)
 	$Item.shortcut.connect(_shortcut)
 	$Title.text = "位面穿越者"
@@ -61,8 +64,14 @@ func _receive(sender: int, data: Dictionary) -> void:
 			if not table or not data.get("revision") is int or not data.get("index") is int:
 				return
 			var payload = data.get("payload", {})
-			if payload is Dictionary:
-				table.submit(sender, data.revision, data.index, payload)
+			if payload is Dictionary and not table.submit(sender, data.revision, data.index, payload):
+				if sender == table.actor and data.revision == table.revision:
+					network.send_match_message({"kind": "rejected", "to": sender, "revision": data.revision})
+		"rejected":
+			if sender == network.match_host and data.get("to") == network.STEAM_ID and data.get("revision") == state.get("revision"):
+				waiting = false
+				_menu()
+				UI.caption(menu, "此操作已失效，请重新选择。", 18, UI.GOLD)
 		"sync":
 			if table and sender in table.players:
 				_broadcast()
@@ -78,6 +87,7 @@ func _receive(sender: int, data: Dictionary) -> void:
 
 
 func _refresh() -> void:
+	trade.hide()
 	$Shop.hide()
 	$Item.hide()
 	for id in state.order:
@@ -192,6 +202,8 @@ func _select(key: String, index: int, revision: int) -> void:
 	if index < 0:
 		trail.append(key)
 		_menu()
+	elif state.choices[index].has("partner"):
+		trade.open(state.players[network.STEAM_ID], state.players[state.choices[index].partner], key, index)
 	else:
 		_send(index)
 
@@ -211,7 +223,7 @@ func _shortcut(path: Array) -> void:
 
 
 func _back() -> void:
-	for overlay in [$Item, $Shop]:
+	for overlay in [trade, $Item, $Shop]:
 		if overlay.visible:
 			overlay.hide()
 			return

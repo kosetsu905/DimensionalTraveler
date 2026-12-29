@@ -20,7 +20,10 @@ var winners := []
 func view() -> Dictionary:
 	var options := []
 	for o in choices:
-		options.append({"path": o.path, "enabled": o.enabled, "hint": o.hint})
+		var shown := {"path": o.path, "enabled": o.enabled, "hint": o.hint}
+		if mode == "turn" and o.value.kind == "trade":
+			shown.partner = o.value.arg
+		options.append(shown)
 	var counts := []
 	for deck in C.DECKS.size():
 		counts.append(piles[deck].size())
@@ -57,9 +60,18 @@ func ask(who: int, title: String, options: Array, description := "", kind := "ch
 func submit(sender: int, rev: int, index: int, payload := {}) -> bool:
 	if finished or actor == 0 or sender != actor or rev != revision:
 		return false
-	if index < 0 or index >= choices.size() or not choices[index].enabled or not payload.is_empty():
+	if index < 0 or index >= choices.size() or not choices[index].enabled:
 		return false
 	var response = choices[index].value
+	if mode == "turn" and response.kind == "trade":
+		if not Actions.Trade.reachable(self, actor, response.arg):
+			return false
+		if not Actions.Trade.valid(players[actor], players[response.arg], payload):
+			return false
+		response = response.duplicate()
+		response.offer = payload.duplicate(true)
+	elif not payload.is_empty():
+		return false
 	actor = 0
 	choices = []
 	answered.emit(response)

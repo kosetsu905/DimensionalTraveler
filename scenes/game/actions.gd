@@ -1,6 +1,7 @@
 extends RefCounted
 
 const C = preload("res://deck/catalog.gd")
+const Trade = preload("res://scenes/game/trade.gd")
 const MAIN := "主要动作"
 const SUB := "次要动作"
 const BOTH := [SUB, MAIN]
@@ -20,7 +21,12 @@ static func label(g, id: int) -> String:
 
 
 static func card_label(id: int) -> String:
-	return "%s  #%d" % [C.title(id), id]
+	if C.card(id).copies == 1:
+		return C.title(id)
+	var ordinal := id % 10 + 1
+	if id / 10 == 618:
+		ordinal += 2
+	return "%s（%d）" % [C.title(id), ordinal]
 
 
 static func moves(g) -> Array:
@@ -43,6 +49,9 @@ static func moves(g) -> Array:
 			add(g, out, ["充能"], "charge")
 		elif p.role == "冒险家":
 			add(g, out, ["技能", "异地充能"], "charge")
+	for other in g.order:
+		if Trade.reachable(g, id, other):
+			add(g, out, ["交易", label(g, other)], "trade", other, BOTH, "下一步填写报价。对方同意后才会扣除动作。")
 	for card in p.bag:
 		item_options(g, out, id, card)
 	out.append(g.option("回合结束", {"kind": "end"}))
@@ -74,6 +83,9 @@ static func apply_move(g, move: Dictionary) -> void:
 	var id: int = g.turn
 	var p = g.players[id]
 	var arg = move.arg
+	if move.kind == "trade":
+		await Trade.propose(g, id, move)
+		return
 	g.spend(move.cost)
 	say_move(g, id, move)
 	match move.kind:
