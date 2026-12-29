@@ -29,7 +29,6 @@ var turn := 0
 var turns := {}
 var main := 0
 var sub := 0
-var log_lines := []
 var journal := preload("res://scenes/game/journal.gd").new()
 var end_reason := "rounds"
 var finished := false
@@ -75,7 +74,6 @@ func setup(members: Array, selections: Dictionary, seed_value: int) -> bool:
 
 
 func say(line: String, facts := {}) -> void:
-	log_lines.append(line)
 	journal.line(self, line, facts)
 
 

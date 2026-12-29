@@ -21,12 +21,13 @@ var state := {}
 var rows := {}
 var trail := []
 var waiting := false
-var last_log := 0
-var follow_log := true
+var archive := preload("res://scenes/game/archive.gd").new()
 
 
 func _ready() -> void:
 	add_child(trade)
+	add_child(archive)
+	archive.visibility_changed.connect(_pending_indicator)
 	trade.proposed.connect(_send)
 	pending = UI.button(self, "有待处理的选择", _show_response, true, UI.RED)
 	pending.name = "Pending"
@@ -40,6 +41,7 @@ func _ready() -> void:
 	pending.hide()
 	for sheet in [$Shop, $Item]:
 		sheet.visibility_changed.connect(_pending_indicator)
+		sheet.archive = archive
 	add_child(response)
 	response.visibility_changed.connect(_pending_indicator)
 	response.dismissed.connect(_fold_response)
@@ -52,9 +54,6 @@ func _ready() -> void:
 	$RoundLabel.text = "同步中"
 	$BaseEvents.hide()
 	effects.resized.connect(_adapt_effects)
-	var bar: VScrollBar = $Log.get_v_scroll_bar()
-	bar.changed.connect(_scroll_to_latest)
-	bar.value_changed.connect(_remember_scroll)
 	network.match_message.connect(_receive)
 	if network.STEAM_ID == network.match_host:
 		if not table:
@@ -172,12 +171,6 @@ func _refresh() -> void:
 			row.set_player(p)
 			row.check_item_pressed.connect(_on_check_item_button_pressed)
 		rows[id].show_player(p, 0 if state.finished else state.turn, state.round, id == network.STEAM_ID, state.order.size() <= 2)
-	var start: int = state.log_size - state.log.size()
-	if last_log < start:
-		add_log("… 已同步最近的记录 …")
-	for i in range(maxi(0, last_log - start), state.log.size()):
-		add_log(state.log[i])
-	last_log = state.log_size
 	$Title.text = C.PLANES[state.players[network.STEAM_ID].plane]
 	$RoundLabel.text = "对局结束" if state.finished else "第 %d / 6 轮" % state.round
 	$TurnLabel.text = "基地事件" if not state.turn else "%s 的回合" % state.players[state.turn].name
@@ -222,27 +215,6 @@ func _show_base() -> void:
 func _read_base(card: int) -> void:
 	if card in state.active:
 		$Item.show_base(state, card)
-
-
-func _scroll_to_latest() -> void:
-	if follow_log:
-		$Log.scroll_vertical = int($Log.get_v_scroll_bar().max_value)
-
-
-func _remember_scroll(_value: float) -> void:
-	var bar: VScrollBar = $Log.get_v_scroll_bar()
-	follow_log = bar.value + bar.page >= bar.max_value - 1
-
-
-func add_log(line: String) -> void:
-	var color := UI.INK
-	if line.begins_with("第 ") or line.begins_with("基地事件") or line.ends_with("的回合"):
-		color = UI.RED
-	elif line.contains("获得") or "通过" in line:
-		color = UI.GREEN
-	UI.caption(log_container, line, 20, color)
-	follow_log = true
-	_scroll_to_latest.call_deferred()
 
 
 func mine() -> bool:
@@ -360,7 +332,7 @@ func _required() -> bool:
 
 
 func _pending_indicator() -> void:
-	pending.visible = _required() and not response.visible and ($Shop.visible or $Item.visible)
+	pending.visible = _required() and not response.visible and ($Shop.visible or $Item.visible or archive.visible)
 	if pending.visible:
 		pending.text = "待响应　" + state.prompt
 		pending.tooltip_text = pending.text
@@ -445,7 +417,7 @@ func _back() -> void:
 	if response.visible:
 		_fold_response()
 		return
-	for overlay in [trade, $Item, $Shop]:
+	for overlay in [archive, trade, $Item, $Shop]:
 		if overlay.visible:
 			if overlay == trade:
 				trade.hide()

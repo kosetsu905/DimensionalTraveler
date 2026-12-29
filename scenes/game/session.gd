@@ -45,7 +45,6 @@ func view() -> Dictionary:
 		"round": round_no, "turn": turn, "turns": turns, "main": main, "sub": sub, "active": active,
 		"shelf": shelf, "counts": counts, "collections": piles[C.COLLECTION], "face_up": face_up,
 		"outage": outage, "traps": traps, "tea": tea, "discards": discards, "flags": flags, "event": events.back().card if events else -1,
-		"log": log_lines.slice(maxi(0, log_lines.size() - 100)), "log_size": log_lines.size(),
 		"cause": events.back().card if events else source_card,
 		"scores": scores, "winners": winners, "finished": finished, "end_reason": end_reason if finished else "",
 	}.duplicate(true)

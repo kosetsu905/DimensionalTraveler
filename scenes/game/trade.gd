@@ -59,10 +59,12 @@ static func propose(g, sender: int, move: Dictionary) -> void:
 	if g.finished:
 		return
 	if not approved:
+		g.journal.entries[g.journal.current()].result = b.name + " 拒绝，未消耗动作"
 		g.say("%s 拒绝交易，未消耗动作" % b.name)
 		return
 	# 所有人同意后重新验证双方的持有情况。休整者也可接受交易。
 	if not reachable(g, sender, target) or not valid(a, b, offer):
+		g.journal.entries[g.journal.current()].result = "条件变化，已取消"
 		g.say("交易条件已变化，本次交易取消")
 		return
 	g.spend(move.cost)

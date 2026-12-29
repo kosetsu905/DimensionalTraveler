@@ -9,6 +9,7 @@ signal shortcut(path: Array)
 @onready var cards = $ScrollContainer/Cards
 
 
+var archive
 var reading := false
 var revision := -1
 var shown := []
@@ -79,9 +80,26 @@ func show_shop(v: Dictionary, refreshing := false) -> void:
 	var stock := v.duplicate()
 	stock.choices = v.choices.map(func(o): return o if o.get("action") == "buy" else {})
 	cards.display(stock, "shelf", v.shelf, "货架")
+	for panel in cards.get_children():
+		history_link(panel.get_child(0), panel.get_meta("entity"))
 	$BackToGameButton.text = "返回  ·  Esc"
 	if v.shelf.is_empty():
 		UI.card(cards, "已售罄", "", "商店牌堆已抽空。")
+
+
+# 状态先到达、记录随后补齐时，仅增加缺少的入口，不重置阅读位置或待确认价格。
+func sync_history_links() -> void:
+	for panel in cards.get_children():
+		var id: int = panel.get_meta("entity",-1)
+		if id > 0 and archive.by_card.has(id) and not panel.has_meta("linked"):
+			history_link(panel.get_child(0),id)
+
+
+func history_link(box: Control, c: int) -> void:
+	if archive and archive.by_card.has(c):
+		box.get_parent().set_meta("linked",true)
+		var b := UI.button(box,"查看记录", archive.inspect_card.bind(c))
+		b.set_meta("history",c)
 
 
 func add_shortcut(v: Dictionary, box: Control, c: int, category: String) -> void:

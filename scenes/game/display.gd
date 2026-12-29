@@ -29,7 +29,7 @@ static func caption(parent: Control, value: String, size := 19, tone := INK) -> 
 	label.text = value
 	if size >= 24:
 		label.theme_type_variation = &"Heading"
-	label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
+	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.add_theme_font_size_override("font_size", size)
 	label.add_theme_color_override("font_color", tone)

@@ -7,6 +7,8 @@
 
 [ext_resource type="Script" path="res://scenes/card_ui/paper.gd" id="paper"]
 
+[ext_resource type="Script" path="res://scenes/game/journal_view.gd" id="book"]
+
 [node name="Game" type="Control"]
 layout_mode = 3
 anchors_preset = 15
@@ -136,6 +138,26 @@ vertical_alignment = 1
 theme_override_font_sizes/font_size = 22
 text = "对局日志"
 
+[node name="Latest" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -610.0
+offset_top = 72.0
+offset_right = -405.0
+offset_bottom = 109.0
+text = "回到最新"
+
+[node name="Journal" type="Button" parent="."]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -393.0
+offset_top = 72.0
+offset_right = -269.0
+offset_bottom = 109.0
+text = "本局记录"
+
 [node name="ActionSummary" type="Label" parent="."]
 layout_mode = 1
 anchor_left = 1.0
@@ -169,6 +191,7 @@ size_flags_horizontal = 3
 theme_override_constants/separation = 10
 
 [node name="Log" type="ScrollContainer" parent="."]
+script = ExtResource("book")
 layout_mode = 1
 anchor_left = 0.0
 anchor_right = 1.0

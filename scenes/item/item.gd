@@ -70,6 +70,7 @@ func show_player(v: Dictionary, id: int, can_use: bool, refreshing := false) -> 
 			UI.caption(box, "已用过保留机会", 17, UI.MUTED)
 		if C.title(c) == "后悔药" and not flag.get("spent", false):
 			UI.caption(box, "可使用 1 次", 17, UI.GREEN)
+		history_link(box,c)
 		if can_use:
 			for action in ["使用道具", "使用宝物"]:
 				add_shortcut(v, box, c, action)
@@ -80,7 +81,7 @@ func show_base(v: Dictionary, card: int, refreshing := false) -> void:
 	player_id = 0
 	deck_index = -1
 	open("基地事件", v, refreshing)
-	Face.show_card(cards, card, "生效中" if card in v.active else "已离开生效区")
+	history_link(Face.show_card(cards, card, "生效中" if card in v.active else "已离开生效区"),card)
 
 
 func show_decks(v: Dictionary, refreshing := false) -> void:
@@ -106,11 +107,11 @@ func show_decks(v: Dictionary, refreshing := false) -> void:
 		var button := UI.button(box, "查看弃牌" if pile else "暂无弃牌", _show_discard.bind(deck), not pile.is_empty())
 		button.set_meta("deck", deck)
 	for trap in v.traps:
-		Face.show_card(cards, trap, C.PLANES[v.traps[trap]])
+		history_link(Face.show_card(cards, trap, C.PLANES[v.traps[trap]]),trap)
 	for c in v.active + v.face_up.values():
-		Face.show_card(cards, c, "生效中" if c in v.active else "明牌")
+		history_link(Face.show_card(cards, c, "生效中" if c in v.active else "明牌"),c)
 	for c in C.cards_in(C.COLLECTION):
-		Face.show_card(cards, c, "余 1 件" if c in v.collections else "库存为零")
+		history_link(Face.show_card(cards, c, "余 1 件" if c in v.collections else "库存为零"),c)
 
 
 func _show_discard(deck: int, refreshing := false) -> void:
@@ -121,7 +122,7 @@ func _show_discard(deck: int, refreshing := false) -> void:
 	open("%s弃牌　·　%d 张" % [C.DECKS[deck], pile.size()], deck_state, refreshing)
 	pile.reverse()
 	for card in pile:
-		Face.show_card(cards, card, "已弃置")
+		history_link(Face.show_card(cards, card, "已弃置"),card)
 	if not pile:
 		UI.card(cards, "弃牌堆已空", "", "这里显示当前仍在弃牌堆中的牌。")
 
