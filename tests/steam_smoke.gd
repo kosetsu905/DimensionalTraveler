@@ -112,8 +112,11 @@ func check() -> void:
 				target = ["休息","体能 +5","次要动作"][moves]
 		elif game.state.prompt == "胜利者奖杯":
 			target = "弃置奖杯，重抽宝物"
-		for node in game.menu.get_children():
-			if node is Button and not node.disabled and (target.is_empty() or node.text == target):
+		var host = game.response.body if game.response.visible else game.menu
+		for node in host.find_children("*", "Button", true, false):
+			if node.is_visible_in_tree() and not node.disabled and (target.is_empty() or node.text == target):
+				if target.is_empty() and not node.has_meta("routes"):
+					continue
 				node.pressed.emit()
 				hit = true
 				break

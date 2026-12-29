@@ -12,6 +12,7 @@ const MEMBER = preload("res://Item/CharacterStatsItem.tscn")
 var trade := preload("res://scenes/game/trade_panel.gd").new()
 @onready var response := preload("res://scenes/card_ui/dialog.gd").new()
 var chooser: Picker
+var pending: Button
 var network := Steamworks
 var table: Session
 var state := {}
@@ -25,7 +26,20 @@ var follow_log := true
 func _ready() -> void:
 	add_child(trade)
 	trade.proposed.connect(_send)
+	pending = UI.button(self, "有待处理的选择", _show_response, true, UI.RED)
+	pending.name = "Pending"
+	pending.set_anchors_preset(PRESET_BOTTOM_RIGHT)
+	pending.offset_left = -320
+	pending.offset_top = -70
+	pending.offset_right = -25
+	pending.offset_bottom = -18
+	pending.clip_text = true
+	pending.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	pending.hide()
+	for sheet in [$Shop, $Item]:
+		sheet.visibility_changed.connect(_pending_indicator)
 	add_child(response)
+	response.visibility_changed.connect(_pending_indicator)
 	response.dismissed.connect(_fold_response)
 	$Shop/ScrollContainer/Cards.selected.connect(_card_selected)
 	$Shop/ScrollContainer/Cards.navigated.connect(func():
@@ -101,10 +115,7 @@ func _refresh() -> void:
 	chooser = null
 	for sheet in [$Shop, $Item]:
 		if sheet.reading:
-			if mine() and state.mode not in ["turn", "shelf", "cards"]:
-				sheet.hide()
-			else:
-				sheet.refresh(_browser_state(), network.STEAM_ID)
+			sheet.refresh(_browser_state(), network.STEAM_ID)
 	for id in state.order:
 		var p: Dictionary = state.players[id]
 		if not rows.has(id):
@@ -129,7 +140,8 @@ func _refresh() -> void:
 	$ActionSummary.text = "计分明细" if state.finished else "主要动作 %d　次要动作 %d" % [state.main, state.sub]
 	_show_base()
 	_menu()
-	if _card_response():
+	_pending_indicator()
+	if _required():
 		_show_response()
 
 
@@ -206,18 +218,26 @@ func _menu() -> void:
 	if not mine():
 		var heading := "等候房主确认" if waiting else "等待 %s" % state.players[state.actor].name
 		UI.caption(menu, heading, 22, UI.RED)
-		if state.mode == "turn":
-			return
-	var title: String = state.prompt if trail.is_empty() else "  /  ".join(trail)
-	UI.caption(menu, title, 20, UI.RED)
-	if not trail.is_empty():
-		UI.button(menu, "返回上一级  ·  Esc", _back, true, UI.MUTED).name = "Back"
-	if state.detail:
-		UI.caption(menu, state.detail, 17, UI.MUTED)
-	if state.mode in ["shelf", "cards"]:
-		if mine():
-			UI.button(menu, "继续选择", _show_response, true, UI.RED)
+		if state.mode != "turn":
+			UI.caption(menu, state.prompt, 18)
+			if state.detail:
+				UI.caption(menu, state.detail, 16, UI.MUTED)
 		return
+	if _required():
+		UI.caption(menu, "轮到你回应", 22, UI.RED)
+		UI.caption(menu, state.prompt, 18)
+		UI.button(menu, "继续选择", _show_response, true, UI.RED)
+		UI.caption(menu, "收起后仍可查阅资料。所有玩家都在等你的选择。", 16, UI.MUTED)
+		return
+	_choices(menu)
+
+
+func _choices(host: Control) -> void:
+	var title: String = state.prompt if trail.is_empty() else "  /  ".join(trail)
+	if host == menu or trail:
+		UI.caption(host, title, 20, UI.RED)
+	if not trail.is_empty():
+		UI.button(host, "返回上一级  ·  Esc", _back, true, UI.MUTED).name = "Back"
 	var groups := {}
 	var depth := trail.size()
 	for i in state.choices.size():
@@ -237,23 +257,30 @@ func _menu() -> void:
 		var group: Dictionary = groups[key]
 		var leaf: bool = group.index >= 0
 		if leaf and group.hint and group.hint not in notes:
-			UI.caption(menu, group.hint, 17, UI.MUTED)
+			UI.caption(host, group.hint, 17, UI.MUTED)
 			notes.append(group.hint)
 		var color := UI.RED if key == "回合结束" else UI.GREEN
-		var b := UI.button(menu, key, _select.bind(key, group.index, state.revision), mine() and group.enabled, color)
+		var b := UI.button(host, key, _select.bind(key, group.index, state.revision), mine() and group.enabled, color)
 		if key.length() > 13:
 			b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		b.tooltip_text = group.hint if depth > 0 or leaf else ""
 		b.set_meta("choice", group.index)
+		if leaf:
+			b.set_meta("routes", [group.index])
+			if b.disabled:
+				b.tooltip_text = state.choices[group.index].get("reason", b.tooltip_text)
 
 
 func _select(key: String, index: int, revision: int) -> void:
-	if not mine() or revision != state.revision:
+	if not mine() or revision != state.revision or (state.mode != "turn" and not response.visible):
 		return
 	if index < 0:
 		trail.append(key)
-		_menu()
-		_target_cards()
+		if _required():
+			_show_response()
+		else:
+			_menu()
+			_target_cards()
 	elif state.choices[index].has("partner"):
 		trade.open(state.players[network.STEAM_ID], state.players[state.choices[index].partner], key, index)
 	else:
@@ -264,6 +291,8 @@ func _send(index: int, payload := {}) -> void:
 	if not mine():
 		return
 	waiting = true
+	response.close()
+	_pending_indicator()
 	_menu()
 	network.send_to_host({"kind": "input", "revision": state.revision, "index": index, "payload": payload})
 
@@ -279,16 +308,31 @@ func _card_selected(index: int, revision: int) -> void:
 	_send(index)
 
 
-func _card_response() -> bool:
-	return mine() and state.mode in ["shelf", "cards"]
+func _required() -> bool:
+	return mine() and not state.finished and state.mode != "turn"
+
+
+func _pending_indicator() -> void:
+	pending.visible = _required() and not response.visible and ($Shop.visible or $Item.visible)
+	if pending.visible:
+		pending.text = "待响应　" + state.prompt
+		pending.tooltip_text = pending.text
 
 
 func _show_response() -> void:
-	if not _card_response():
+	if not _required():
 		return
-	response.prepare(state.prompt, "收起", 1072)
+	var cards: bool = state.mode in ["shelf", "cards"]
+	response.prepare(state.prompt, "收起", 1072 if cards else 700)
+	var cause: int = state.get("cause", -1)
+	if cause > 0 and C.title(cause) != state.prompt:
+		UI.caption(response.body, "来自 " + C.title(cause), 17, UI.GREEN)
 	if state.detail:
 		UI.caption(response.body, state.detail, 19)
+	if not cards:
+		_choices(response.body)
+		response.present()
+		return
 	if state.choices.any(func(o): return o.get("action") == "buy"):
 		UI.caption(response.body, "可用　" + C.price_text(state.players[state.actor].wallet), 17, UI.GREEN)
 	chooser = Picker.new()
@@ -332,6 +376,10 @@ func _target_cards() -> void:
 
 func _fold_response() -> void:
 	if chooser and chooser.back():
+		return
+	if _required() and trail:
+		trail.pop_back()
+		_show_response()
 		return
 	response.close()
 	if state.mode == "turn" and trail:

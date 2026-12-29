@@ -20,6 +20,7 @@ var detail := ""
 var mode := ""
 var choices := []
 var events := []
+var source_card := -1
 var winners := []
 var closing := false
 
@@ -45,6 +46,7 @@ func view() -> Dictionary:
 		"shelf": shelf, "counts": counts, "collections": piles[C.COLLECTION], "face_up": face_up,
 		"outage": outage, "traps": traps, "tea": tea, "discards": discards, "flags": flags, "event": events.back().card if events else -1,
 		"log": log_lines.slice(maxi(0, log_lines.size() - 100)), "log_size": log_lines.size(),
+		"cause": events.back().card if events else source_card,
 		"scores": scores, "winners": winners, "finished": finished,
 	}.duplicate(true)
 
@@ -142,9 +144,11 @@ func take_turn(id: int) -> void:
 		var move: Dictionary = await ask(id, "选择操作", Actions.moves(self), "", "turn")
 		if finished or move.kind == "end":
 			break
+		source_card = Actions.public_move(move).get("entity", -1)
 		await Actions.apply_move(self, move)
 		if not finished:
 			await settle()
+		source_card = -1
 	if not finished:
 		DeckSkills.end(self,id)
 		await Inventory.end_turn(self, id)

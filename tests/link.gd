@@ -92,7 +92,9 @@ func sync() -> void:
 
 
 func button(id: int, label: String) -> Button:
-	for node in games[id].menu.get_children():
+	var game = games[id]
+	var root = game.response.body if game.response.visible else game.menu
+	for node in root.get_children():
 		if node is Button and node.text == label:
 			return node
 	return null
