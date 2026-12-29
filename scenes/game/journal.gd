@@ -3,6 +3,7 @@ extends RefCounted
 # 只保存公开结果。每次触发有自己的编号，同一张实体牌洗回或再次使用不会覆盖旧记录。
 const C = preload("res://deck/catalog.gd")
 
+var sequence := 0
 var entries := {}
 var dirty := {}
 var _frames := []

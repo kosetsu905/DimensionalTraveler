@@ -15,6 +15,8 @@ var chooser: Picker
 var pending: Button
 var network := Steamworks
 var table: Session
+var history := preload("res://scenes/game/record_stream.gd").new()
+signal records_changed(updates: Dictionary)
 var state := {}
 var rows := {}
 var trail := []
@@ -78,7 +80,45 @@ func _exit_tree() -> void:
 
 
 func _broadcast() -> void:
-	network.send_match_message({"kind": "state", "state": table.view()})
+	var first := history.publish(table.journal)
+	var data := {"kind":"state", "state":table.view()}
+	if first <= history.pages.size():
+		data.page = history.pages[first-1]
+	network.send_match_message(data)
+	for i in range(first, history.pages.size()):
+		network.send_match_message({"kind":"history", "page":history.pages[i]})
+
+
+func _process(_delta: float) -> void:
+	if not table and history.cursor < history.goal:
+		_request_history()
+
+
+func _request_history() -> void:
+	var request := history.request(Time.get_ticks_msec())
+	if request:
+		network.send_to_host(request)
+
+
+func _serve_history(sender: int, data: Dictionary) -> void:
+	if not table or sender not in table.players or sender == network.STEAM_ID:
+		return
+	if not data.get("first") is int or not data.get("last") is int:
+		return
+	if data.first < 1 or data.last > history.pages.size() or data.first > data.last:
+		return
+	for i in range(data.first - 1, mini(data.last, data.first - 1 + history.REQUEST_LIMIT)):
+		network.send_match_to(sender, {"kind":"history", "page":history.pages[i], "replay":true})
+
+
+func _read_history(data: Dictionary) -> void:
+	if not data.get("page", {}) is Dictionary:
+		return
+	var updates := history.receive(data.get("page", {}), data.get("replay") == true)
+	if updates:
+		records_changed.emit(updates)
+	if not table and history.cursor < history.goal and (history.waiting or not data.has("page")):
+		_request_history()
 
 
 func _receive(sender: int, data: Dictionary) -> void:
@@ -98,15 +138,22 @@ func _receive(sender: int, data: Dictionary) -> void:
 		"sync":
 			if table and sender in table.players:
 				_broadcast()
+		"history_request":
+			_serve_history(sender, data)
+		"history":
+			if sender == network.match_host:
+				_read_history(data)
 		"state":
 			if sender != network.match_host or not data.get("state") is Dictionary:
 				return
-			if data.state.get("revision", -1) <= state.get("revision", 0):
-				return
-			state = data.state
-			waiting = false
-			trail.clear()
-			_refresh()
+			var newer: bool = data.state.get("revision", -1) > state.get("revision", 0)
+			if newer:
+				state = data.state
+				history.goal = state.sequence
+				waiting = false
+				trail.clear()
+				_refresh()
+			_read_history(data)
 
 
 func _refresh() -> void:

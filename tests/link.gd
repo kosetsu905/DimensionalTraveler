@@ -88,6 +88,10 @@ func sync() -> void:
 			verify(game.state[key], v[key])
 		verify(game.rows.size(), games.size())
 		verify(game.last_log, v.log_size)
+		verify(game.history.cursor, v.sequence)
+		verify(game.history.entries.size(), games[A].table.journal.entries.size())
+		if v.finished:
+			verify(game.history.entries, games[A].table.journal.entries)
 		verify(game.mine(), id == v.actor)
 
 

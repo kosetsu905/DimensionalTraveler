@@ -74,7 +74,10 @@ func check() -> void:
 		complete(1, "Private lobby not ready")
 		return
 	Steam.setLobbyJoinable(lobby, false)
-	print("Steam private lobby with one member OK")
+	if not room.compatible(Steam.getLobbyData(lobby,room.VERSION_KEY)) or not room.compatible(Steam.getLobbyMemberData(lobby,steam.STEAM_ID,room.VERSION_KEY)):
+		complete(1, "Lobby or member version did not match")
+		return
+	print("Steam private lobby with one member and version metadata OK")
 	room.get_node("StartGameButton").pressed.emit()
 	await scene_changed
 	var selection = current_scene

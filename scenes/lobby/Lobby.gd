@@ -1,5 +1,6 @@
 extends Control
 
+const VERSION_KEY := "traveler_build"
 const UI = preload("res://scenes/game/display.gd")
 const _pre = preload("res://Item/FriendItem.tscn")
 
@@ -114,6 +115,8 @@ func _on_lobby_created(connect_: int, this_lobby_id: int) -> void:
 		$Status.text = "创建失败，请稍后再试。"
 	else:
 		Steamworks.lobby_id = this_lobby_id
+		Steam.setLobbyData(this_lobby_id, VERSION_KEY, build_version())
+		Steam.setLobbyMemberData(this_lobby_id, VERSION_KEY, build_version())
 		Steam.setLobbyJoinable(Steamworks.lobby_id, true)
 		Steam.setLobbyData(Steamworks.lobby_id, "data", JSON.stringify(LOBBY_DATA, "\\t"))
 		var set_relay: bool = Steam.allowP2PPacketRelay(true)
@@ -125,6 +128,13 @@ func _on_lobby_joined(this_lobby_id: int, _permissions: int, _locked: bool, resp
 		return
 	_joining = 0
 	if response == Steam.CHAT_ROOM_ENTER_RESPONSE_SUCCESS:
+		var host := Steam.getLobbyOwner(this_lobby_id)
+		if host != Steamworks.STEAM_ID and not compatible(Steam.getLobbyData(this_lobby_id, VERSION_KEY)):
+			Steam.leaveLobby(this_lobby_id)
+			$CreateRoomButton.disabled = false
+			$Status.text = "房主版本不同，请统一为 v" + build_version() + "。"
+			return
+		Steam.setLobbyMemberData(this_lobby_id, VERSION_KEY, build_version())
 		$Status.text = "已加入房间"
 		$CreateRoomButton.disabled = true
 		Steamworks.lobby_id = this_lobby_id
@@ -155,7 +165,17 @@ func get_lobby_members() -> void:
 
 # 房间内玩家发生变动
 func _on_lobby_chat_update(_this_lobby_id: int, _change_id: int, _making_change_id: int, _chat_state: int) -> void:
-	get_lobby_members()
+	if _this_lobby_id == Steamworks.lobby_id and Steamworks.lobby_id:
+		get_lobby_members()
+
+
+static func build_version() -> String:
+	return str(ProjectSettings.get_setting("application/config/version"))
+
+
+static func compatible(peer_version: String) -> bool:
+	return not peer_version.is_empty() and peer_version == build_version()
+
 
 # 收到邀请只显示提示。Steam 好友面板的“接受”已经代表同意。
 var _pending := 0
@@ -223,6 +243,11 @@ func _join_lobby(lobby: int) -> void:
 # 开始游戏
 func _on_start_game_button_pressed() -> void:
 	if Steam.getLobbyOwner(Steamworks.lobby_id) == Steamworks.STEAM_ID:
+		for member in Steamworks.lobby_members:
+			var version := Steam.getLobbyMemberData(Steamworks.lobby_id, member.id, VERSION_KEY)
+			if member.id != Steamworks.STEAM_ID and not compatible(version):
+				$Status.text = "成员版本不同或未同步，请统一为 v" + build_version() + " 后重试。"
+				return
 		Steam.setLobbyJoinable(Steamworks.lobby_id, false)
 		Steamworks._node_rpc_sync(self, "start")
 

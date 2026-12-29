@@ -61,6 +61,12 @@ func send_match_message(data: Dictionary) -> void:
 	_receive_match_message(STEAM_ID, packet)
 
 
+func send_match_to(peer: int, data: Dictionary) -> void:
+	if peer == STEAM_ID or peer not in selected_characters:
+		return
+	send_p2p_packet(peer, {"type": "match", "match_id": match_id, "data": data})
+
+
 func send_to_host(data: Dictionary) -> void:
 	var packet := {"type": "match", "match_id": match_id, "data": data}
 	if match_host == STEAM_ID:
@@ -153,7 +159,11 @@ func read_p2p_packet() -> void:
 
 func _process(_delta: float) -> void:
 	Steam.run_callbacks()
-	read_p2p_packet()
+	# 补发多页记录时仍给窗口输入和渲染留出时间。
+	for i in 12:
+		if Steam.getAvailableP2PPacketSize(0) <= 0:
+			break
+		read_p2p_packet()
 
 
 func _input(event: InputEvent) -> void:

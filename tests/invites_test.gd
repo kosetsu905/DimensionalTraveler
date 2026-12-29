@@ -13,6 +13,8 @@ func _ready() -> void:
 
 
 func run() -> void:
+	assert(not LobbyProbe.compatible("") and not LobbyProbe.compatible("0.18.0"))
+	assert(LobbyProbe.compatible(str(ProjectSettings.get_setting("application/config/version"))))
 	var sample := [{"id":1,"status":0},{"id":2,"status":3},{"id":3,"status":0},{"id":4,"status":1}]
 	var list := LobbyProbe.online_first(sample)
 	assert(list.map(func(f): return f.id) == [2,4,1,3])

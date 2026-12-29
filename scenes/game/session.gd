@@ -40,7 +40,7 @@ func view() -> Dictionary:
 	for deck in C.DECKS.size():
 		counts.append(piles[deck].size())
 	return {
-		"revision": revision, "actor": actor, "prompt": prompt, "detail": detail, "mode": mode,
+		"revision": revision, "sequence": journal.sequence, "actor": actor, "prompt": prompt, "detail": detail, "mode": mode,
 		"choices": options, "players": players, "order": order, "initiative": initiative,
 		"round": round_no, "turn": turn, "turns": turns, "main": main, "sub": sub, "active": active,
 		"shelf": shelf, "counts": counts, "collections": piles[C.COLLECTION], "face_up": face_up,
