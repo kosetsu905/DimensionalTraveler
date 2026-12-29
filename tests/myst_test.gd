@@ -74,6 +74,15 @@ func fees() -> void:
 	choose(g,false)
 	choose(g,"哭泣的少女C")
 	assert(g.players[A].wallet[5] == 3 and g.players[A].stats[2] == 2)
+	var records: Array = g.journal.find(3920,"event")
+	assert(records.size() == 1)
+	var record: Dictionary = records[0]
+	assert(record.round == 1 and record.actor == A and record.status == "done")
+	assert(record.changes == [{"who":A,"field":"意志","from":4,"to":2},{"who":A,"field":"魔尘","from":0,"to":3}])
+	assert(record.steps.filter(func(s): return s.type == "dice" and s.values == [10]).size() == 3)
+	assert(record.steps.filter(func(s): return s.type == "check" and not s.passed).size() == 3)
+	assert(record.steps.filter(func(s): return s.type == "change" and s.field == "意志").size() == 2)
+	assert(record.steps.filter(func(s): return s.type == "option").map(func(s): return s.key) == ["哭泣的少女A","哭泣的少女C"])
 	g.close()
 	g.free()
 

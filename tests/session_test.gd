@@ -35,7 +35,7 @@ func run() -> void:
 	assert(g.mode == "event" and g.prompt == "深海的珍珠")
 	choose(g, "深海的珍珠B")
 	assert(p.stats[0] == after - 1 and p.wallet[0] in range(12, 23))
-	assert(g.log_lines.any(func(line): return line.begins_with("2d6")))
+	assert(g.journal.find(1450,"event")[0].steps.any(func(s): return s.type == "dice" and s.sides == 6 and s.values.size() == 2))
 	assert(g.discards[C.WILD] == [1450] and g.main == 0 and g.sub == 0)
 	move(g, "end")
 	assert(g.check_value(A, 2) == 5)

@@ -33,7 +33,7 @@ func run() -> void:
 	assert(g.has_token(A,"旅人") and not g.choices[0].enabled)
 	choose(g,"光中的精灵B")
 	assert(not g.has_token(A,"旅人") and p.wallet[0] == 20 and p.wallet[2] == 1)
-	assert(g.log_lines.count("甲 失去旅人") == 1)
+	assert(g.journal.find(1790,"event")[0].changes.count({"who":A,"field":"旅人","from":1,"to":0}) == 1)
 	g.close()
 	g.free()
 	g = desk([0])

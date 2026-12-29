@@ -102,7 +102,7 @@ static func predict(g, id: int, deck: int) -> void:
 			g.discard(c)
 	if not g.finished:
 		await g.resolve(id, chosen)
-	g.discard(chosen)
+	g.discard(chosen, "done")
 
 
 static func mill(g, deck: int, count: int) -> void:

@@ -47,7 +47,7 @@ func view() -> Dictionary:
 		"outage": outage, "traps": traps, "tea": tea, "discards": discards, "flags": flags, "event": events.back().card if events else -1,
 		"log": log_lines.slice(maxi(0, log_lines.size() - 100)), "log_size": log_lines.size(),
 		"cause": events.back().card if events else source_card,
-		"scores": scores, "winners": winners, "finished": finished,
+		"scores": scores, "winners": winners, "finished": finished, "end_reason": end_reason if finished else "",
 	}.duplicate(true)
 
 
@@ -71,6 +71,7 @@ func ask(who: int, title: String, options: Array, description := "", kind := "ch
 	mode = "cards" if kind == "choice" and options.any(func(o): return o.has("display")) else kind
 	detail = description
 	choices = options
+	journal.waiting(who, title)
 	revision += 1
 	changed.emit()
 	return await answered
@@ -91,6 +92,12 @@ func submit(sender: int, rev: int, index: int, payload := {}) -> bool:
 		response.offer = payload.duplicate(true)
 	elif not payload.is_empty():
 		return false
+	if mode == "turn":
+		if response.kind != "end":
+			response = response.duplicate()
+			response.route = choices[index].path
+	else:
+		journal.choice(actor, prompt, choices[index].path)
 	actor = 0
 	choices = []
 	answered.emit(response)
@@ -137,7 +144,7 @@ func take_turn(id: int) -> void:
 		var mystery := draw(C.MYST)
 		if mystery > 0:
 			await resolve(id,mystery)
-			discard(mystery)
+			discard(mystery, "done")
 			if not finished:
 				await settle()
 	while act and not finished and not resting(id):
@@ -145,9 +152,15 @@ func take_turn(id: int) -> void:
 		if finished or move.kind == "end":
 			break
 		source_card = Actions.public_move(move).get("entity", -1)
+		var kind := "move"
+		if source_card > 0:
+			kind = "buy" if move.kind == "buy" else "use"
+		journal.begin(self, kind, source_card, id, move.route[0])
+		journal.choice(id, "选择操作", move.route)
 		await Actions.apply_move(self, move)
 		if not finished:
 			await settle()
+		journal.finish(self)
 		source_card = -1
 	if not finished:
 		DeckSkills.end(self,id)
@@ -294,7 +307,8 @@ func random_check(id: int, stat: int) -> bool:
 		say("透镜帮助通过，本次事件不获得高级资源")
 	if reverse:
 		say("象牙硬币 · 反转")
-	say("%s　%s %d 对 %d　%s" % [players[id].name, C.STATS[stat], value, result, "通过" if passed else "失败"])
+	say("%s　%s %d 对 %d　%s" % [players[id].name, C.STATS[stat], value, result, "通过" if passed else "失败"],
+		{"type":"check", "actor":id, "stat":stat, "value":value, "roll":result, "reverse":reverse, "passed":passed})
 	if stat == 2 and has_item(id, "受诅咒的黄金手环"):
 		if passed and events:
 			events.back().double = true
@@ -326,16 +340,18 @@ func explore(id: int) -> void:
 	if not finished:
 		await resolve(id, card)
 		await DeckSkills.repeat(self,id,card)
-	discard(card)
+	discard(card, "done")
 
 
 func resolve(id: int, card: int, boost := -1) -> void:
+	journal.begin(self, "event", card, id)
 	events.append({"card": card, "player": id, "boost": boost})
 	say("%s 遇到「%s」" % [players[id].name, C.title(card)])
 	await Explore.run(self, id, card)
 	if C.title(card) == "魔女的委托":
 		Inventory.refresh_pill(self, id)
 	events.pop_back()
+	journal.finish(self)
 
 
 func gain(id: int, card: int, transferred := false) -> void:

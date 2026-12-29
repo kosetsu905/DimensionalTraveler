@@ -60,7 +60,7 @@ static func use(g, id: int, args: Array) -> void:
 				var card: int = g.draw(deck,false)
 				if holds_treasure(card):
 					await g.resolve(id,card)
-					g.discard(card)
+					g.discard(card, "done")
 					return
 				g.say("盗宝者跳过「%s」" % C.title(card))
 				g.discard(card)

@@ -102,7 +102,8 @@ func simulate(linked: bool) -> void:
 		steps += 1
 		assert(g.revision == rev + 1, str([current_seed, g.prompt, rev, choice]))
 	assert(g.mode == "end" and g.actor == 0 and g.forms.is_empty() and g.events.is_empty())
-	var trophy: bool = g.log_lines.any(func(line): return line.ends_with("使用胜利者奖杯提前结束对局"))
+	var trophy: bool = g.end_reason == "trophy"
+	assert(g.journal.current() == 0 and g.journal.entries.values().all(func(e): return e.status != "pending"))
 	if trophy:
 		assert(g.round_no >= 4)
 		early += 1

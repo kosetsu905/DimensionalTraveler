@@ -37,7 +37,7 @@ func run() -> void:
 	choose(g,"环宇交响乐团A")
 	assert(g.prompt == "乐团指挥棒")
 	choose(g,0)
-	assert(g.log_lines.filter(func(line): return "1d10" in line).size() == 2)
+	assert(g.journal.find(2900,"event")[0].steps.filter(func(s): return s.type == "dice" and s.sides == 10).size() == 2)
 	g.hurt(A,0,3)
 	g.hurt(A,0,1)
 	assert(p.stats[0] == 5 and g.flags[8050].stat == 0)

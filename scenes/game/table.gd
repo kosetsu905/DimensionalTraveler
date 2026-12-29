@@ -30,6 +30,8 @@ var turns := {}
 var main := 0
 var sub := 0
 var log_lines := []
+var journal := preload("res://scenes/game/journal.gd").new()
+var end_reason := "rounds"
 var finished := false
 var scores := {}
 
@@ -72,8 +74,9 @@ func setup(members: Array, selections: Dictionary, seed_value: int) -> bool:
 	return true
 
 
-func say(line: String) -> void:
+func say(line: String, facts := {}) -> void:
 	log_lines.append(line)
+	journal.line(self, line, facts)
 
 
 func shuffle(list: Array) -> void:
@@ -87,11 +90,14 @@ func shuffle(list: Array) -> void:
 func roll(count: int, sides: int) -> int:
 	var total := 0
 	var results := PackedStringArray()
+	var dice := []
 	for i in count:
 		var value := rng.randi_range(1, sides)
 		results.append(str(value))
+		dice.append(value)
 		total += value
-	say("%dd%d　%s" % [count, sides, " + ".join(results) + (" = %d" % total if count > 1 else "")])
+	say("%dd%d　%s" % [count, sides, " + ".join(results) + (" = %d" % total if count > 1 else "")],
+		{"type":"dice", "sides":sides, "values":dice, "total":total})
 	return total
 
 
@@ -130,11 +136,12 @@ func draw(deck: int, allow_recycle := true) -> int:
 	return piles[deck].pop_back()
 
 
-func discard(card: int) -> void:
+func discard(card: int, status := "unused") -> void:
 	assert(C.valid(card))
 	var deck: int = C.card(card).deck
 	assert(card not in discards[deck])
 	discards[deck].append(card)
+	journal.discard(self, card, status)
 	flags.erase(card)
 
 
@@ -167,7 +174,8 @@ func resource(id: int, kind: int, delta: int) -> void:
 	if amount == 0:
 		return
 	p.wallet[kind] += amount
-	say("%s　%s %+d" % [p.name, C.RESOURCES[kind], amount])
+	say("%s　%s %+d" % [p.name, C.RESOURCES[kind], amount],
+		{"type":"change", "who":id, "field":C.RESOURCES[kind], "from":p.wallet[kind]-amount, "to":p.wallet[kind]})
 	if kind == C.MONEY:
 		check_purse(id)
 
@@ -190,7 +198,8 @@ func adjust(id: int, stat: int, delta: int) -> void:
 	if p.role == "狂战士" and id == turn and stat == 1:
 		update_rage(id)
 	if old != p.stats[stat]:
-		say("%s　%s %+d" % [p.name, C.STATS[stat], p.stats[stat] - old])
+		say("%s　%s %+d" % [p.name, C.STATS[stat], p.stats[stat] - old],
+			{"type":"change", "who":id, "field":C.STATS[stat], "from":old, "to":p.stats[stat]})
 
 
 func update_rage(id: int) -> void:

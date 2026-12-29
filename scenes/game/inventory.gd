@@ -90,6 +90,7 @@ static func trophy(g, id: int, card: int) -> void:
 		return
 	if choice:
 		g.say("%s 使用胜利者奖杯提前结束对局" % g.players[id].name)
+		g.end_reason = "trophy"
 		g.finished = true
 	else:
 		await g.drop(id, card)

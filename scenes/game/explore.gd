@@ -63,7 +63,7 @@ static func run(g, id: int, card: int) -> void:
 		if g.finished:
 			return
 		var opt: EventCardOption = data.asset.options[key.unicode_at(key.length() - 1) - 65]
-		g.say("%s 选择 %s" % [g.players[id].name, key])
+		g.say("%s 选择 %s" % [g.players[id].name, key], {"type":"option", "key":key, "actor":id})
 		g.events.back().erase("double")
 		g.events.back().erase("no_advanced")
 		var passed := true
