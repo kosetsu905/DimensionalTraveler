@@ -3,11 +3,11 @@ extends Control
 
 @export var shop_card: ShopCardStats
 
-@onready var name_label: Label = $Name
-@onready var description_label: Label = $Description
-@onready var cost_label: Label = $VBoxContainer/Cost
-@onready var effect_label: Label = $VBoxContainer/Effect
-@onready var action_button: Button = $ActionButton
+@onready var name_label: Label = $Content/Name
+@onready var description_label: Label = $Content/Description
+@onready var cost_label: Label = $Content/Cost
+@onready var effect_label: Label = $Content/Effect
+@onready var action_button: Button = $Content/ActionButton
 
 var currency_divisor := 1
 

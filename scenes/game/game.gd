@@ -89,7 +89,12 @@ func _ready() -> void:
 	for menu in [$CostMenu, $RestMenu, $TeleportMenu]:
 		_back_button(menu)
 	_hide_menus()
+	$BaseEvents.visibility_changed.connect(_layout_log)
 	$BaseEvents.visible = false
+	_layout_log()
+	var bar: VScrollBar = scroll_container.get_v_scroll_bar()
+	bar.changed.connect(_scroll_to_latest)
+	bar.value_changed.connect(_remember_scroll)
 	$RoundLabel.text = "准备对局"
 	for item in $RoomMember/VBoxContainer.get_children():
 		item.queue_free()
@@ -131,6 +136,10 @@ func _ready() -> void:
 	network.flush_match_messages()
 	if is_host:
 		_send_setup()
+
+
+func _layout_log() -> void:
+	$Log.offset_bottom = -202 if $BaseEvents.visible else -12
 
 
 func _copy_deck(source: CardPile) -> CardPile:
@@ -215,26 +224,30 @@ func _receive_setup(data: Dictionary) -> void:
 	begin_round()
 
 
-var scroll_pending := false
+var _follow_log := true
 
 
-func _process(_delta):
+func _scroll_to_latest() -> void:
+	if _follow_log:
+		scroll_container.scroll_vertical = int(scroll_container.get_v_scroll_bar().max_value)
 
-	if scroll_pending:
-		scroll_pending = false
-		scroll_container.scroll_vertical = scroll_container.get_v_scroll_bar().max_value
+
+func _remember_scroll(_value: float) -> void:
+	var bar: VScrollBar = scroll_container.get_v_scroll_bar()
+	_follow_log = bar.value + bar.page >= bar.max_value - 1
 
 
 func add_log(text:String):
 	var label = Label.new()
 	label.text = text
 	label.add_theme_font_size_override("font_size", 22)
-	label.custom_minimum_size.x = 440
+	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_ARBITRARY
 
 	log_container.add_child(label)
 
-	scroll_pending = true
+	_follow_log = true
+	_scroll_to_latest.call_deferred()
 
 
 func show_roll(steam_name: String, dice: String, roll: int):

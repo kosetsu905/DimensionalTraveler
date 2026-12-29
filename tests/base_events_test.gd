@@ -207,7 +207,7 @@ func _fixed_game() -> void:
 	await get_tree().process_frame
 	await get_tree().process_frame
 	var effects: GridContainer = host.get_node("BaseEvents/Content/Effects")
-	_check("持续栏装下全部效果", effects.get_global_rect().end.y <= 648, true)
+	_check("持续栏装下全部效果", host.get_node("BaseEvents").get_global_rect().encloses(effects.get_global_rect()) and host.get_global_rect().encloses(host.get_node("BaseEvents").get_global_rect()), true)
 	_check("三行持续效果", effects.get_child_count(), 6)
 	for i in 3:
 		_check("生效顺序", effects.get_child(2 * i).text, ["休闲时光", "放松香氛", "清仓大甩卖"][i])

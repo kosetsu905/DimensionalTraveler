@@ -6,7 +6,7 @@ var player_character := {}
 var character_taken := {}
 # character_id -> steam_id
 
-@onready var container: HBoxContainer = $HBoxContainer
+@onready var container: HFlowContainer = $ScrollContainer/Cards
 
 const CHARACTER_DETAIL = preload("res://scenes/character_detail/character_detail.tscn")
 

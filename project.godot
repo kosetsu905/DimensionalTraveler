@@ -27,6 +27,13 @@ Steamworks="*res://global/steamworks.gd"
 
 file_logging/enable_file_logging=true
 
+[display]
+
+window/size/viewport_width=1152
+window/size/viewport_height=648
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+
 [gui]
 
 theme/custom="res://main_theme.tres"
@@ -35,6 +42,7 @@ theme/custom_font="res://art/LanaPixel_NoKorean.ttf"
 [rendering]
 
 renderer/rendering_method="mobile"
+environment/defaults/default_clear_color=Color(0.095, 0.115, 0.148, 1)
 textures/vram_compression/import_etc2_astc=true
 
 [steam]

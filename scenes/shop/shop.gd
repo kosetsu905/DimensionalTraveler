@@ -1,6 +1,6 @@
 extends Control
 
-@onready var h_box_container: HBoxContainer = $HBoxContainer
+@onready var h_box_container: HFlowContainer = $ScrollContainer/Cards
 @onready var back_to_game_button: Button = $BackToGameButton
 
 const SHOP_CARD = preload("res://scenes/shop_card/shop_card.tscn")
@@ -10,8 +10,10 @@ signal purchase_done(card: ShopCard)
 var cards: Array[ShopCard] = []
 
 func set_cards(card_stats: Array):
+	$ScrollContainer.scroll_vertical = 0
 
 	for c in cards:
+		h_box_container.remove_child(c)
 		c.queue_free()
 
 	cards.clear()

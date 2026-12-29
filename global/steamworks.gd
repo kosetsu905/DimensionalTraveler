@@ -136,3 +136,15 @@ func read_p2p_packet() -> void:
 func _process(_delta: float) -> void:
 	Steam.run_callbacks()
 	read_p2p_packet()
+
+
+func _input(event: InputEvent) -> void:
+	if not event is InputEventKey or not event.pressed or event.echo:
+		return
+	if event.keycode == KEY_F11 or (event.alt_pressed and event.keycode == KEY_ENTER):
+		var screen := get_window()
+		if screen.mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN]:
+			screen.mode = Window.MODE_WINDOWED
+		else:
+			screen.mode = Window.MODE_FULLSCREEN
+		get_viewport().set_input_as_handled()

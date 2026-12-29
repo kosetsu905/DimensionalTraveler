@@ -5,12 +5,12 @@ signal choose_pressed(character_dict: Dictionary)
 
 @export var character: CharacterStats
 
-@onready var name_label: Label = $Name
-@onready var description_label: Label = $Description
-@onready var str_label: Label = $VBoxContainer/Str
-@onready var int_label: Label = $VBoxContainer/Int
-@onready var wil_label: Label = $VBoxContainer/Wil
-@onready var choose_button: Button = $ChooseButton
+@onready var name_label: Label = $Content/Name
+@onready var description_label: Label = $Content/Description
+@onready var str_label: Label = $Content/Str
+@onready var int_label: Label = $Content/Int
+@onready var wil_label: Label = $Content/Wil
+@onready var choose_button: Button = $Content/ChooseButton
 
 
 func _ready() -> void:

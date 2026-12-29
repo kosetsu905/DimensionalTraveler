@@ -22,13 +22,15 @@ layout_mode = 2
 size_flags_vertical = 0
 texture = ExtResource("2_vhgk1")
 expand_mode = 1
+stretch_mode = 5
 
 [node name="CheckItemButton" type="Button" parent="VBoxContainer2"]
 layout_mode = 2
-text = "确认道具"
+text = "道具"
 
 [node name="VBoxContainer" type="VBoxContainer" parent="."]
 layout_mode = 2
+size_flags_horizontal = 3
 
 [node name="HBoxContainer2" type="HBoxContainer" parent="VBoxContainer"]
 layout_mode = 2
@@ -37,6 +39,9 @@ metadata/_edit_lock_ = true
 [node name="Name" type="Label" parent="VBoxContainer/HBoxContainer2"]
 layout_mode = 2
 text = "好友名称"
+size_flags_horizontal = 3
+clip_text = true
+text_overrun_behavior = 3
 label_settings = SubResource("LabelSettings_rqv5j")
 metadata/_edit_lock_ = true
 
@@ -125,7 +130,7 @@ label_settings = SubResource("LabelSettings_rqv5j")
 metadata/_edit_lock_ = true
 
 [node name="Token" type="Label" parent="VBoxContainer"]
-custom_minimum_size = Vector2(275, 0)
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 text = "指示物： 通讯器"
 label_settings = SubResource("LabelSettings_rqv5j")
@@ -133,7 +138,7 @@ autowrap_mode = 1
 metadata/_edit_lock_ = true
 
 [node name="Item" type="Label" parent="VBoxContainer"]
-custom_minimum_size = Vector2(275, 0)
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 2
 text = "道具： "
 label_settings = SubResource("LabelSettings_rqv5j")
