@@ -3,7 +3,7 @@ extends RefCounted
 const Book = preload("res://six/cards.gd")
 const ROLES = Book.ROLES
 const CARDS = Book.CARDS
-const STAGE := 4
+const STAGE := 5
 const BASE := 0
 const WILD := 1
 const TECH := 2
