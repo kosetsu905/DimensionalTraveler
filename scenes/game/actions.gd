@@ -62,17 +62,18 @@ static func moves(g) -> Array:
 		g.Inventory.options(g, out, id, card)
 	if g.Explore.Myst.craftable(g,id):
 		add(g, out, ["合成旅人的记忆"], "craft", null, BOTH, "弃置旅人之花、旅人之歌和旅人之剑，换取计 300 分的旅人的记忆。")
+	g.Economy.options(g, out, id)
 	g.Base.options(g, out, id)
 	out.append(g.option("回合结束", {"kind": "end"}))
 	return out
 
 
-static func purchase_options(g, out: Array, id: int) -> void:
+static func purchase_options(g, out: Array, id: int, costs := BOTH) -> void:
 	for card in g.shelf:
 		for price in C.quotes(card, g.enabled("清仓大甩卖")):
 			var ok := C.afford(g.players[id].wallet, price)
 			add(g, out, ["购买", card_label(card), C.price_text(price)], "buy", [card, price],
-				BOTH, C.description(card) if ok else "资源不足", ok)
+				costs, C.description(card) if ok else "资源不足", ok)
 
 
 static func item_options(g, out: Array, id: int, card: int) -> void:
@@ -115,6 +116,8 @@ static func apply_move(g, move: Dictionary) -> void:
 				await g.Market.browse(g, id, 2)
 		"vote", "sail", "shuttle", "emergency":
 			await g.Base.use(g, id, move)
+		"skill":
+			await g.Economy.use(g, id, arg)
 		"craft":
 			await g.Explore.Myst.craft(g,id)
 		"treasure":

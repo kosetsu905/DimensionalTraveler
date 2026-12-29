@@ -4,6 +4,7 @@ extends "res://scenes/game/table.gd"
 signal changed
 signal answered(value)
 
+const Economy = preload("res://characters/economy_skills.gd")
 const Decks = preload("res://scenes/game/deck_actions.gd")
 const Market = preload("res://scenes/game/market.gd")
 const Inventory = preload("res://scenes/game/inventory.gd")
@@ -108,6 +109,7 @@ func take_turn(id: int) -> void:
 	say("%s · %s 的回合" % [p.name, p.role])
 	if p.plane == C.BASE:
 		aroma(id)
+	Economy.start(self, id)
 	await Inventory.start_turn(self, id)
 	if resting(id):
 		say("%s 正在休整，跳过行动" % p.name)
